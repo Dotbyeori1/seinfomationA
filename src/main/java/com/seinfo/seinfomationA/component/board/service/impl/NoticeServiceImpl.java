@@ -71,7 +71,7 @@ public class NoticeServiceImpl implements NoticeService {
         pageResult.put("cPage", cPage);
         pageResult.put("totalRecords", totalRecords);
         pageResult.put("totalPages", totalPages);
-        pageResult.put("hPrev", cPage < 1);
+        pageResult.put("hPrev", cPage > 1);
         pageResult.put("hNext", cPage < totalPages);
 
         mv.addObject("noticeList", noticeList);
@@ -111,7 +111,7 @@ public class NoticeServiceImpl implements NoticeService {
         pageResult.put("cPage", cPage);
         pageResult.put("totalRecords", totalRecords);
         pageResult.put("totalPages", totalPages);
-        pageResult.put("hPrev", cPage);
+        pageResult.put("hPrev", cPage > 1);
         pageResult.put("hNext", cPage < totalPages);
 
         resultMap.put("noticeList", noticeList);

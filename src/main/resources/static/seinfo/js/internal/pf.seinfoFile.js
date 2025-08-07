@@ -3,7 +3,7 @@ pf.seinfoFile.tus = pf.seinfoFile.tus || {};
 
 pf.seinfoFile.tus.download = (fileGrpId, fileId, userType) => {
     if(!fileGrpId) {
-        pf.seinfoAlert.warning('다운로드할 파일의 그룹정보가 업습니다.');
+        pf.seinfoAlert.warning('다운로드할 파일의 그룹정보가 없습니다.');
     }
     if(!fileId) {
         pf.seinfoAlert.warning('다운로드할 파일이 없습니다.');

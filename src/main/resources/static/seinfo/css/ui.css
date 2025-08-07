@@ -1614,15 +1614,41 @@ main .subpage-content .pps-history-area .button-area button {
   font-size: 18px;
   font-weight: 400;
 }
-.main-wrap main .section01 .mainSwiper .slide01 {
-  background: url("../img/main-slide-01.jpg") no-repeat top center;
-}
-.main-wrap main .section01 .mainSwiper .slide02 {
-  background: url("../img/main-slide-02.jpg") no-repeat top center;
-}
+/* 공통 설정 */
+.main-wrap main .section01 .mainSwiper .slide01,
+.main-wrap main .section01 .mainSwiper .slide02,
 .main-wrap main .section01 .mainSwiper .slide03 {
-  background: url("../img/main-slide-03.jpg") no-repeat top center;
+    position: relative;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    overflow: hidden;
+    z-index: 0;
 }
+/* 각각의 배경 이미지 설정 */
+.main-wrap main .section01 .mainSwiper .slide01 {
+    background-image: url("../img/main-slide-01.jpg");
+}
+
+.main-wrap main .section01 .mainSwiper .slide02 {
+    background-image: url("../img/main-slide-02.jpg");
+}
+
+.main-wrap main .section01 .mainSwiper .slide03 {
+    background-image: url("../img/main-slide-03.jpg");
+}
+
+/* 검정색 반투명 오버레이 */
+.main-wrap main .section01 .mainSwiper .slide01::before,
+.main-wrap main .section01 .mainSwiper .slide02::before,
+.main-wrap main .section01 .mainSwiper .slide03::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.4); /* 검정색 필터 (40% 투명도) */
+    z-index: 0;
+}
+
 .main-wrap main .section01 .mainSwiper .slide03 .inner {
   top: 23vh;
 }

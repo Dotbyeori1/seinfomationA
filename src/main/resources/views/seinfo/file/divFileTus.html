@@ -7,14 +7,14 @@
     <!-- 1. 첨부파일 : 신규, 수정, 조회 (업로드, 삭제, 다운로드) >>> fileTusJs -->
     <div class="file-upload-wrap" style="display: none;" id="file-upload-id">
         <div class="file-upload-area file-drop-area">
-        <!-- 첨부할 파일을 드래그 하거나, 파일 선택 버튼을 직접 선택해주세요. -->
-        <!--첨부파일은 PDF만 업로드 가능합니다. 암호화가 있을 경우 비 암호화된 PDF로 첨부해주세요.-->
-        <p>[(#{seinfo.file.label.00014})]</p>
-        <p style="color: #bd4353;">[(#{seinfo.file.label.00012})] [(#{seinfo.file.label.00013})]</p>
-        <input type="file" id="file-input" multiple hidden onchange="fileUpDown.handleFileSelect(event.target.files)" />
+            <!-- 첨부할 파일을 드래그 하거나, 파일 선택 버튼을 직접 선택해주세요. -->
+            <!--첨부파일은 PDF만 업로드 가능합니다. 암호화가 있을 경우 비 암호화된 PDF로 첨부해주세요.-->
+            <p>[(#{seinfo.file.label.00014})]</p>
+            <p style="color: #bd4353;">[(#{seinfo.file.label.00012})] [(#{seinfo.file.label.00013})]</p>
+            <input type="file" id="file-input" multiple hidden onchange="fileUpDown.handleFileSelect(event.target.files)" />
 
-        <!-- 파일 선택 -->
-        <button type="button" class="file-upload-btn primary-md-btn" onclick="$('#file-input').click()">[(#{seinfo.file.label.00015})]</button>
+            <!-- 파일 선택 -->
+            <button type="button" class="file-upload-btn primary-md-btn" onclick="$('#file-input').click()">[(#{seinfo.file.label.00015})]</button>
         </div>
         <div class="file-total">
             <!-- 0개 / 개 (최대) -->
@@ -68,7 +68,7 @@
     <div class="file-upload-ver02 modal-file-scroll" id="file-upload-popup">
         <!-- 첨부할 파일을 드래그 하거나, 파일 선택 버튼을 직접 선택해주세요. -->
         <!--첨부파일은 PDF만 업로드 가능합니다. 암호화가 있을 경우 비 암호화된 PDF로 첨부해주세요.-->
-        <p style="color: #bd4353;">[(#{seinfo.file.label.00012})] <br/> [(#{seinfo.file.label.00013})]</p>
+        <p style="color: #bd4353;">[(#{seinfo.file.label.00012})] [(#{seinfo.file.label.00013})]</p>
 
         <div class="inner">
             <!-- 첨부할 파일을 드래그 하거나, 파일 선택 버튼을 직접 선택해주세요. -->
@@ -294,10 +294,10 @@
                                             </div>
                                         </li>
                                   `);
-                                  item.find('.file-delete').on('click', () => { this.removeFile(fileData.fileId, item); });
-                                  $(".upload-list").append(item);
-                                });
-                                fileUpDown.updateFileCount();
+                                item.find('.file-delete').on('click', () => { this.removeFile(fileData.fileId, item); });
+                                $(".upload-list").append(item);
+                            });
+                            fileUpDown.updateFileCount();
 
                             const fileInfo = rData.data.fileInfo;
                             if(fileInfo) {
@@ -308,7 +308,7 @@
                             }else if (!uploadSetting.fileInfoId) { // 첨부파일 정보 없으면
                                 this.initWrite();
                             }
-                          }
+                        }
                     },
                     error: function (jqXHR) {
                         const response = JSON.parse(jqXHR.responseText).message();
@@ -320,7 +320,6 @@
             initView: function () {
                 $('#file-upload-id').css('display', 'none');
                 $('#file-download-id').css('display', 'block');
-                console.log(uploadSetting);
                 $.ajax({
                     type: 'POST',
                     url: '/tus/mfileGroupInfo',
@@ -436,7 +435,6 @@
                 $('#file-input').val('');
             },
             addFileToList: function (file, fileKey) {
-                console.log("📁 파일 목록에 추가:", file.name);
                 const listItem = $(`
                     <li class="file-item" data-key="${fileKey}">
                         <span class="file-name">${file.name} (${this.getFileExtension(file.name)})</span>
@@ -470,17 +468,17 @@
                 fileUpDown.uploadInit();
             },
             isFileChanged: function () {
-              const currentFileIds = this.filesArray.filter(f => f.fileData).map(f => f.fileData.fileId);
-              const initialSet = new Set(this.initialFiledIds || []);
-              const currentSet = new Set(currentFileIds);
+                const currentFileIds = this.filesArray.filter(f => f.fileData).map(f => f.fileData.fileId);
+                const initialSet = new Set(this.initialFiledIds || []);
+                const currentSet = new Set(currentFileIds);
 
-              if (initialSet.size !== currentSet.size) return true;
+                if (initialSet.size !== currentSet.size) return true;
 
-              for(const id of initialSet) {
-                if (!currentSet.has(id)) return true;
-              }
+                for(const id of initialSet) {
+                    if (!currentSet.has(id)) return true;
+                }
 
-              return this.filesArray.some(f => f.file);
+                return this.filesArray.some(f => f.file);
             },
             startTusDelete: function (callback) {
                 // 삭제할 파일이 없으면 바로 콜백 호출
@@ -490,11 +488,11 @@
                 }
 
                 pf.seinfo.ajax({ userType:keyFileInfo.userType, url: contextPath+'/tus/delete', method:'post', data: this.deleteArray}, (rData) => {
-                   if(rData.process_code === "00"){
-                       fileUpDown.callbackTusDelete(callback);
-                   } else {
-                       fileUpDown.callbackTusDelete(callback, '[(#{seinfo.file.msg.00191})] (File delete fail) <br>' + rData.data.message);
-                   }
+                    if(rData.process_code === "00"){
+                        fileUpDown.callbackTusDelete(callback);
+                    } else {
+                        fileUpDown.callbackTusDelete(callback, '[(#{seinfo.file.msg.00191})] (File delete fail) <br>' + rData.data.message);
+                    }
                 });
             },
             callbackTusDelete: function (callback, errMsgTusDel) {
@@ -506,7 +504,7 @@
             startTusUpload: function (callback) {
                 const uploadPromises = this.filesArray.filter(({file}) => file).map(({file, fileUuid}) => {
                     return new Promise((resolve, reject) => {
-                       const upload = new tus.Upload(file, {
+                        const upload = new tus.Upload(file, {
                             endpoint: '/upload',
                             retryDelays: [0, 1000, 3000, 5000],
                             metadata: {
@@ -524,12 +522,12 @@
                                 const errMsg = ">>>업로드 실패::" + file.name + ":: " + error;
                                 reject(error);
                             },
-                           onSuccess: () => {
+                            onSuccess: () => {
                                 this.tmpUploadArray.push({ fileGrpId: uploadSetting.fileGrpId, fileId: fileUuid });
                                 resolve(">>> 업로드 완료");
-                           }
-                       });
-                       upload.start();
+                            }
+                        });
+                        upload.start();
                     });
                 });
 
@@ -557,24 +555,19 @@
 
         // 콜백 첨부파일 저장
         function fileUpDownSave(parentCallback) {
-            console.log(" fileUpDownSave 시작됨");
             fileUpDown.tmpUploadArray = [];
             event.preventDefault();
-              console.log(" 현재 fileUpDown.filesArray 길이:", fileUpDown.filesArray.length);
-            console.log(" 파일 변경 여부:", fileUpDown.isFileChanged());   
+
             if(fileUpDown.filesArray.length > 0 || fileUpDown.isFileChanged()) {
-                 console.log(" 첨부파일 있음 → Tus 삭제 시작");
                 fileUpDown.startTusDelete((errMsgTusDel) => {
-                   if(errMsgTusDel) {
-                    console.log(" 222222");
-                       pf.seinfoAlert.warning(errMsgTusDel);
-                       callbackFileUpDownSave(parentCallback, false);
-                   } else {
-                       fileUpDown.startTusUpload((pResultVal) => {
-                         
-                           callbackFileUpDownSave(parentCallback, pResultVal);
-                       });
-                   }
+                    if(errMsgTusDel) {
+                        pf.seinfoAlert.warning(errMsgTusDel);
+                        callbackFileUpDownSave(parentCallback, false);
+                    } else {
+                        fileUpDown.startTusUpload((pResultVal) => {
+                            callbackFileUpDownSave(parentCallback, pResultVal);
+                        });
+                    }
                 });
             }else {
                 callbackFileUpDownSave(parentCallback, true);
@@ -595,8 +588,8 @@
 
             // 물리적 파일삭제 요청으로 아래구문 처리
             pf.seinfo.ajax({ userType:keyFileInfo.userType, url: contextPath+'/tus/delete', method:'post', data: fileUpDown.tmpUploadArray}, (rData) => {
-               fileUpDown.uploadInit();
-               fileUpDown.initEdit();
+                fileUpDown.uploadInit();
+                fileUpDown.initEdit();
             });
         }
     </script>
