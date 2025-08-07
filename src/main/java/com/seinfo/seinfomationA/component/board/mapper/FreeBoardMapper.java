@@ -18,7 +18,7 @@ public interface FreeBoardMapper {
 
     Map<String, Object> selectFreeBoardDetail(Map<String, Object> param); // 자유게시판 상세보기
 
-    List<Map<String, Object>> selectFreeBoardComment(Map<String, Object> param); // 자유게시판 상세보기
+    List<Map<String, Object>> selectFreeBoardComment(Map<String, Object> param); // 자유게시판 상세 댓글 조회
 
     void updateInquireCnt(Map<String, Object> param); // 게시물 조회수 업데이트
 
@@ -27,12 +27,8 @@ public interface FreeBoardMapper {
     int deleteFreeBoard(Map<String, Object> param); //게시물 삭제
 
     void updateFreeBoardDetailLike(Map<String, Object> param); // 좋아요 싫어요 업데이트
-
-    // 사용자 추천 여부 확인 (중복 방지)
-    int checkUserVoted(Map<String, Object> param);
-
-    // 추천/비추천 이력 저장
-    void insertLikeRecord(Map<String, Object> param);
+    
+    int insertFreeBoardComment(Map<String, Object> param); // 댓글 등록
 
 
 }

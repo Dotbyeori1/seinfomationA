@@ -12,6 +12,8 @@ import com.seinfo.seinfomationA.util.security.AuthUtil;
 import com.seinfo.seinfomationA.util.token.TokenUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -214,8 +216,6 @@ public class FreeBoardServiceImpl implements FreeBoardService {
         Map<String, Object> freeBoardDetail = freeBoardMapper.selectFreeBoardDetail(param);
         List<Map<String, Object>> commentList = freeBoardMapper.selectFreeBoardComment(param);
 
-        log.info("test");
-
         if(!Objects.equals("Y", param.get("modifyYn"))) { //수정모드 일 때
             int inquireCnt = Integer.parseInt(freeBoardDetail.get("inquireCnt").toString()) + 1;
             param.put("inquireCnt", inquireCnt);
@@ -229,6 +229,36 @@ public class FreeBoardServiceImpl implements FreeBoardService {
 
         return ResponseEntity.ok(resultMap);
     }
+
+     /**
+     * 자유게시판 상세페이지 댓글 저장
+     */
+
+    @Override
+    @Transactional
+    public ResponseEntity<?> registFreeBoardComment(Map<String, Object> param) throws Exception {
+        try {
+            // 댓글 저장 쿼리 호출
+            freeBoardMapper.insertFreeBoardComment(param);
+
+            // 성공 응답
+            return ResponseEntity.ok(Map.of("message", "댓글이 등록되었습니다."));
+        } catch (Exception e) {
+            // 에러 로그 및 예외 던지기
+            e.printStackTrace();
+            throw new RuntimeException("댓글 등록 중 오류가 발생했습니다.");
+        }
+    }
+
+    /**
+     * 자유게시판 상세페이지 댓글 데이터
+     */
+    @Override
+    public List<Map<String, Object>> getFreeBoardComment(Map<String, Object> param) {
+         //System.out.println("서비스 파라미터???????????: " + param);
+        return freeBoardMapper.selectFreeBoardComment(param);
+    }
+    
 
     @Override
     @Transactional

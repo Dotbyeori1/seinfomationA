@@ -89,8 +89,8 @@
 			,#{parentNo}
 			,#{freeboardNo}
 			,#{userId}
-			NOW(),
-			NOW(),
+			,NOW()
+			,NOW()
 			,#{likeCount}
 			,#{hateCount}
 		);

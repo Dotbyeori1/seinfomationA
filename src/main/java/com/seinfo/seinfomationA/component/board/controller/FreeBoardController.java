@@ -17,6 +17,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -55,7 +56,14 @@ public class FreeBoardController {
     @GetMapping(value = "/freeBoardDetail")
     public ModelAndView getFreeBoardDetail(@RequestParam(required = false) String paramData) {
         Map<String, Object> param = fnDecParam(paramData);
-        return freeBoardService.getFreeBoardDetail(param);
+
+        ModelAndView mv = freeBoardService.getFreeBoardDetail(param);
+
+        // 댓글 리스트도 같이 Model에 담기 (예시)
+        List<Map<String, Object>> freeBoardComment = freeBoardService.getFreeBoardComment(param);
+        mv.addObject("freeBoardComment", freeBoardComment);
+
+        return mv;
     }
 
     /**
@@ -64,6 +72,15 @@ public class FreeBoardController {
     @PostMapping(value = "/reloadFreeBoardDetail", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> reloadFreeBoardDetail(@RequestBody Map<String, Object> param) {
         return freeBoardService.reloadFreeBoardDetail(param);
+    }
+
+    /**
+     * 자유게시판 상세 댓글 등록
+     */
+    @PostMapping(value = "/registFreeBoardComment", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> registFreeBoardComment(@RequestBody Map<String, Object> param) throws Exception {
+        System.out.println("registFreeBoardComment param: " + param);
+        return freeBoardService.registFreeBoardComment(param);
     }
 
     /**

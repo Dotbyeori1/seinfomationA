@@ -259,7 +259,9 @@
             next: /*[[ @{/static/seinfo/img/icon-pagination-next.svg}]]*/ '',
             last: /*[[ @{/static/seinfo/img/icon-pagination-last.svg}]]*/ ''
         };
-
+        
+        let freeBoardComment = /*[[${freeBoardComment != null ? freeBoardComment : '[]'}]]*/ [];
+        let pageResult = /*[[${pageResult != null ? pageResult : '{}' }]]*/ {};
         let freeBoardDetail = /*[[${freeBoardDetail != null ? freeBoardDetail : '{}' }]]*/ [];
         let page = /*[[${page != null ? page : '' }]]*/ '';
         const searchType = /*[[${searchType != null ? searchType : '' }]]*/ '';
@@ -271,19 +273,6 @@
         let freeboardNo = /*[[${freeboardNo != null ? freeboardNo : '' }]]*/ '';
         let index = 0;
         const tmpToken = pf.token();
-
-        //초기 페이지 처리
-        function getFreeBoardList() {
-            $('#totalRecords').text(pageResult.totalRecords);
-            renderTableData();
-            renderPagination(pageResult);
-
-            if(adminYn) {
-                $('#regFreeBoardBtn').show();
-            } else {
-                $('#regFreeBoardBtn').remove();
-            }
-        }
 
         //자유게시판 상세페이지 다시 불러오기
         function reloadFreeBoardList() {
@@ -306,6 +295,7 @@
             });
         }
 
+
         //자유게시판 상세페이지 댓글 등록 : 저장
         function FreeBoardComment() { 
         if (pf.zzzUtil.isEmpty($("#FreeBoardcommentContent").val())) {
@@ -322,38 +312,44 @@
             commentNO: null
         };
 
+        const freeboardNo = $("#freeboardNo").val();
+
         const formData = {
+            freeboardNo : freeBoardDetail.freeboardNo,
             commentNO : freeBoardModfiy.modifyYn == 'Y' ? freeBoardModfiy.commentNO : null,
-            FreeBoardcommentContent: $("#FreeBoardcommentContent").val(),
-            modifyYn: freeBoardModfiy.modifyYn
+            commentContent: $("#FreeBoardcommentContent").val(),
+            modifyYn: freeBoardModfiy.modifyYn,
+            likeCount: freeBoardComment.likeCount,
+            hateCount: freeBoardComment.hateCount,
+            modDt: freeBoardComment.modDt,
+            regDt: freeBoardComment.regDt,
+            userId: freeBoardDetail.userId
         };
 
-        $.ajax({
-            type: "POST",
-            url: '/board/freeBoardList/registFreeBoard',
-            contentType: 'application/json',
-            data: JSON.stringify(formData),
-            success: function (response) { 
-               // fnInit();
+            $.ajax({
+                type: "POST",
+                url: '/board/freeBoardList/registFreeBoardComment',
+                contentType: 'application/json',
+                data: JSON.stringify(formData),
+                success: function (response) { 
+                // fnInit();
+                    
+                    //등록되었습니다.
+                    pf.seinfoAlert.success('등록되었습니다.', () => {
+                        window.location.reload();
+                    });
+                },
+                error: function (jqXHR) {
+                    //fnInit();
                 
-                //저장되었습니다.
-                pf.seinfoAlert.success('[(#{seinfo.com.msg.00010})]', () => {
-                    //$('#FreeBoardcommentContent').css('display', 'none');
-                    reloadFreeBoardList(); //부모창 재조회
-                });
-            },
-            error: function (jqXHR) {
-                //fnInit();
-            
-                let response = JSON.parse(jqXHR.responseText).message;
-                let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
-                //[저장오류]...
-                pf.seinfoAlert.warning('댓글이 등록되지 않았습니다.' + msg, ()=>{ //제목을 입력하세요. 
-                   // $('#FreeBoardcommentContent').css('display', 'none');
-                });
-            }
-        });
-    }
+                    let response = JSON.parse(jqXHR.responseText).message;
+                    let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
+                    //[저장오류]...
+                    pf.seinfoAlert.warning('댓글이 등록되지 않았습니다.', ()=>{ //댓글이 등록되지 않았습니다
+                    });
+                }
+            });
+        }
 
         //목록 그리드 동적처리 : date bind
         // function renderTableData() {
@@ -387,7 +383,7 @@
         //         tbody.append(row);
         //     });
         // }
-console.log("freeBoardDetail: ",freeBoardDetail.parentNo);
+console.log("freeBoardComment: ",freeBoardComment);
 console.log("freeBoardDetail: ", freeBoardDetail);
 
         //추천 비추천 버튼 클릭시 
@@ -549,7 +545,7 @@ console.log("freeBoardDetail: ", freeBoardDetail);
             }
 
             fnInputSetPlaceholder();
-            getFreeBoardList();
+
 
             //버튼 클릭: 등록하기 (자유게시판 입력합업 호출 > 입력모드)
             $('#regFreeBoardBtn').on('click', function (e) {

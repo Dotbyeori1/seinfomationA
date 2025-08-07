@@ -5,6 +5,7 @@ import com.seinfo.seinfomationA.component.board.Model.FreeBoardModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.List;
 import java.util.Map;
 
 public interface FreeBoardService {
@@ -13,11 +14,15 @@ public interface FreeBoardService {
 
     ResponseEntity<?> reloadFreeBoardList(Map<String, Object> param);   // 자유게시판 목록 조회
 
+    ResponseEntity<?> registFreeBoardComment(Map<String, Object> param) throws Exception; // 자유게시판 상세페이지 댓글 조회
+
     ResponseEntity<?> likePost(Map<String, Object> param) throws Exception;   // 추천 기능
 
     ResponseEntity<?> registFreeBoard(FreeBoardModel freeBoardModel);
 
     ModelAndView getFreeBoardDetail(Map<String, Object> param);
+
+    List<Map<String, Object>> getFreeBoardComment(Map<String, Object> param); // 상세페이지 댓글 데이터 
 
     ResponseEntity<?> reloadFreeBoardDetail(Map<String, Object> param);
 
