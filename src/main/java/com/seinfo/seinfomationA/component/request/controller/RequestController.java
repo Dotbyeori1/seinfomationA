@@ -1,4 +1,4 @@
-package com.seinfo.seinfomationA.component.request;
+package com.seinfo.seinfomationA.component.request.controller;
 
 import com.seinfo.seinfomationA.component.request.model.RequestModel;
 import com.seinfo.seinfomationA.component.request.service.RequestService;

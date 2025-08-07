@@ -54,11 +54,13 @@ public class RequestServiceImpl implements RequestService {
             mv.addObject("message", "로그인이 필요합니다.");
             return mv;
         }
-
-        String userEmail = authentication.getName();
-        param.put("userEmail", userEmail);
+        if(!authUtil.isRoleInTokenAndAuth("ADMIN")){
+            String userEmail = authentication.getName();
+            param.put("userEmail", userEmail);
+        }
         Map<String, Object> userInfo = requestMapper.selectRequestUserInfo(param);
         Map<String, Object> requestInfo = requestMapper.selectRequestRegForm(param);
+
         mv.addObject("userInfo", userInfo);
         mv.addObject("requestInfo", requestInfo);
         mv.addObject("detailYn", Objects.toString(param.get("detailYn"), "N"));

@@ -40,7 +40,9 @@
 				 JOIN seinfo_vendor_manager b
 					  ON a.user_uid = b.user_uid
 		WHERE request_no = #{requestNo}
-		  AND b.user_email = #{userEmail}
+		  <if test='userEmail != null'>
+		    AND b.user_email = #{userEmail}
+          </if>
 		  AND IFNULL(b.user_pwd_init_yn,'N') != 'Y'
           AND b.bl_yn = 'N';
 	</select>
@@ -134,7 +136,7 @@
 			WHEN CHAR_LENGTH(request_title) > 30 THEN LEFT(request_title, 30) || '...'
 			ELSE request_title
 		  END AS request_title
-		, code.code_nm AS request_state
+		, IFNULL(code.code_nm, '회원등록') AS request_state
 		, CASE
 			WHEN send_d IS NULL THEN DATE_FORMAT(reg_dt, '%y.%m.%d')
 			WHEN send_d IS NOT NULL THEN DATE_FORMAT(send_d, '%y.%m.%d')

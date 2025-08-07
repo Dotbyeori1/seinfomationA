@@ -284,7 +284,7 @@ pf.seinfo.fnGetMovePage = (cMenuId, code) => {
         movePage = "/member/dropInfo";
         openMenu = "N";
     } else if(cMenuId === 'divMid700') { // 관리자페이지
-        movePage = "/admin/ppsHistoryList";
+        movePage = "/admin/requestList";
         openMenu = "N";
     } else if(cMenuId === "divTop000") { // 메인페이지
         movePage = "/";
