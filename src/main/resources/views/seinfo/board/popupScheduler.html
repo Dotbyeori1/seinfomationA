@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{seinfo/layout/SeinfoLayoutEmpty}">
+
+<th:block th:fragment="popup01View">
+    <div class="modal comm-modal" id="modalSchduler">
+        <div class="modal-overlay"></div>
+
+        <div class="modal-content" style="max-width: 900px !important;">
+            <div class="modal-body">
+                <div class="contact-register-area">
+                    <section>
+                    <!--업무일지 등록-->
+                    <strong class="comm-modal-title">업무일지 등록</strong>
+                     <div class="table-row-container">  
+                    <label for="workTitle">제목</label>
+                    <div class="input-area"><input type="text" id="workTitle"></div>
+                    
+                    <!--시작일,종료일 등록-->
+                    <label>시작일</label>
+                    <div class="input-area"><input type="date" id="startDate"></div>
+
+                    <label>종료일</label>
+                    <div class="input-area"><input type="date" id="endDate"></div>
+
+
+                    <label>내용</label>
+                    <div class="textarea-area"><textarea id="workContent"></textarea></div>
+
+                    <label>투입시간</label>
+                    <select id="workHours">
+                        <option value="">선택</option>
+                        <option value="1">1시간</option>
+                        <option value="2">2시간</option>
+                        <option value="3">3시간</option>
+                        <option value="4">4시간</option>
+                        <option value="5">5시간</option>
+                        <option value="6">6시간</option>
+                        <option value="7">7시간</option>
+                        <option value="8">8시간</option>
+                    </select>
+
+                    <label>업무구분</label>
+                    <select id="workCategory">
+                        <option value="">선택</option>
+                        <option value="분석">분석</option>
+                        <option value="설계">설계</option>
+                        <option value="개발">개발</option>
+                        <option value="테스트">테스트</option>
+                        <option value="사내행사">사내행사</option>
+                        <option value="기타">기타</option>
+                    </select>
+                
+
+                     <!-- ✅ 공개여부 토글 스위치 -->
+                    <label>공개여부</label>
+                    <div class="toggle-switch">
+                    <label class="switch">
+                        <input type="checkbox" id="workPrivateSwitch">
+                        <span class="slider"></span>
+                    </label>
+                    <span id="switchLabel">공개</span>
+                    </div>
+
+                    <label>파일첨부</label>
+                    
+                    <!-- 공통으로 대체 -->
+                    <div id="uploadMode"> <!-- 업로드, 수정모드 UI일때 -->
+                        <th:block th:replace="~{seinfo/file/divFileTus :: popupFileUpload}"></th:block> 
+                    </div>
+                    <div id="downloadMode"> <!-- 다운로드 일때 UI-->
+                        <th:block th:replace="~{seinfo/file/divFileTus :: fileDownload}"></th:block> 
+                    </div>           
+                    <div style="margin-top:15px;">
+                        <button class="primary-md-btn" id="saveBtn" onclick="saveWorkLog()">저장</button>
+                        <button class="secondary-md-btn" id="deleteBtn" onclick="deleteWorkLog()" style="display:none;">삭제</button>
+                        <button class="primary-outline-md-btn " onclick="closeWorkLogModal()">닫기</button>
+                    </div>
+                    </div> 
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<th:block th:fragment="popup01Js">
+    <script th:replace="~{seinfo/file/divFileTus :: fileTusJs}"></script>  <!--2.파일업로드 공통세팅JS 하는부분가져옴 -->
+    <script type="text/javascript" th:inline="javascript">
+    // <!--2.파일첨부 공통KEY 세팅 하는부분가져옴 -->*/
+    const userType = pf.token().USER_TYPE;
+    let uploadKey = {
+          cdKey: 'SEINFO003'
+        , grpKey: 'seinfo-grp-not'
+        , idKey: 'seinfo-not'
+        , workKey: 'not'
+        , userType: userType
+    }
+    uploadKeySetting(uploadKey);
+
+        // ✅ 모달 열기
+        function openWorkLogModal(dateStr) {
+          
+            document.getElementById('modalSchduler').style.display = 'block'; // ✅ 모달 보이기
+            console.log("test");
+            window.selectedWorkDate = dateStr;
+
+        // ✅ 공개여부 기본값: false (공개)
+            const switchElement = document.getElementById('workPrivateSwitch');
+            switchElement.checked = false;
+            document.getElementById('switchLabel').textContent = '공개';
+
+                // ✅ 새로 작성이니까 저장 버튼 항상 보이기
+                $('#saveBtn').show();               
+                $('#deleteBtn').hide();
+
+                // ✅ 기존 selectedLogId 초기화
+                window.selectedLogId = null;
+        }
+
+        // ✅ 모달 닫기
+        function closeWorkLogModal() {
+            document.getElementById('modalSchduler').style.display = 'none';
+            fnInit();
+        }
+
+        // ✅ 업무일지 저장 기능 AJAX
+function saveWorkLog() {
+    fileUpDownSave((resultVal) => {
+        if (!resultVal) {
+            alert("파일 업로드에 실패했습니다.");
+            return;
+        }
+
+        console.log("업로드 성공 후 스케쥴 저장 시작");
+
+        // 🔍 사용자 입력값 가져오기
+        const title = document.getElementById('workTitle').value.trim(); 
+        const content = document.getElementById('workContent').value.trim();
+        const hours = document.getElementById('workHours').value;
+        const category = document.getElementById('workCategory').value;
+        const isPrivate = document.getElementById('workPrivateSwitch').checked ? 'Y' : 'N';
+        const selectedDate = new Date(window.selectedWorkDate || new Date()).toISOString().split("T")[0];
+        const userEmail = pf.token()?.USER_ID;
+
+        // ✅ 날짜 입력값 가져오기
+        const startDate = document.getElementById('startDate')?.value;
+        const endDate = document.getElementById('endDate')?.value;
+
+        const rawSelectedDate = new Date(window.selectedWorkDate || new Date()).toISOString().split("T")[0];
+        const finalStartDate = startDate || selectedDate;
+        const finalEndDate = endDate || selectedDate;
+
+        if (!title || !content) {
+            alert("제목과 내용을 모두 입력해주세요.");
+            return;
+        }
+
+        if (new Date(finalStartDate) > new Date(finalEndDate)) {
+            alert("종료일은 시작일보다 빠를 수 없습니다.");
+            return;
+        }
+
+        const isEditMode = !!window.selectedLogId;
+        const ajaxType = isEditMode ? "PUT" : "POST";
+        const ajaxUrl = isEditMode ? "/member/update" : "/member/save";
+
+        // 수정 모드: 단일 저장
+        if (isEditMode) {
+            const formData = {
+                id: window.selectedLogId,
+                userEmail: userEmail,
+                title: title,
+                content: content,
+                workDate: selectedDate,
+                hours: hours,
+                category: category,
+                isPrivate: isPrivate,
+                fileGrpId: uploadSetting.fileGrpId
+            };
+
+            $.ajax({
+                url: ajaxUrl,
+                method: ajaxType,
+                data: JSON.stringify(formData),
+                contentType: "application/json",
+                success: function(result) {
+                    alert("업무일지가 수정되었습니다!");
+                    calendar.refetchEvents(); 
+                    fnInit();         
+                    closeWorkLogModal();
+                    window.selectedLogId = null;
+                },
+                error: function(xhr, status, error) {
+                    console.error("수정 실패:", error);
+                    alert("수정 중 문제가 발생했습니다.");
+                }
+            });
+
+        } else {
+            // 등록 모드: 날짜 범위 반복 저장
+            const start = new Date(finalStartDate);
+            const end = new Date(finalEndDate);
+            let saveCount = 0;
+            let totalDays = (end - start) / (1000 * 60 * 60 * 24) + 1;
+
+            for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+                const formattedDate = d.toISOString().split("T")[0];
+
+                const formData = {
+                    userEmail: userEmail,
+                    title: title,
+                    content: content,
+                    workDate: formattedDate,
+                    hours: hours,
+                    category: category,
+                    isPrivate: isPrivate,
+                    fileGrpId: uploadSetting.fileGrpId
+                };
+
+                $.ajax({
+                    url: ajaxUrl,
+                    method: ajaxType,
+                    data: JSON.stringify(formData),
+                    contentType: "application/json",
+                    success: function(result) {
+                        console.log(`${formattedDate} 저장 성공`);
+                        saveCount++;
+
+                        if (saveCount === totalDays) { //모든 날짜 저장 완료 후 후처리
+                            alert("업무일지가 성공적으로 등록되었습니다!");
+                            calendar.refetchEvents(); 
+                            fnInit();         
+                            closeWorkLogModal();
+                            window.selectedLogId = null;
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error(`${formattedDate} 저장 실패:`, error);
+                        alert("저장 중 문제가 발생했습니다.");
+                    }
+                });
+            }
+        }
+    });
+}
+
+    // 삭제 AJAX
+
+    function deleteWorkLog() {
+    if (!window.selectedLogId) {
+        alert("삭제할 업무일지를 선택해주세요.");
+        return;
+    }
+
+    if (!confirm("정말 삭제하시겠습니까?")) {
+        return;
+    }
+
+    $.ajax({
+        url: `/member/${window.selectedLogId}`,
+        method: "DELETE",
+        success: function(result) {
+            alert("업무일지가 삭제되었습니다.");
+            calendar.refetchEvents(); // 캘린더 갱신
+            fnInit();
+            closeWorkLogModal();
+            window.selectedLogId = null;
+        },
+        error: function(xhr, status, error) {
+            console.error("삭제 실패:", error);
+            alert("삭제 중 문제가 발생했습니다.");
+        }
+    });
+}
+// 삭제 AJAX
+
+    //초기화
+    function fnInit() {
+        $("#workTitle").val('').attr('readonly',false);
+        $("#workContent").val('').attr('readonly',false);
+        $('#workHours').val('').attr('disabled',false);
+        $('#workCategory').val('').attr('disabled',false);
+        document.getElementById('workPrivateSwitch').checked = false;
+        document.getElementById('switchLabel').innerText = '공개';
+
+        //첨부파일 초기화
+        fileUpDown.downloadInit();
+        fileUpDown.uploadInit();
+        uploadSetting.fileGrpId = "";
+
+        $('body').css('overflow', ''); //메인창 스크롤 초기화
+    }
+
+    $(() => {
+            //첨부파일 초기화
+        fileUpDown.uploadInit();
+        fileUpDown.initWrite(); 
+
+        $(document).on('keydown', function(e) {
+    if (e.key === 'Escape' || e.keyCode === 27) {
+        closeWorkLogModal();
+    }
+    });
+
+    $('#workPrivateSwitch').on('change', function() {
+    $('#switchLabel').text(this.checked ? '비공개' : '공개');
+    });
+});
+   
+    </script>
+</th:block>
+</html>

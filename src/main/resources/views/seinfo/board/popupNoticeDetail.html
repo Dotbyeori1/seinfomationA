@@ -91,7 +91,8 @@
                 data: JSON.stringify({noticeNo: noticeNo}),
                 success: function (response) {
                     noticeDetail = response.noticeDetail;
-                    downloadSetting.fileGrpId = noticeDetail.mfileGroupId;
+                    downloadSetting.fileGrpId = noticeDetail.mfileGroupId; // 이거1 
+                    //downloadSetting.fileGrpId = schduler.mfileGroupId;
                     $('#modalReadNoticeTitle').text(pf.seinfoComUtil.unEscape(noticeDetail.noticeTitle));
                     $('#modalRegDt').text(noticeDetail.regDt);
                     $('#modalReadInquireCnt').text(noticeDetail.inquireCnt);
@@ -114,7 +115,8 @@
                     ckedit_init('popupNoticeDetail', funcUnEscape(noticeDetail.noticeContents), true);
 
                     //첨부파일
-                    onlyFileDown.initView();
+                    onlyFileDown.initView(); // 이거2
+                    // 이거1, 이거2 해서 읽기 모드에 적용
 
                     //메인창 재조회 : 조회수 증가된 건수로 보여줌
                     reloadNoticeList();

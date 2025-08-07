@@ -436,6 +436,7 @@
                 $('#file-input').val('');
             },
             addFileToList: function (file, fileKey) {
+                console.log("📁 파일 목록에 추가:", file.name);
                 const listItem = $(`
                     <li class="file-item" data-key="${fileKey}">
                         <span class="file-name">${file.name} (${this.getFileExtension(file.name)})</span>
@@ -556,16 +557,21 @@
 
         // 콜백 첨부파일 저장
         function fileUpDownSave(parentCallback) {
+            console.log(" fileUpDownSave 시작됨");
             fileUpDown.tmpUploadArray = [];
             event.preventDefault();
-
+              console.log(" 현재 fileUpDown.filesArray 길이:", fileUpDown.filesArray.length);
+            console.log(" 파일 변경 여부:", fileUpDown.isFileChanged());   
             if(fileUpDown.filesArray.length > 0 || fileUpDown.isFileChanged()) {
+                 console.log(" 첨부파일 있음 → Tus 삭제 시작");
                 fileUpDown.startTusDelete((errMsgTusDel) => {
                    if(errMsgTusDel) {
+                    console.log(" 222222");
                        pf.seinfoAlert.warning(errMsgTusDel);
                        callbackFileUpDownSave(parentCallback, false);
                    } else {
                        fileUpDown.startTusUpload((pResultVal) => {
+                         
                            callbackFileUpDownSave(parentCallback, pResultVal);
                        });
                    }
