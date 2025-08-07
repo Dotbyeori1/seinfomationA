@@ -13,27 +13,27 @@ import lombok.Setter;
 @ApiModel(value = "WebApi freeBoard DTO", description = "자유게시판 DTO 객체")
 public class FreeBoardModel {
 
-    @ApiModelProperty(name = "freeBoardNo", value = "게시물 번호")
+    @ApiModelProperty(name = "freeBoardNo", value = "자유게시판 번호")
     private String freeBoardNo;
 
-    @ApiModelProperty(name = "freeBoardType", value = "게시물 구분")
+    @ApiModelProperty(name = "freeBoardType", value = "자유게시판 구분")
     private String freeBoardType;
 
     @NotBlank(message = "제목을 입력해주세요.")
-    @ApiModelProperty(name = "freeBoardTitle", value = "게시물 제목")
+    @ApiModelProperty(name = "freeBoardTitle", value = "자유게시판 제목")
     private String freeBoardTitle;
 
     @NotBlank(message = "내용을 입력해주세요.")
-    @ApiModelProperty(name = "freeBoardContent", value = "게시물 내용")
+    @ApiModelProperty(name = "freeBoardContent", value = "자유게시판 내용")
     private String freeBoardContent;
 
-    @ApiModelProperty(name = "modifyYn", value = "수정모드")
+    @ApiModelProperty(name = "modifyYn", value = "자유게시판 글 수정모드")
     private String modifyYn;
 
-    @ApiModelProperty(name = "likeCount", value = "추천 수")
+    @ApiModelProperty(name = "likeCount", value = "자유게시판 상세페이지 추천 수")
     private int likeCount;
 
-    @ApiModelProperty(name = "hateCount", value = "비추천 수")
+    @ApiModelProperty(name = "hateCount", value = "자유게시판 상세페이지 비추천 수")
     private int hateCount;
 
     // --- Getter/Setter 추가 ---
