@@ -3,165 +3,208 @@
 
 <mapper namespace="com.seinfo.seinfomationA.component.board.mapper.FreeBoardMapper">
 
+	<!--자유게시판 리스트 조회-->
 	<select id="selectFreeBoardList" parameterType="camelmap" resultType="camelmap">
 		SELECT 
+		  a.freeboard_no
+		, a.freeboard_title
+		, a.freeboard_content
+		, a.user_id
+		, DATE_FORMAT(a.reg_dt, '%Y.%m.%d') AS reg_dt
+		, DATE_FORMAT(a.mod_dt, '%Y.%m.%d') AS mod_dt
+		, a.inquire_cnt
+		, a.like_count
+		, a.hate_count
+		, a.mod_user_id
+		, (
+            SELECT COUNT(*)
+            FROM seinfo_freeboard_comments b
+            WHERE b.freeboard_no = a.freeboard_no
+          ) AS commentCount
+ 		FROM seinfo_freeboard_posts a
+		<where>
+		<if test='keyword != null and keyword != ""'>
+			<if test='searchType == "tc"'>
+				AND (
+			    	   a.freeboard_title LIKE CONCAT('%', #{keyword}, '%')
+			    	OR a.freeboard_content LIKE CONCAT('%', #{keyword}, '%')
+				)
+			</if>
+			<if test='searchType == "t"'>
+				AND (
+					   a.freeboard_title LIKE CONCAT('%', #{keyword}, '%')
+				)
+			</if>
+			<if test='searchType == "c"'>
+				AND (
+				       a.freeboard_content LIKE CONCAT('%', #{keyword}, '%')
+				)
+			</if>
+		</if>
+		</where>
+		ORDER BY 1 DESC
+		LIMIT #{pageSize} OFFSET #{startRow}
+	</select>
+
+	<!--자유게시판 페이지 1.2.3-->
+	<select id="getFreeBoardListCount" parameterType="camelmap" resultType="int">
+		select count(*)
+		  from seinfo_freeboard_posts 
+		 <where>
+		<if test='keyword != null and keyword != ""'>
+			<if test='searchType == "tc"'>
+			and (
+			    	freeboard_title LIKE CONCAT('%', #{keyword}, '%')
+			  	 OR freeboard_content LIKE CONCAT('%', #{keyword}, '%')
+				)
+			</if>
+			<if test='searchType == "t"'>
+				AND (
+				freeboard_title LIKE CONCAT('%', #{keyword}, '%')
+				)
+			</if>
+			<if test='searchType == "c"'>
+				AND (
+				freeboard_content LIKE CONCAT('%', #{keyword}, '%')
+				)
+			</if>
+		</if>
+		</where>
+	</select>
+
+	<!--자유게시판 상세페이지 댓글 등록-->
+	<insert id="insertFreeBoardComment" parameterType="map">
+		INSERT INTO seinfo_freeboard_comments 
+		(
+			comment_content,
+			parent_no,
+			freeboard_no,
+			user_id,
+			reg_dt,
+			mod_dt,
+			like_count,
+			hate_count
+		) VALUES (
+			 #{commentContent}
+			,#{parentNo}
+			,#{freeboardNo}
+			,#{userId}
+			NOW(),
+			NOW(),
+			,#{likeCount}
+			,#{hateCount}
+		);
+	</insert>
+
+	<!--자유게시판 글 등록하기-->
+	<insert id="insertFreeBoard" parameterType="map">
+			<selectKey keyProperty="freeboardNo" order="BEFORE" resultType="string">
+			SELECT CONCAT('F_', DATE_FORMAT(NOW(), '%y%m'), '_',
+			       LPAD(IFNULL( (SELECT CAST(SUBSTRING(MAX(freeboard_no), 8, 4) AS UNSIGNED) +1
+			                     FROM seinfo_freeboard_posts
+			                     WHERE freeboard_no LIKE CONCAT('F_', DATE_FORMAT(NOW(), '%y%m'), '_%')
+			                     ), 1), 4,'0'))
+		</selectKey>
+		INSERT INTO seinfo_freeboard_posts 
+		(
+			  freeboard_no
+			, freeboard_title
+			, freeboard_content
+			, user_id
+			, reg_dt
+			, mod_dt
+			, inquire_cnt
+			, like_count
+			, hate_count
+		) VALUES (
+			 #{freeboardNo}
+			,#{freeBoardTitle}
+			,#{freeBoardContent}
+			,#{userId}
+			,NOW()
+			,NOW()
+			,0
+			,0
+			,0
+		);
+	</insert>
+	
+	<!--자유게시판 글 수정하기-->
+	<update id="updateFreeBoard" parameterType="camelmap">
+		update seinfo_freeboard_posts
+		   set  freeboard_title 	= left(#{freeboardTitle}, 100)
+			  , freeboard_content = #{freeboardContent}
+			  , user_id	= #{userId}
+			  , mod_dt 			= now()
+			  , mod_user_id		= #{userId}
+		 where freeboard_no = #{freeboardNo}
+	</update>
+
+	<!--자유게시판 글 추천 비추천-->
+	<update id="updateFreeBoardDetailLike" parameterType="camelmap">
+		UPDATE seinfo_freeboard_posts
+		<trim prefix="SET" suffixOverrides=",">
+			<if test='likeSort == "Y"'>
+				like_count = like_count + 1,
+			</if>
+			<if test='likeSort == "N"'>
+				hate_count = hate_count + 1,
+			</if>
+		</trim>
+		WHERE freeboard_no = #{freeboardNo}
+	</update>
+	
+	<!--자유게시판 글 추천 중복조회-->
+	<select id="checkUserVoted" parameterType="map" resultType="int">
+		SELECT COUNT(1)
+		FROM seinfo_freeboard_likes
+		WHERE freeboard_no = #{freeboardNo}
+		AND user_id = #{userId}
+	</select>
+
+	<!--자유게시판 글 추천 기록을 insert-->
+	<insert id="insertLikeRecord" parameterType="map">
+    	INSERT INTO seinfo_freeboard_likes (freeboard_no, user_id, like_sort)
+    	VALUES (#{freeboardNo}, #{userId}, #{likeSort})
+	</insert>
+
+	<!--자유게시판 상세페이지 조회-->
+	<select id="selectFreeBoardDetail" parameterType="camelmap" resultType="camelmap">
+		SELECT 
 		  freeboard_no
-		, title
-		, content
+		, freeboard_title
+		, freeboard_content
 		, user_id
-		, DATE_FORMAT(reg_dt, '%Y-%m-%d') AS reg_dt
-		, DATE_FORMAT(mod_dt, '%Y-%m-%d') AS mod_dt
+		, DATE_FORMAT(reg_dt, '%Y.%m.%d') AS reg_dt
+		, DATE_FORMAT(mod_dt, '%Y.%m.%d') AS mod_dt
 		, inquire_cnt
 		, like_count
 		, hate_count
  		FROM seinfo_freeboard_posts
-		WHERE 1=1
-		<if test='keyword != null and keyword != ""'>
-			<if test='searchType == "tc"'>
-			AND (
-			    	   title LIKE CONCAT('%', #{keyword}, '%')
-			    	OR content LIKE CONCAT('%', #{keyword}, '%')
-				)
-			</if>
-			<if test='searchType == "t"'>
-				AND (
-					   title LIKE CONCAT('%', #{keyword}, '%')
-				)
-			</if>
-			<if test='searchType == "c"'>
-				AND (
-				       content LIKE CONCAT('%', #{keyword}, '%')
-				)
-			</if>
-		</if>
-		ORDER BY 1 DESC
+		WHERE freeboard_no = #{freeboardNo}
 	</select>
 
-	<select id="getFreeBoardListCount" parameterType="camelmap" resultType="int">
-		select count(*)
-		  from seinfo_notice
-		 where notice_type = 'N'
-		<if test='keyword != null and keyword != ""'>
-			<if test='searchType == "tc"'>
-			and (
-			    	notice_title LIKE CONCAT('%', #{keyword}, '%')
-			  	 OR notice_contents LIKE CONCAT('%', #{keyword}, '%')
-				)
-			</if>
-			<if test='searchType == "t"'>
-				AND (
-				notice_title LIKE CONCAT('%', #{keyword}, '%')
-				)
-			</if>
-			<if test='searchType == "c"'>
-				AND (
-				notice_contents LIKE CONCAT('%', #{keyword}, '%')
-				)
-			</if>
-		</if>
+	<!--자유게시판 상세페이지 댓글 조회-->
+	<select id="selectFreeBoardComment" parameterType="camelmap" resultType="camelmap">
+		SELECT 
+			  comment_content
+			, comment_no
+			, parent_no
+			, freeboard_no
+			, DATE_FORMAT(reg_dt, '%Y-%m-%d') AS reg_dt
+			, DATE_FORMAT(mod_dt, '%Y-%m-%d') AS mod_dt
+			, user_id
+			, IFNULL(like_count, 0) AS like_count
+			, IFNULL(hate_count, 0) AS hate_count
+ 		FROM seinfo_freeboard_comments
+	   WHERE freeboard_no = #{freeboardNo}
 	</select>
 
-	<insert id="insertFreeBoard" parameterType="map">
-		<selectKey keyProperty="noticeNo" order="BEFORE" resultType="string">
-			select concat(
-				'N_', date_format(now(), '%y%m'), '_',
-				LPAD(
-				   ifnull(
-						(select cast(substring(max(notice_no), 8, 4) as unsigned ) +1
-						   from seinfo_notice
-						  where notice_no like concat('N_', date_format(now(), '%y%m'), '_%')
-						),
-						1
-					), 4, '0'
-				)
-			)
-		</selectKey>
-
-		insert into seinfo_notice
-		(	 notice_type
-			,notice_no
-			,notice_title
-			,notice_contents
-			,inquire_cnt
-			,mfile_group_id
-			,reg_dt
-			,reg_user_id
-			,mod_dt
-			,mod_user_id
-		) value (
-			'N'
-			,#{noticeNo}
-			,left(#{noticeTitle}, 100)
-			,#{noticeContents}
-			,0
-			,#{fileGrpId}
-			,NOW()
-			,#{userId}
-			,NOW()
-			,#{userId}
-		)
-	</insert>
-
-	<update id="updateFreeBoard" parameterType="camelmap">
-		update seinfo_notice
-		   set  notice_title 	= left(#{noticeTitle}, 100)
-			  , notice_contents = #{noticeContents}
-			  , mfile_group_id	= #{fileGrpId}
-			  , mod_dt 			= now()
-			  , mod_user_id		= #{userId}
-		 where notice_no = #{noticeNo}
-		   and notice_type = 'N'
-	</update>
-
-	<select id="selectFreeBoardDetail" parameterType="camelmap" resultType="camelmap">
-		select a.notice_type
-			  ,a.notice_no
-			  ,a.notice_title
-			  ,a.notice_contents
-			  ,a.inquire_cnt
-			  ,a.mfile_group_id
-			  ,date_format(a.reg_dt, '%Y-%m-%d %H:%i:%s') as reg_dt
-			  ,a.reg_user_id
-			  ,a.mod_dt
-			  ,a.mod_user_id
-			  ,(
-			      select notice_no
-			        from seinfo_notice
-			       where notice_no &lt; a.notice_no
-			         and notice_type = 'N'
-			    order by notice_no desc limit 1
-			   ) as prev_notice_no
-			  ,(
-			      select notice_title
-			        from seinfo_notice
-			       where notice_no &lt; a.notice_no
-			         and notice_type = 'N'
-			    order by notice_no desc limit 1
-			   ) as prev_notice_title
-			  ,(
-			      select notice_no
-			        from seinfo_notice
-			       where notice_no &gt; a.notice_no
-			         and notice_type = 'N' and notice_type = 'N'
-			    order by notice_no asc limit 1
-			   ) as next_notice_no
-			  ,(
-			      select notice_title
-			        from seinfo_notice
-			       where notice_no &gt; a.notice_no
-			         and notice_type = 'N'
-			    order by notice_no asc limit 1
-			   ) as next_notice_title
-		 from seinfo_notice a
-		where notice_no = #{noticeNo}
-		  and notice_type = 'N'
-	</select>
-
+	<!--자유게시판 조회수-->
 	<update id="updateInquireCnt" parameterType="camelmap">
-		update seinfo_notice
+		update seinfo_freeboard_posts
 		   set inquire_cnt = #{inquireCnt}
-		 where notice_no = #{noticeNo}
-		   and notice_type = 'N'
+		 where freeboard_no = #{freeboardNo}
 	</update>
 
 	<select id="selectFreeBoardFileGrpId" parameterType="camelmap" resultType="camelmap">
@@ -171,6 +214,7 @@
 		   and notice_type = 'N'
 	</select>
 
+	<!--자유게시판 글 삭제-->
 	<delete id="deleteFreeBoard" parameterType="camelmap">
 		delete
 		  from seinfo_notice

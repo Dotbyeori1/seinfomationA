@@ -121,7 +121,7 @@
                             </tbody>
                         </table>
                     </div>
-                    <div class="button-area" id="regNoticeBtn" style="display: none;">
+                    <div class="button-area" id="regFreeBoardBtn">
                         <!--등록하기-->
                         <button type="button" class="primary-md-btn">[(#{seinfo.com.btn.00190})]</button>
                     </div>
@@ -131,7 +131,7 @@
         </div>
     </main>
 
-    <!--<div th:replace="~{seinfo/board/popupFreeBoardRegForm :: popup01View}"></div>-->
+    <div th:replace="~{seinfo/board/popupFreeBoardRegForm :: popup01View}"></div>
 </th:block>
 
 <th:block layout:fragment="html_js">
@@ -152,7 +152,7 @@
         const userType = /*[[${userType != null ? userType : '' }]]*/ '';
         const adminYn = /*[[${adminYn != null ? adminYn : '' }]]*/ false;
         const message = /*[[${message != null ? message : '' }]]*/ '';
-        let freeBoardNo = /*[[${freeBoardNo != null ? freeBoardNo : '' }]]*/ '';
+        let freeboardNo = /*[[${freeboardNo != null ? freeboardNo : '' }]]*/ '';
         let index = 0;
         const tmpToken = pf.token();
 
@@ -162,11 +162,11 @@
             renderTableData();
             renderPagination(pageResult);
 
-            if(adminYn) {
-                $('#regFreeBoardBtn').show();
-            } else {
-                $('#regFreeBoardBtn').remove();
-            }
+            // if(adminYn) {
+            //     $('#regFreeBoardBtn').show();
+            // } else {
+            //     $('#regFreeBoardBtn').remove();
+            // }
         }
 
         //자유게시판 다시 불러오기
@@ -200,7 +200,7 @@
                 }else {
                     list.modifyYn = 'N';
                 }
-                list.title = pf.seinfoComUtil.sliceText(list.title, 56);
+                list.freeboardTitle = pf.seinfoComUtil.sliceText(list.freeboardTitle, 56);
             });
 
             let tbody = $('#freeBoardList tbody');
@@ -211,20 +211,21 @@
                     <tr>
                         <td class="text-center">${list.regDt}</td>
                         <td class="text-left">
-                            <button style="font-weight: 500;" onclick="readFreeBoardDetail('${list.freeboardNo}', ${index})">
-                                ${list.title}
+                            <button style="font-weight: 500;" onclick="moveView('${list.freeboardNo}')">
+                                ${list.freeboardTitle} 
+                                <span style="color: green;">[${list.commentCount}]</span>
                             </button>
                         </td>
                         <td class="text-center">${list.userId}</td>
-                        <td class="text-center">${list.likeCount}</td>
-                        <td class="text-center">${list.hateCount}</td>
+                        <td class="text-center" style="color: red">${list.likeCount}</td>
+                        <td class="text-center" style="color: blue">${list.hateCount}</td>
                         <td class="text-center">${list.inquireCnt}</td>
                     </tr>
                 `;
                 tbody.append(row);
             });
         }
-console.log("freeBoardList: ", freeBoardList);
+console.log(freeBoardList);
         //목록 그리드 하단 페이지 처리
         function renderPagination(pageResult) {
             let pagination = "";
@@ -270,29 +271,23 @@ console.log("freeBoardList: ", freeBoardList);
             $(".pagination").html(pagination);
         }
 
-        //자유게시판 상세페이지 
-        function readFreeBoardDetail(freeBoardNo, freeBoardIndex) {
-            index = freeBoardIndex;
-            getFreeBoardDetail(freeBoardNo);
-            $('#modalNoticeDetail').show();
-        }
-
+       
         //버튼클릭 : 수정하기 (자유게시판 입력팝업 호출 > 수정모드)
-        function fnModifyFreeBoard(freeBoardNo, modifyYn) {
+        function fnModifyFreeBoard(freeboardNo, modifyYn) {
             //첨부파일 초기화
             fileUpDown.uploadInit();
-            getFreeBoardDetailByAdmin(freeBoardNo, modifyYn);
+            getFreeBoardDetailByAdmin(freeboardNo, modifyYn);
         }
 
         //삭제 처리
-        function fnDeleteFreeBoard(freeBoardNo) {
+        function fnDeleteFreeBoard(freeboardNo) {
             //중복 로그인 차단 관련
 
             $.ajax({
                 url: "/anyone/freeBoardList/deleteFreeBoard",
                 type: "DELETE",
                 contentType: 'application/json',
-                data: JSON.stringify({freeBoardNo:freeBoardNo}),
+                data: JSON.stringify({freeboardNo:freeboardNo}),
                 success: function (response) {
                     if(response.success) {
                         pf.seinfoAlert.success('[(#{seinfo.com.msg.00040})]', ()=>{ //삭제되었습니다.
@@ -312,6 +307,16 @@ console.log("freeBoardList: ", freeBoardList);
             $("#keyword").attr("placeholder", "[(#{seinfo.main.msg.00150})]"); //검색어를 입력하세요.
         }
 
+         //자유게시판 상세페이지로 이동
+        function moveView(freeboardNo) {
+            let arrLinkparam = [];
+            arrLinkparam.push('&freeboardNo=' + freeboardNo);
+            arrLinkparam.push('&page=' + page);
+
+            let encData = pf.zzzUtil.getEncryptParam(arrLinkparam.join(''));
+            location.href = contextPath + '/board/freeBoardList/freeBoardDetail'+  '?paramData=' + encData;
+        }
+
         $(() => {
             //로그인 경고
             if(message.trim().length > 0) {
@@ -325,8 +330,8 @@ console.log("freeBoardList: ", freeBoardList);
                 return;
             }
 
-            if(freeBoardNo) {
-                readFreeBoardDetail(freeBoardNo);
+            if(freeboardNo) {
+                readFreeBoardDetail(freeboardNo);
             }
 
             fnInputSetPlaceholder();
@@ -335,14 +340,10 @@ console.log("freeBoardList: ", freeBoardList);
             //버튼 클릭: 등록하기 (자유게시판 입력합업 호출 > 입력모드)
             $('#regFreeBoardBtn').on('click', function (e) {
                 e.preventDefault();
-                if(!adminYn) {
-                    pf.seinfoAlert.warning('[(#{seinfo.main.msg.00150})]'); //권한이 불충분합니다.
-                    return;
-                }
-
-                //첨부파일 초기화
-                fileUpDown.uploadInit();
-                fileUpDown.initWrite();
+                // if(!adminYn) {
+                //     pf.seinfoAlert.warning('[(#{seinfo.main.msg.00150})]'); //권한이 불충분합니다.
+                //     return;
+                // }
 
                 $("#modalFreeBoardTitle").val('');
                 ckedit_init('popupFreeBoardReg', '', false);
@@ -365,6 +366,6 @@ console.log("freeBoardList: ", freeBoardList);
     </script>
 
     <script  type="text/javascript" th:src="@{/static/seinfo/js/lib/uploadAdapter.js}"></script>
-    <!-- <script th:replace="~{seinfo/board/popupFreeBoardRegForm :: popup01Js}"></script> -->
+    <script th:replace="~{seinfo/board/popupFreeBoardRegForm :: popup01Js}"></script>
 </th:block>
 </html>

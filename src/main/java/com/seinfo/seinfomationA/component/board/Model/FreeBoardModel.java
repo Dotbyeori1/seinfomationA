@@ -24,18 +24,32 @@ public class FreeBoardModel {
     private String freeBoardTitle;
 
     @NotBlank(message = "내용을 입력해주세요.")
-    @ApiModelProperty(name = "freeBoardContents", value = "게시물 내용")
-    private String freeBoardContents;
-
-    @ApiModelProperty(name = "fileGrpId", value = "파일 첨부시 Group Id")
-    private String fileGrpId;
-
-    @ApiModelProperty(name = "userType", value = "USER TYPE")
-    private String userType;
-
-    @ApiModelProperty(name = "adminYn", value = "ADMIN ROLE")
-    private String adminYn;
+    @ApiModelProperty(name = "freeBoardContent", value = "게시물 내용")
+    private String freeBoardContent;
 
     @ApiModelProperty(name = "modifyYn", value = "수정모드")
     private String modifyYn;
+
+    @ApiModelProperty(name = "likeCount", value = "추천 수")
+    private int likeCount;
+
+    @ApiModelProperty(name = "hateCount", value = "비추천 수")
+    private int hateCount;
+
+    // --- Getter/Setter 추가 ---
+    public int getLikeCount() {
+        return likeCount;
+    }
+
+    public void setLikeCount(int likeCount) {
+        this.likeCount = likeCount;
+    }
+
+    public int getHateCount() {
+        return hateCount;
+    }
+
+    public void setHateCount(int hateCount) {
+        this.hateCount = hateCount;
+    }                                       
 }

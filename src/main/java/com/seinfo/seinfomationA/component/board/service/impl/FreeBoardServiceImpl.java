@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import javax.management.RuntimeErrorException;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -38,7 +40,7 @@ public class FreeBoardServiceImpl implements FreeBoardService {
      * 페이지 호출 : 자유게시판 (외부:LRTP) / (내부:RTP)
      */
     @SuppressWarnings("unchecked")
-    public ModelAndView loadFreeBoardBoardPage(int page, String keyword, String searchType, String freeBoardNo) {
+    public ModelAndView loadFreeBoardBoardPage(int page, String keyword, String searchType, String freeboardNo) {
         boolean adminYn = false;
 
         Map<String, Object> param = new HashMap<>();
@@ -79,7 +81,7 @@ public class FreeBoardServiceImpl implements FreeBoardService {
         mv.addObject("page", page);
         mv.addObject("keyword", keyword);
         mv.addObject("searchType", searchType);
-        mv.addObject("freeBoardNo", freeBoardNo);
+        mv.addObject("freeboardNo", freeboardNo);
         mv.addObject("adminYn", adminYn);
 
         return mv;
@@ -121,7 +123,25 @@ public class FreeBoardServiceImpl implements FreeBoardService {
     }
 
     /**
-     * 자유게시판 입력 : 팝업화면
+     * 자유게시판 추천 비추천 
+     */
+    @Override
+    @Transactional
+    public ResponseEntity<?> likePost(Map<String, Object> param) throws Exception {
+
+        try {
+            freeBoardMapper.updateFreeBoardDetailLike(param);
+        }catch(Exception e){
+            log.error("likePost >>>>>>> {}", e.getMessage());
+            throw new RuntimeException("좋아요/싫어요 업데이트 중 오류 발생");
+        }
+        
+        return ResponseEntity.ok(Map.of("success", "success"));
+    }
+
+
+    /**
+     * 공지사항 입력 : 팝업화면
      */
     @SuppressWarnings("unchecked")
     @Override
@@ -130,31 +150,15 @@ public class FreeBoardServiceImpl implements FreeBoardService {
         Map<String, Object> rtnResult = new HashMap<String, Object>();
         rtnResult.put("message", "");
 
+        log.info("param : {}", param.toString());
         //저장전 체크
         if(Objects.isNull(param.get("freeBoardTitle")) || "".equals(param.get("freeBoardTitle"))) {
             rtnResult.put("message", "제목을 입력하세요.");
-        } else if (Objects.isNull(param.get("freeBoardContents")) || "".equals(param.get("freeBoardContents"))) {
+        } else if (Objects.isNull(param.get("freeBoardContent")) || "".equals(param.get("freeBoardContent"))) {
             rtnResult.put("message", "내용을 입력하세요.");
-        }
-        if(!authUtil.isRoleInTokenAndAuth("ADMIN")) {
-            rtnResult.put("message", "메뉴 권한이 없습니다. adminYn 상태를 확인하세요.");
         }
 
         if(!rtnResult.get("message").toString().isEmpty()) {
-            return ResponseEntity.badRequest().body(rtnResult);
-        }
-
-        //첨부파일 그룹ID 체크
-        String mfileGrpId = param.get("fileGrpId").toString();
-        try {
-            if (!mfileGrpId.isEmpty()) {
-                if (tusMapper.selectMfileListCnt(Map.of("mfileGrpId", mfileGrpId)) == 0) {
-                    param.replace("fileGrpId", null);
-                }
-            }
-        } catch (Exception e) {
-            log.error("registFreeBoard mfileGrpId : {}", e.getMessage());
-            rtnResult.put("message", e.getMessage());
             return ResponseEntity.badRequest().body(rtnResult);
         }
 
@@ -179,11 +183,15 @@ public class FreeBoardServiceImpl implements FreeBoardService {
     }
 
     /**
-     * 자유게시판 상세조회 : 팝업화면
+     * 자유게시판 상세조회 
      */
     @Override
-    public ResponseEntity<?> getFreeBoardDetail(Map<String, Object> param) {
+    public ModelAndView getFreeBoardDetail(Map<String, Object> param) {
+        log.info("param : {}", param.toString());
         Map<String, Object> resultMap = freeBoardMapper.selectFreeBoardDetail(param);
+        List<Map<String, Object>> commentList = freeBoardMapper.selectFreeBoardComment(param);
+        ModelAndView mv = new ModelAndView();
+        mv.setViewName("seinfo/board/freeBoardDetail");
 
         if(!Objects.equals("Y", param.get("modifyYn"))) { //수정모드 일 때
             int inquireCnt = Integer.parseInt(resultMap.get("inquireCnt").toString()) + 1;
@@ -191,7 +199,35 @@ public class FreeBoardServiceImpl implements FreeBoardService {
             resultMap.replace("inquireCnt", inquireCnt);
             freeBoardMapper.updateInquireCnt(param);
         }
-        return ResponseEntity.ok(Map.of("freeBoardDetail", resultMap));
+
+        mv.addObject("freeBoardDetail", resultMap);
+        mv.addObject("commentList", commentList);
+        return mv;
+    }
+
+    /**
+     * 자유게시판 목록 재조회  
+     */
+    @Override
+    public ResponseEntity<?> reloadFreeBoardDetail(Map<String, Object> param) {
+
+        Map<String, Object> freeBoardDetail = freeBoardMapper.selectFreeBoardDetail(param);
+        List<Map<String, Object>> commentList = freeBoardMapper.selectFreeBoardComment(param);
+
+        log.info("test");
+
+        if(!Objects.equals("Y", param.get("modifyYn"))) { //수정모드 일 때
+            int inquireCnt = Integer.parseInt(freeBoardDetail.get("inquireCnt").toString()) + 1;
+            param.put("inquireCnt", inquireCnt);
+            freeBoardDetail.replace("inquireCnt", inquireCnt);
+            freeBoardMapper.updateInquireCnt(param);
+        }
+
+        Map<String, Object> resultMap = new HashMap<>();
+        resultMap.put("freeBoardDetail", freeBoardDetail);
+        resultMap.put("commentList", commentList);
+
+        return ResponseEntity.ok(resultMap);
     }
 
     @Override
@@ -206,7 +242,7 @@ public class FreeBoardServiceImpl implements FreeBoardService {
         //seinfo_freeBoard 데이터 삭제
         int dCnt = freeBoardMapper.deleteFreeBoard(param);
         if(dCnt == 0) {
-            String msg = "삭제 처리 중 서버 내 오류가 발생하였습니다. (자유게시판 삭제: 0건)";
+            String msg = "삭제 처리 중 서버 내 오류가 발생하였습니다. (공지사항 삭제: 0건)";
             log.error("deleteFreeBoard :: deleteFreeBoard {}", msg);
             throw new RuntimeException(msg);
         }

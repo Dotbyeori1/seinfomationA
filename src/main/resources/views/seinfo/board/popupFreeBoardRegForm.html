@@ -7,11 +7,11 @@
 </th:block>
 
 <th:block th:fragment="popup01View">
-   <div class="modal comm-modal comm-scroll-modal" id="modalNoticeReg">
+   <div class="modal comm-modal comm-scroll-modal" id="modalFreeBoardReg">
        <div class="modal-content" style="max-width: 900px !important;">
            <div class="modal-body">
                <div class="contact-register-area">
-                   <strong class="comm-modal-title">자유게시판</strong><!--자유게시판-->
+                   <strong class="comm-modal-title">자유게시판 글 작성하기</strong><!--자유게시판 글 작성하기-->
                    <section>
                        <div class="table-row-container">
                            <table>
@@ -26,25 +26,18 @@
                                    <th><i class="required">*</i>[(#{seinfo.board.label.00015})]</th><!--제목-->
                                    <td colspan="3">
                                        <div class="title-textarea-area">
-                                           <input id="modalNoticeTitle" type="text" maxlength="50">
+                                           <input id="modalFreeBoardTitle" type="text" maxlength="50">
                                        </div>
                                     </td>
                                </tr>
                                <tr>
                                    <th><i class="required">*</i>[(#{seinfo.board.label.00016})]</th><!--내용-->
                                    <td colspan="3">
-                                       <input type="hidden" id="noticeContents" name="noticeContents">
+                                       <input type="hidden" id="freeBoardContent" name="freeBoardContent">
                                        <div class="editorWrap" style="padding: 10px 0;">
-                                           <div id="popupNoticeReg" class="ck-editor-reg" style="height: 100%;">
+                                           <div id="popupFreeBoardReg" class="ck-editor-reg" style="height: 100%;">
                                            </div>
                                        </div>
-                                   </td>
-                               </tr>
-                               <tr>
-                                   <th><i class="required">*</i>[(#{seinfo.file.label.00011})]</th><!--파일첨부-->
-                                   <td colspan="3">
-                                       <!--3. 팝업화면 첨부파일 : 신규 (업로드) >>> fileTusJs-->
-                                       <div th:replace="~{seinfo/file/divFileTus :: popupFileUpload}"></div>
                                    </td>
                                </tr>
                                </tbody>
@@ -53,12 +46,12 @@
                    </section>
                    <div class="button-area">
                        <!--닫기-->
-                       <button id="modalNoticeBtnCls" class="comm-close-modal-btn secondary-md-btn">
+                       <button id="modalFreeBoardBtnCls" class="comm-close-modal-btn secondary-md-btn">
                            [(#{seinfo.com.btn.00040})]
                        </button>
 
                        <!--저장-->
-                       <button type="submit" id="modalnoticeBtnOk" class="primary-md-btn">
+                       <button type="submit" id="modalFreeBoardBtnOk" class="primary-md-btn">
                            [(#{seinfo.com.btn.00010})]
                        </button>
                    </div>
@@ -69,19 +62,7 @@
 </th:block>
 
 <th:block th:fragment="popup01Js">
-    <script th:replace="~{seinfo/file/divFileTus :: fileTusJs}"></script>
     <script type="text/javascript" th:inline="javascript">
-
-    //첨부파일 설정 : uploadKeySetting / uploadSetting / fileUpDown / fileUpDownSave / fileUpDownErr
-    let uploadKey = {
-          cdKey: 'SEINFO002'
-        , grpKey: 'seinfo-grp-not'
-        , idKey: 'seinfo-not'
-        , workKey: 'not'
-        , userType: userType
-    }
-    uploadKeySetting(uploadKey);
-
     //ckEditor 설정
     const config = {
         ckeditInstances: [],
@@ -160,35 +141,31 @@
     }
 
     //수정모드 설정
-    let noticeModfiy = {};
-    function getNoticeDetailByAdmin(noticeNo, modifyYn) {
-        if(modifyYn !== 'Y') {
-            pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (modifyYn)'); //권한이 불충분합니다.
-            return;
-        }
-        if(!modifyYn) {
-            pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (adminYn)'); //권한이 불충분합니다.
-            return;
-        }
+    let freeBoardModfiy = {};
+    function getFreeBoardDetailByAdmin(freeboardNo, modifyYn) {
+        // if(modifyYn !== 'Y') {
+        //     pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (modifyYn)'); //권한이 불충분합니다.
+        //     return;
+        // }
+        // if(!modifyYn) {
+        //     pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (adminYn)'); //권한이 불충분합니다.
+        //     return;
+        // }
 
         //중복 로그인 차단 관련
 
         $.ajax({
-            url: "/anyone/noticeList/getNoticeDetail",
+            url: "/anyone/freeBoardList/getFreeBoardDetail",
             type: "POST",
             contentType: 'application/json',
-            data: JSON.stringify({noticeNo: noticeNo, modifyYn:modifyYn}),
+            data: JSON.stringify({freeboardNo: freeboardNo, modifyYn:modifyYn}),
             success: function (response) {
-                noticeModfiy = response.noticeDetail;
-                noticeModfiy.modifyYn = modifyYn;
+                freeBoardModfiy = response.freeBoardDetail;
+                freeBoardModfiy.modifyYn = modifyYn;
 
-                //첨부파일
-                uploadSetting.fileGrpId = noticeModfiy?.mfileGrpId || null;
-                fileUpDown.initEdit();
-
-                $('#modalNoticeTitle').val(pf.seinfoComUtil.unEscape(noticeModfiy.noticeTitle));
-                ckedit_init('popupNoticeReg', funcUnEscape(noticeModfiy.noticeContents), false);
-                $('#modalNoticeReg').css('display', 'block');
+                $('#modalFreeBoardTitle').val(pf.seinfoComUtil.unEscape(freeBoardModfiy.freeBoardTitle));
+                ckedit_init('popupFreeBoardReg', funcUnEscape(freeBoardModfiy.freeBoardContents), false);
+                $('#modalFreeBoardReg').css('display', 'block');
             },
             error: function (jqXHR){
                 let response = JSON.parse(jqXHR.responseText).message;
@@ -198,114 +175,96 @@
         });
     }
 
-    //공지사항 등록 : 저장
-    function registNotice() {
-        if(pf.zzzUtil.isEmpty($("#modalNoticeTitle").val())) {
-            pf.seinfoAlert.focus(0, '[(#{seinfo.main.msg.00130})]', $('#modalNoticeTitle')); //제목을 입력하세요.
+    //자유게시판 등록 : 저장
+    function registFreeBoard() {
+        if(pf.zzzUtil.isEmpty($("#modalFreeBoardTitle").val())) {
+            pf.seinfoAlert.focus(0, '[(#{seinfo.main.msg.00130})]', $('#modalFreeBoardTitle')); //제목을 입력하세요.
             return;
-        }else if($('#modalNoticeTitle').val().length > 100) {
+        } else if($('#modalFreeBoardTitle').val().length > 100) {
             var msg = '[(#{seinfo.board.label.00015})]' + '[(#{seinfo.com.msg.00100})]'; //제목 : 입력길이가 한도를 초과하였습니다.
-            pf.seinfoAlert.focus(0, msg, $('#modalNoticeTitle'));
+            pf.seinfoAlert.focus(0, msg, $('#modalFreeBoardTitle'));
             return;
         }
 
-        $('#noticeContents').val(config.ckeditInstances['popupNoticeReg'].getData());
-        let noticeContents = $('#noticeContents').val();
-        if(pf.zzzUtil.isEmpty(noticeContents)) {
+        // 에디터 HTML 가져오기
+        let editorHtml = config.ckeditInstances['popupFreeBoardReg'].getData();
+
+        // 태그 제거
+        let plainText = $('<div>').html(editorHtml).text();
+
+        if(pf.zzzUtil.isEmpty(plainText)) {
             pf.seinfoAlert('[(#{seinfo.pps.msg.00020})]'); //제안 내용을 입력하세요.
             return;
         }
 
-        //저장전 체크
-        if(!adminYn) {
-            pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (adminYn)'); //권한이 불충분합니다.
-        }
-        if(noticeModfiy.noticeNo) {
-            if(noticeModfiy.modifyYn != 'Y') {
+        if(freeBoardModfiy.freeboardNo) {
+            if(freeBoardModfiy.modifyYn != 'Y') {
                 pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (modifyYn)'); //권한이 불충분합니다.
                 return;
             }
         }
 
-        ///저장순서 : 첨부파일 저장 > 업무저장
-        fileUpDownSave((resultVal) => {
-            if(!resultVal) {
-                fileUpDownErr();
-                return;
+        const formData = {
+            freeboardNo : freeBoardModfiy.modifyYn == 'Y' ? freeBoardModfiy.freeboardNo : null,
+            freeBoardTitle: $("#modalFreeBoardTitle").val(),
+            freeBoardContent: plainText,  // 여기서 태그 제거한 텍스트를 넘김
+            modifyYn: freeBoardModfiy.modifyYn
+        };
+
+        $.ajax({
+            type: "POST",
+            url: '/board/freeBoardList/registFreeBoard',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function (response) {
+                fnInit();
+
+                //저장되었습니다.
+                pf.seinfoAlert.success('[(#{seinfo.com.msg.00010})]', () => {
+                    $('#modalFreeBoardReg').css('display', 'none');
+                    reloadFreeBoardList(); //부모창 재조회
+                });
+            },
+            error: function (jqXHR) {
+                fnInit();
+
+                let response = JSON.parse(jqXHR.responseText).message;
+                let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
+                //[저장오류]...
+                pf.seinfoAlert.warning('[(#{seinfo.com.msg.00171})] <br> ' + msg, ()=>{
+                    $('#modalFreeBoardReg').css('display', 'none');
+                });
             }
-
-            //업무저장 (공지사항 등록)
-            const formData = {
-                noticeNo : noticeModfiy.modifyYn == 'Y' ? noticeModfiy.noticeNo : null,
-                noticeTitle: $("#modalNoticeTitle").val(),
-                noticeContents: noticeContents,
-                fileGrpId: uploadSetting.fileGrpId,
-                userType: userType,
-                adminYn: adminYn ? "Y" : "N",
-                modifyYn: noticeModfiy.modifyYn
-            };
-
-            $.ajax({
-                type: "POST",
-                url: '/anyone/noticeList/registNotice',
-                contentType: 'application/json',
-                data: JSON.stringify(formData),
-                success: function (response) {
-                    fnInit();
-
-                    //저장되었습니다.
-                    pf.seinfoAlert.success('[(#{seinfo.com.msg.00010})]', () => {
-                        $('#modalNoticeReg').css('display', 'none');
-                        reloadNoticeList(); //부모창 재조회
-                    });
-                },
-                error: function (jqXHR) {
-                    fnInit();
-
-                    let response = JSON.parse(jqXHR.responseText).message;
-                    let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
-                    //[저장오류]...
-                    pf.seinfoAlert.warning('[(#{seinfo.com.msg.00171})] <br> ' + msg, ()=>{
-                        $('#modalNoticeReg').css('display', 'none');
-                    });
-
-                    //저장오류시, 후속처리
-                    fileUpDownErr();
-                }
-            });
         });
     }
 
+
     //초기화
     function fnInit() {
-        $("#modalNoticeTitle").val('');
-        config.ckeditInstances['popupNoticeReg'].setData('');
-        noticeModfiy = {};
-
-        //첨부파일 초기화
-        fileUpDown.uploadInit();
-        uploadSetting.fileGrpId = "";
+        $("#modalFreeBoardTitle").val('');
+        config.ckeditInstances['popupFreeBoardReg'].setData('');
+        freeBoardModfiy = {};;
 
         $('body').css('overflow', ''); //메인창 스크롤 초기화
     }
 
     $(() => {
-        $("#modalNoticeTitle").attr("placeholder", "[(#{seinfo.main.msg.00130})]"); //제목을 입력하세요.
+        $("#modalFreeBoardTitle").attr("placeholder", "[(#{seinfo.main.msg.00130})]"); //제목을 입력하세요.
         $("#popupFileInput").attr("placeholder", "[(#{seinfo.file.label.00014})]"); //첨부할 파일을 드래그 하거나, 파일 선택 버튼을 직접 선택해주세요.
 
         //버튼클릭 : 저장
-        $("#modalnoticeBtnOk").click('click', function (e) {
-            e.preventDefault;
-            if(!adminYn) {
-                pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]') //권한이 불충분합니다.
-                return;
-            }
-            registNotice();
+        $("#modalFreeBoardBtnOk").click('click', function (e) {
+            e.preventDefault();
+            // if(!adminYn) {
+            //     pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]') //권한이 불충분합니다.
+            //     return;
+            // }
+            registFreeBoard();
         });
 
         //버튼클릭 : 닫기
-        $('#modalNoticeBtnCls').on('click', function (e) {
-            e.preventDefault;
+        $('#modalFreeBoardBtnCls').on('click', function (e) {
+            e.preventDefault();
             fnInit();
         });
     });

@@ -1,165 +1,589 @@
 <!DOCTYPE html>
 <html lang="ko" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
-      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{seinfo/layout/SeinfoLayoutEmpty}">
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{seinfo/layout/SeinfoLayoutMain}">
 
-<th:block th:fragment="popup01View">
-    <div class="modal comm-modal comm-scroll-modal" id="modalNoticeDetail">
-        <div class="modal-content" style="max-width: 900px !important;">
-            <div class="modal-body">
-                <div class="comm-detail-area contact-detail-area contact-detail-area-v2">
-                    <strong class="comm-modal-title">[(#{seinfo.board.label.00010})]</strong>
-                    <section>
-                        <div class="detail-header-area">
-                            <div class="title">
-                                <strong id="modalReadFreeBoardTitle"></strong>
-                            </div>
-                            <div class="title-info">
-                                <ul>
-                                    <li>
-                                        <strong>[(#{seinfo.board.label.00050})]</strong>
-                                        <span id="modalRegDt"></span>
-                                    </li>
-                                    <li>
-                                        <strong>[(#{seinfo.board.label.00051})]</strong>
-                                        <span id="modalReadInquireCnt"></span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                        <div class="detail-body-area" style="gap: 0">
-                            <div class="text-area">
-                                <input type="hidden" id="freeBoardContents" name="freeBoardContents">
-                                <div class="editorWrap" style="padding: 10px 0;">
-                                    <div id="popupFreeBoardDetail" class="ck-editor-detail" style="height: 100%;"></div>
-                                </div>
-                            </div>
-                            <!--4-2. 팝업화면 첨부파일 : 조회(다운로드) >>> popupFileDownloadJs -->
-                            <div th:replace="~{seinfo/file/divFileTus :: popupFileDownload02}"></div>
-                        </div>
-                        <div class="detail-footer-area">
-                            <diV class="next-text-area">
-                                <strong>[(#{seinfo.board.label.00060})]</strong> <!--다음글-->
-                                <button id="nextFreeBoardTitle" href="#"></button>
-                            </diV>
-                            <div class="prev-text-area">
-                                <strong>[(#{seinfo.board.label.00061})]</strong> <!--이전글-->
-                                <button id="prevFreeBoardTitle" href="#"></button>
-                            </div>
-                        </div>
-                    </section>
+<th:block layout:fragment="html_head">
+    <title></title>
+    <th:block layout:fragment="html_css">
+        <style>
+            .ck-editor-reg{
+                width: 700px !important;
+                padding: 0px 0px 0px 0px !important;
+            }
 
-                    <div class="button-area">
-                        <!--닫기-->
-                        <button id="modalFreeBoardDtlBtnCls" class="comm-close-modal-btn secondary-md-btn">[(#{seinfo.com.btn.00040})]</button>
-                        <button id="modalFreeBoardDtlBtnDel" class="primary-md-btn">[(#{seinfo.com.btn.00012})]</button><!--삭제-->
-                        <button id="modalFreeBoardDtlBtnMod" class="primary-md-btn">[(#{seinfo.com.btn.00011})]</button><!--수정-->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+            .ck-editor-detail{
+                width: 700px !important;
+                padding: 0px 0px 0px 0px !important;
+            }
+
+            .ck-editor__editable {
+                max-height: 350px;
+            }
+
+            .editorWrap .ck-editor__editable_inline {
+                padding: 0 15px; !important;
+                height: calc(100vh - 340px)
+            }
+
+            .editorWrap.hasFileup .ck-editor__editable_inline {
+                height: calc(100vh - 561px)
+            }
+
+            .ck.ck-content strong {
+                font-weight: bold !important;
+            }
+
+            .ck.ck-content ul,
+            .ck.ck-content ul li {
+                list-style-type: disc !important;
+            }
+
+            .ck.ck-content ul {
+                padding-left: 40px;
+            }
+
+            .ck.ck-content ol,
+            .ck.ck-content ol li {
+                list-style-type: decimal !important;
+            }
+
+            .ck.ck-content ol {
+                padding-left: 40px !important;
+            }
+
+            .ck-horizontal-line {
+                border-top: 1px solid rgb(0,0,0);
+                /* 수평선의 두께와 색상*/
+                margin: 20px 0;
+                /* 수평선의 위아래 간격*/
+            }
+
+            .ck-content img {
+                width: auto !important;
+                height: auto !important;
+                max-width: 100%;
+                height: auto;
+            }
+
+            .ck.ck-balloon-panel {
+                z-index: 2001 !important;
+            }
+
+            .post-stats-area {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 20px;
+            }
+
+            .stat-circle {
+            display: inline-block;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 2rem;
+            color: #444;
+            line-height: 1.2;
+            padding-top: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            background-color: #f1f1f1;
+            }
+
+            .stat-circle span {
+            display: block;
+            font-size: 0.9rem;
+            }
+
+            .stat-circle:hover {
+            background-color: #12afe2;
+            color: white;
+            }
+
+
+        </style>
+    </th:block>
 </th:block>
 
-<th:block th:fragment="popup01Js">
-    <script th:replace="~{seinfo/file/divFileTus :: popupFileDownloadJs}"></script>
-        <!--// 첨부파일 설정 - 다운로드 : downloadSetting / onlyFileDown -->
-    <script type="text/javascript" th:inline="javascript">
-        let freeBoardDetail = {};
+<th:block layout:fragment="html_body">
+    <!-- <div th:replace="~{seinfo/layout/include/frame/navCategory :: menuMid420}"></div> -->
+    <main>
+        <div class="subpage-content">
+            <h2>자유게시판</h2> <!-- 자유게시판 -->
+            <div class="notice-list-area">
+                <section>
+                    <div class="notice-list-top">
+                        <!--총 1,234건의 공지사항이 있습니다.-->
+                         <div class="total">
+                            
+                        </div> 
 
-        //글자치환
-        const funcUnEscape = (html) => {
-            if(pf.zzzUtil.isEmpty(html)) return html;
-            html = html.replaceAll("& le;", '<=');
-            html = html.replaceAll("& ge;", '>=');
-            html = html.replaceAll("& ne;", '=/');
-            html = html.replaceAll("& equals;", '=');
-            html = html.replaceAll("& lt;", '<');
-            html = html.replaceAll("& gt;", '>')
-            return html;
+                        <!-- <div class="search-area">
+                            <div class="select-area">
+                                <select id="searchType" name="searchType" class="form-select" th:value="${param.searchType}">
+                                    <option value="tc">[(#{seinfo.board.label.00014})]</option>
+                                    <option value="t">[(#{seinfo.board.label.00015})]</option>
+                                    <option value="c">[(#{seinfo.board.label.00016})]</option>
+                                </select>
+                            </div>
+                            <div class="input-area">
+                                <input type="text" id="keyword" name="keyword" th:value="${param.keyword}" />
+                            </div>
+                            <button type="button" id="searchBtn" onclick="reloadFreeBoardList()" class="secondary-md-btn">조회</button>
+                        </div> -->
+                        <!--</form>-->
+                    </div>
+                    <div class="table-normal-container">
+                        <table id="freeBoardList">
+                            <colgroup>
+                                <col style="width: 9%" />
+                                <col />
+                                <col style="width: 12%" />
+                                <col style="width: 7%" />
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th class="text-left" style="font-size: 1rem; width: 70%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: bold;">[[${freeBoardDetail['freeboardTitle']}]]</th><!--제목-->
+                                    <th style="width: 15%; text-align: right; font-weight: normal; font-size: 0.9rem; white-space: nowrap; ">[[${freeBoardDetail['userId']}]]</th><!--글쓴이-->
+                                    <th style="width: 15%; text-align: right; font-weight: normal; font-size: 0.9rem; white-space: nowrap;">[[${freeBoardDetail['regDt']}]]</th><!--날짜-->
+                                </tr>
+                                
+                                <tr>
+                                    <td colspan="3" style="text-align: right; padding-top: 10px;">
+                                        <span style="color: gray; font-size: 14px;">조회수 : [[${freeBoardDetail['inquireCnt']}]]</span>
+                                    </td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="button-area" id="regNoticeBtn" style="display: none;">
+                        <!--등록하기-->
+                        <button type="button" class="primary-md-btn">[(#{seinfo.com.btn.00190})]</button>
+                    </div>
+                </section>
+
+                <section class="post-content-area" style="margin-bottom: 20px; font-weight: normal;">
+                    <div>
+                         <td class="text-left">[[${freeBoardDetail['freeboardContent']}]]</td><!--내용-->
+                    </div>
+                </section>
+
+                <!-- 추천/비추천/조회수 -->
+                <section class="post-stats-area">
+                <!-- 추천 버튼 -->
+                <span class="stat-circle" id="like-button" th:data-post-id="${freeBoardDetail.freeboardNo}">
+                    👍 <span id="like-count" th:text="${freeBoardDetail.likeCount}"></span>
+                </span>&nbsp;&nbsp;
+
+                <!-- 비추천 버튼 -->
+                <span class="stat-circle" id="hate-button" th:data-post-id="${freeBoardDetail.freeboardNo}">
+                    👎 <span id="hate-count" th:text="${freeBoardDetail.hateCount}"></span>
+                </span>&nbsp;&nbsp;
+            </section>
+
+                    
+                    <div class="input-area">
+                        <input type="text" id="FreeBoardcommentContent" name="comment" th:value="${param.keyword}" style="height: 80px;" /> <!--placeholder="댓글을 작성하려면 로그인해주세요."--> 
+                        <button type="button" id="searchBtn" onclick="FreeBoardComment()" class="secondary-md-btn" style="width: 100px; margin-top: 10px;">등록</button>
+                    </div>
+                
+                <!-- 댓글 조회 -->
+                <table>
+                    <tbody th:each="list, iterStat : ${commentList}">
+                        <!-- 사용자 ID 출력 -->
+                        <tr>
+                            <td colspan="2" class="text-left" style="font-size: 1rem; font-weight: bold;">
+                                <span th:text="${list['userId']}"></span>
+                            </td>
+                        </tr>
+
+                        <!-- 댓글 내용 + 좋아요/싫어요 -->
+                        <tr>
+                            <td colspan="2">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <!-- 댓글 내용 -->
+                                    <div style="font-size: 0.9rem; font-weight: normal;">
+                                        <span th:text="${list['commentContent']}"></span>
+                                    </div>
+
+                                    <!-- 좋아요 / 싫어요 -->
+                                    <div style="white-space: nowrap;">
+                                        <span>👍 <span th:text="${list['likeCount']}"></span></span>&nbsp;&nbsp;
+                                        <span>👎 <span th:text="${list['hateCount']}"></span></span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- 답글 버튼 -->
+                        <tr>
+                            <td colspan="2" style="text-align: left; padding-top: 10px; padding-bottom: 20px;">
+                                <button type="button" onclick="toggleReplyForm([[${iterStat.index}]])" style="border: 1px solid #ccc; background-color: #f9f9f9; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">답글</button>
+                            </td>
+                        </tr>
+
+                        <!-- 대댓글 입력창 (기본은 숨김) -->
+                        <tr id="reply-form-[[${iterStat.index}]]" style="display: none;">
+                            <td colspan="2">
+                                <form th:action="@{/comments/reply}" method="post">
+                                    <!-- 원본 댓글 번호 전달 -->
+                                    <input type="hidden" name="parentNo" th:value="${list['commentNo']}" />
+                                    <input type="hidden" name="freeboardNo" th:value="${list['freeboardNo']}" />
+                                    
+                                    <textarea name="commentContent" rows="2" style="width: 100%;" placeholder="답글을 입력하세요"></textarea>
+                                    <button type="submit">등록</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                
+                <div class="pagination"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- <div th:replace="~{seinfo/request/popupQuestionCont :: popup01View}"></div> -->
+</th:block>
+
+<th:block layout:fragment="html_js">
+
+     <script type="text/javascript" th:inline="javascript">
+        const paginationImages = {
+            first: /*[[ @{/static/seinfo/img/icon-pagination-first.svg}]]*/ '',
+            prev: /*[[ @{/static/seinfo/img/icon-pagination-prev.svg}]]*/ '',
+            next: /*[[ @{/static/seinfo/img/icon-pagination-next.svg}]]*/ '',
+            last: /*[[ @{/static/seinfo/img/icon-pagination-last.svg}]]*/ ''
+        };
+
+        let freeBoardDetail = /*[[${freeBoardDetail != null ? freeBoardDetail : '{}' }]]*/ [];
+        let page = /*[[${page != null ? page : '' }]]*/ '';
+        const searchType = /*[[${searchType != null ? searchType : '' }]]*/ '';
+        const keyword = /*[[${keyword != null ? keyword : '' }]]*/ '';
+        const menuId = "FREEBOARD"
+        const userType = /*[[${userType != null ? userType : '' }]]*/ '';
+        const adminYn = /*[[${adminYn != null ? adminYn : '' }]]*/ false;
+        const message = /*[[${message != null ? message : '' }]]*/ '';
+        let freeboardNo = /*[[${freeboardNo != null ? freeboardNo : '' }]]*/ '';
+        let index = 0;
+        const tmpToken = pf.token();
+
+        //초기 페이지 처리
+        function getFreeBoardList() {
+            $('#totalRecords').text(pageResult.totalRecords);
+            renderTableData();
+            renderPagination(pageResult);
+
+            if(adminYn) {
+                $('#regFreeBoardBtn').show();
+            } else {
+                $('#regFreeBoardBtn').remove();
+            }
         }
 
-        //게시물 불러오기
-        function getFreeBoardDetail(freeBoardNo) {
-            // 1. menuId = "FREEBOARD" : 내부(토큰 체크) / 외부(토큰 미체크)
-            downloadSetting.menuId = menuId;
-            downloadSetting.userType = userType;
+        //자유게시판 상세페이지 다시 불러오기
+        function reloadFreeBoardList() {
 
             $.ajax({
-                url: "/board/freeBoardList/getFreeBoardDetail",
                 type: "POST",
+                url: '/board/freeBoardList/reloadFreeBoardDetail',
+                data: JSON.stringify({freeboardNo : freeBoardDetail.freeboardNo}),
                 contentType: 'application/json',
-                data: JSON.stringify({freeBoardNo: freeBoardNo}),
                 success: function (response) {
                     freeBoardDetail = response.freeBoardDetail;
-                    downloadSetting.fileGrpId = freeBoardDetail.mfileGroupId;
-                    $('#modalReadFreeBoardTitle').text(pf.seinfoComUtil.unEscape(freeBoardDetail.freeBoardTitle));
-                    $('#modalRegDt').text(freeBoardDetail.regDt);
-                    $('#modalReadInquireCnt').text(freeBoardDetail.inquireCnt);
-
-                    if(freeBoardDetail.nextFreeBoardTitle) {
-                        $('#nextFreeBoardTitle').text(pf.seinfoComUtil.unEscape(freeBoardDetail.nextFreeBoardTitle));
-                        $('#nextFreeBoardTitle').attr('title', pf.seinfoComUtil.unEscape(freeBoardDetail.nextFreeBoardTitle));
-                    }else {
-                        $('#nextFreeBoardTitle').text('');
-                        $('#nextFreeBoardTitle').attr('title', '');
-                    }
-                    if(freeBoardDetail.prevfreeBoardTitle) {
-                        $('#prevFreeBoardTitle').text(pf.seinfoComUtil.unEscape(freeBoardDetail.prevFreeBoardTitle));
-                        $('#prevFreeBoardTitle').attr('title', pf.seinfoComUtil.unEscape(freeBoardDetail.prevFreeBoardTitle));
-                    }else {
-                        $('#prevFreeBoardTitle').text('');
-                        $('#prevFreeBoardTitle').attr('title', '');
-                    }
-
-                    ckedit_init('popupFreeBoardDetail', funcUnEscape(freeBoardDetail.freeBoardContents), true);
-
-                    //첨부파일
-                    onlyFileDown.initView();
-
-                    //메인창 재조회 : 조회수 증가된 건수로 보여줌
-                    reloadFreeBoardList();
+                    $('#like-count').text(freeBoardDetail.likeCount);
+                    $('#hate-count').text(freeBoardDetail.hateCount);
                 },
                 error: function (jqXHR) {
                     let response = JSON.parse(jqXHR.responseText).message;
                     let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
-                    pf.seinfoAlert.warning('[(#{seinfo.com.msg.00170})] <br> '+ msg); //[조회오류]..
+                    pf.seinfoAlert.warning('[(#{seinfo.com.msg.00170})] <br> '+ msg);//[조회오류]....
                 }
             });
         }
 
-        $(() => {
-            if(!adminYn) {
-                $('#modalFreeBoardDtlBtnDel').remove();
-                $('#modalFreeBoardDtlBtnMod').remove();
+        //자유게시판 상세페이지 댓글 등록 : 저장
+        function FreeBoardComment() { 
+        if (pf.zzzUtil.isEmpty($("#FreeBoardcommentContent").val())) {
+            pf.seinfoAlert.focus(0, '내용을 입력하세요', $('#FreeBoardcommentContent'));
+            return;
+        } else if ($('#FreeBoardcommentContent').val().length > 300) {
+            var msg = '[(#{seinfo.com.msg.00100})]'; // 입력 길이 초과
+            pf.seinfoAlert.focus(0, msg, $('#FreeBoardcommentContent'));
+            return;
+        }
+
+        const freeBoardModfiy = {
+            modifyYn: 'N',
+            commentNO: null
+        };
+
+        const formData = {
+            commentNO : freeBoardModfiy.modifyYn == 'Y' ? freeBoardModfiy.commentNO : null,
+            FreeBoardcommentContent: $("#FreeBoardcommentContent").val(),
+            modifyYn: freeBoardModfiy.modifyYn
+        };
+
+        $.ajax({
+            type: "POST",
+            url: '/board/freeBoardList/registFreeBoard',
+            contentType: 'application/json',
+            data: JSON.stringify(formData),
+            success: function (response) { 
+               // fnInit();
+                
+                //저장되었습니다.
+                pf.seinfoAlert.success('[(#{seinfo.com.msg.00010})]', () => {
+                    //$('#FreeBoardcommentContent').css('display', 'none');
+                    reloadFreeBoardList(); //부모창 재조회
+                });
+            },
+            error: function (jqXHR) {
+                //fnInit();
+            
+                let response = JSON.parse(jqXHR.responseText).message;
+                let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
+                //[저장오류]...
+                pf.seinfoAlert.warning('[(#{seinfo.com.msg.00171})] <br> ' + msg, ()=>{
+                   // $('#FreeBoardcommentContent').css('display', 'none');
+                });
             }
+        });
+    }
 
-            $('#modalFreeBoardDtlBtnCls').on('click', function () {
-                onlyFileDown.downloadInit();
-                reloadFreeBoardList();
-                $('#modalNoticeDetail').css('display', 'none');
-            });
+        //목록 그리드 동적처리 : date bind
+        // function renderTableData() {
+        //     freeBoardList.forEach(freeBoardDetail => {
+        //         if(tmpToken && freeBoardDetail.userId === tmpToken.USER_ID){
+        //             freeBoardDetail.modifyYn = 'Y';
+        //         }else {
+        //             freeBoardDetail.modifyYn = 'N';
+        //         }
+        //         freeBoardDetail.freeboardTitle = pf.seinfoComUtil.sliceText(freeBoardDetail.freeboardTitle, 56);
+        //     });
 
-            $('#modalFreeBoardDtlBtnDel').on('click', function () {
-                pf.seinfoAlert.confirm('[(#{seinfo.main.msg.00180})]', () => { //해당 내용이 영구적으로 삭제됩니다. <br> 그래도 삭제하겠습니까?
-                    onlyFileDown.downloadInit();
-                    fnDeleteFreeBoard(freeBoardDetail.freeBoardNo);
-                    $('#modalNoticeDetail').css('display', 'none');
+        //     let tbody = $('#freeBoardList tbody');
+        //     tbody.empty();
+
+        //     $.each(freeBoardList, function (index, freeBoardDetail) {
+        //         let row = `
+        //             <tr>
+        //                 <td class="text-center">${freeBoardDetail.regDt}</td>
+        //                 <td class="text-left">
+        //                     <button style="font-weight: 500;" onclick="moveView('${freeBoardDetail.freeboardNo}')">
+        //                         ${freeBoardDetail.freeboardTitle}
+        //                     </button>
+        //                 </td>
+        //                 <td class="text-center">${freeBoardDetail.userId}</td>
+        //                 <td class="text-center">${freeBoardDetail.likeCount}</td>
+        //                 <td class="text-center">${freeBoardDetail.hateCount}</td>
+        //                 <td class="text-center">${freeBoardDetail.inquireCnt}</td>
+        //             </tr>
+        //         `;
+        //         tbody.append(row);
+        //     });
+        // }
+console.log("freeBoardDetail: ",freeBoardDetail.parentNo);
+console.log("freeBoardDetail: ", freeBoardDetail);
+
+        //추천 비추천 버튼 클릭시 
+        $(document).ready(function () {
+            $('#like-button').on('click', function () {
+                const postId = $(this).data('post-id'); 
+                console.log(postId);
+
+            $.ajax({
+                    url: '/board/freeBoardList/likePost',
+                    type: "POST",
+                    data : JSON.stringify({freeboardNo : postId, likeSort : "Y"}),
+                    contentType: 'application/json',
+                    success: function (response) {
+                        reloadFreeBoardList();
+                    },
+                    error: function () {
+                        alert('추천 실패');
+                    }
                 });
             });
 
-            $('#modalFreeBoardDtlBtnMod').on('click', function (e) {
-                $('#modalNoticeDetail').css('display', 'none');
-                fnModifyFreeBoard(freeBoardDetail.freeBoardNo, 'Y');
+            $('#hate-button').on('click', function () {
+                const postId = $(this).data('post-id');
+
+                $.ajax({
+                    url: '/board/freeBoardList/likePost',
+                    type: "POST",
+                    data : JSON.stringify({freeboardNo : postId, likeSort : "N"}),
+                    contentType: 'application/json',
+                    success: function (response) {
+                        reloadFreeBoardList();
+                    },
+                    error: function () {
+                        alert('비추천 실패');
+                    }
+                });
             });
-            $('#prevFreeBoardTitle').on('click', function (e) {
-                onlyFileDown.downloadInit();
-                getFreeBoardDetail(freeBoardDetail.prevFreeBoardNo);
+        }); 
+
+        function toggleReplyForm(index) {
+            const formRow = document.getElementById('reply-form-' + index);
+            if (!formRow) return;
+
+            // 현재 display 스타일 확인 후 토글
+            if (formRow.style.display === 'none' || formRow.style.display === '') {
+            formRow.style.display = 'table-row'; // tr 태그니까 table-row로 보여줌
+            } else {
+            formRow.style.display = 'none';
+            }
+        }
+
+        //목록 그리드 하단 페이지 처리
+        function renderPagination(pageResult) {
+            let pagination = "";
+
+            //첫 페이지 버튼
+            if(pageResult.cPage > 1) {
+                pagination += `<button type="button" class="page-navi first" style="display: block" data-page="1">
+                    <img src="${paginationImages.first}">
+                </button>`;
+            }
+
+            //이전페이지 이동
+            if(pageResult.hPrev) {
+                pagination += `<button type="button" class="page-navi prev" style="display: block" data-page="${pageResult.cPage -1}">
+                    <img src="${paginationImages.prev}">
+                </button>`;
+            }
+
+            //페이지 번호
+            let startPage = Math.max(1, pageResult.cPage -5);
+            let endPage = Math.min(pageResult.totalPages, pageResult.cPage +5);
+
+            pagination += `<div class="page-links">`;
+            for(let i = startPage; i <= endPage; i++) {
+                let activeClass = (pageResult.cPage === i) ? "active" : "";
+                pagination += `<button class="page-link ${activeClass}" data-page="${i}">${i}</button>`;
+            }
+            pagination += `</div>`;
+
+            //다음 페이지 버튼
+            if(pageResult.hNext){
+                pagination += `<button type="button" class="page-navi next" style="display: block" data-page="${pageResult.cPage + 1}">
+                    <img src="${paginationImages.next}">
+                </button>`;
+            }
+
+            //마지막 페이지 버튼
+            if(pageResult.cPage < pageResult.totalPages){
+                pagination += `<button type="button" class="page-navi last" style="display: block" data-page="${pageResult.totalPages}">
+                    <img src="${paginationImages.last}">
+                </button>`;
+            }
+            $(".pagination").html(pagination);
+        }
+
+       
+        //버튼클릭 : 수정하기 (자유게시판 입력팝업 호출 > 수정모드)
+        function fnModifyFreeBoard(freeboardNo, modifyYn) {
+            //첨부파일 초기화
+            fileUpDown.uploadInit();
+            getFreeBoardDetailByAdmin(freeboardNo, modifyYn);
+        }
+
+        //삭제 처리
+        function fnDeleteFreeBoard(freeboardNo) {
+            //중복 로그인 차단 관련
+
+            $.ajax({
+                url: "/anyone/freeBoardList/deleteFreeBoard",
+                type: "DELETE",
+                contentType: 'application/json',
+                data: JSON.stringify({freeboardNo:freeboardNo}),
+                success: function (response) {
+                    if(response.success) {
+                        pf.seinfoAlert.success('[(#{seinfo.com.msg.00040})]', ()=>{ //삭제되었습니다.
+                            reloadFreeBoardList();
+                        });
+                    }
+                },
+                error: function (jqXHR) {
+                    let response = JSON.parse(jqXHR.responseText).message;
+                    let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
+                    pf.seinfoAlert.warning('[(#{seinfo.com.msg.00172})] <br> '+ msg); //[삭제오류]..
+                }
             });
-            $('#nextFreeBoardTitle').on('click', function (e) {
-                onlyFileDown.downloadInit();
-                getFreeBoardDetail(freeBoardDetail.nextFreeBoardNo);
+        }
+
+        function fnInputSetPlaceholder() {
+            $("#keyword").attr("placeholder", "[(#{seinfo.main.msg.00150})]"); //검색어를 입력하세요.
+        }
+
+         //자유게시판 상세페이지로 이동
+        function moveView(freeboardNo) {
+            let arrLinkparam = [];
+            arrLinkparam.push('&freeboardNo=' + freeboardNo);
+            arrLinkparam.push('&page=' + page);
+
+            let encData = pf.zzzUtil.getEncryptParam(arrLinkparam.join(''));
+            location.href = contextPath + '/board/freeBoardList/freeBoardDetail'+  '?paramData=' + encData;
+        }
+
+        $(() => {
+            //로그인 경고
+            if(message.trim().length > 0) {
+                pf.seinfoAlert.warning(message, () => {
+                    if(userType === "LRTP") {
+                        location.href = contextPath + '/template/errPage';
+                    } else {
+                        location.href = contextPath + '/anyone/errPage';
+                    }
+                });
+                return;
+            }
+
+            if(freeboardNo) {
+                readFreeBoardDetail(freeboardNo);
+            }
+
+            fnInputSetPlaceholder();
+            getFreeBoardList();
+
+            //버튼 클릭: 등록하기 (자유게시판 입력합업 호출 > 입력모드)
+            $('#regFreeBoardBtn').on('click', function (e) {
+                e.preventDefault();
+                if(!adminYn) {
+                    pf.seinfoAlert.warning('[(#{seinfo.main.msg.00150})]'); //권한이 불충분합니다.
+                    return;
+                }
+
+                //첨부파일 초기화
+                fileUpDown.uploadInit();
+                fileUpDown.initWrite();
+
+                $("#modalFreeBoardTitle").val('');
+                ckedit_init('popupFreeBoardReg', '', false);
+                $('#modalFreeBoardReg').css('display', 'block');
             });
+
+            //클릭 이벤트 (페이지 이동)
+            $(document).on("click", ".pagination button", function (e) {
+                page = $(this).data("page");
+                reloadFreeBoardList();
+            });
+
+            $("#keyword").on("keyup", function (key) {
+                if(key.keyCode==13) {
+                    reloadFreeBoardList();
+                }
+            });
+            //엔터키 이벤트 추가_ 끝
         });
     </script>
+
+    <script  type="text/javascript" th:src="@{/static/seinfo/js/lib/uploadAdapter.js}"></script>
 </th:block>
-</html>
+
+

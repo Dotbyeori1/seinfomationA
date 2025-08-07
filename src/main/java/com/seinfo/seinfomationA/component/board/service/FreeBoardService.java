@@ -11,11 +11,15 @@ public interface FreeBoardService {
 
     ModelAndView loadFreeBoardBoardPage(int page, String keyword, String searchType, String freeBoardNo);
 
-    ResponseEntity<?> reloadFreeBoardList(Map<String, Object> param);
+    ResponseEntity<?> reloadFreeBoardList(Map<String, Object> param);   // 자유게시판 목록 조회
+
+    ResponseEntity<?> likePost(Map<String, Object> param) throws Exception;   // 추천 기능
 
     ResponseEntity<?> registFreeBoard(FreeBoardModel freeBoardModel);
 
-    ResponseEntity<?> getFreeBoardDetail(Map<String, Object> param);
+    ModelAndView getFreeBoardDetail(Map<String, Object> param);
+
+    ResponseEntity<?> reloadFreeBoardDetail(Map<String, Object> param);
 
     ResponseEntity<?> deleteFreeBoard(Map<String, Object> param) throws Exception;
 
