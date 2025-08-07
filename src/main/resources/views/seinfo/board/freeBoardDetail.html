@@ -348,7 +348,7 @@
                 let response = JSON.parse(jqXHR.responseText).message;
                 let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
                 //[저장오류]...
-                pf.seinfoAlert.warning('[(#{seinfo.com.msg.00171})] <br> ' + msg, ()=>{
+                pf.seinfoAlert.warning('댓글이 등록되지 않았습니다.' + msg, ()=>{ //제목을 입력하세요. 
                    // $('#FreeBoardcommentContent').css('display', 'none');
                 });
             }
