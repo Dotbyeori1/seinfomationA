@@ -173,35 +173,43 @@
 
                 <!-- 추천/비추천/조회수 -->
                 <section class="post-stats-area">
-                <!-- 추천 버튼 -->
-                <span class="stat-circle" id="like-button" th:data-post-id="${freeBoardDetail.freeboardNo}">
-                    👍 <span id="like-count" th:text="${freeBoardDetail.likeCount}"></span>
-                </span>&nbsp;&nbsp;
+                    <!-- 추천 버튼 -->
+                    <span class="stat-circle" id="like-button" th:data-post-id="${freeBoardDetail.freeboardNo}">
+                        👍 <span id="like-count" th:text="${freeBoardDetail.likeCount}"></span>
+                    </span>&nbsp;&nbsp;
 
-                <!-- 비추천 버튼 -->
-                <span class="stat-circle" id="hate-button" th:data-post-id="${freeBoardDetail.freeboardNo}">
-                    👎 <span id="hate-count" th:text="${freeBoardDetail.hateCount}"></span>
-                </span>&nbsp;&nbsp;
-            </section>
+                    <!-- 비추천 버튼 -->
+                    <span class="stat-circle" id="hate-button" th:data-post-id="${freeBoardDetail.freeboardNo}">
+                        👎 <span id="hate-count" th:text="${freeBoardDetail.hateCount}"></span>
+                    </span>&nbsp;&nbsp;
+                </section>
 
+                    <div style="text-align: right; margin-bottom: 5px;">
+                        <button style="margin-right: 10px;">수정</button>
+                        <button>삭제</button>
+                    </div>
                     
                     <div class="input-area">
-                        <input type="text" id="FreeBoardcommentContent" name="comment" th:value="${param.keyword}" style="height: 80px;" /> <!--placeholder="댓글을 작성하려면 로그인해주세요."--> 
-                        <button type="button" id="searchBtn" onclick="FreeBoardComment()" class="secondary-md-btn" style="width: 100px; margin-top: 10px;">등록</button>
+                        <input type="text" id="FreeBoardcommentContent" name="comment" th:value="${param.keyword}" style="height: 80px;" /> 
+                        <button type="button" id="searchBtn" onclick="FreeBoardComment()" class="secondary-md-btn" style="width: 100px; margin-top: 8px;">등록</button>
                     </div>
                 
+                    
                 <!-- 댓글 조회 -->
                 <table>
                     <tbody th:each="list, iterStat : ${commentList}">
                         <!-- 사용자 ID 출력 -->
-                        <tr>
-                            <td colspan="2" class="text-left" style="font-size: 1rem; font-weight: bold;">
+                        <tr th:if="${list['commentType'] == 'PARENT'}">
+                            <td class="text-left" style="font-size: 1rem; font-weight: bold; padding-bottom: 7px; padding-top: 20px;">
                                 <span th:text="${list['userId']}"></span>
+                            </td>
+                            <td style="text-align: right;">
+                                <span th:text="${list['regDt']}"></span>
                             </td>
                         </tr>
 
                         <!-- 댓글 내용 + 좋아요/싫어요 -->
-                        <tr>
+                        <tr th:if="${list['commentType'] == 'PARENT'}">
                             <td colspan="2">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <!-- 댓글 내용 -->
@@ -219,25 +227,97 @@
                         </tr>
 
                         <!-- 답글 버튼 -->
-                        <tr>
-                            <td colspan="2" style="text-align: left; padding-top: 10px; padding-bottom: 20px;">
-                                <button type="button" onclick="toggleReplyForm([[${iterStat.index}]])" style="border: 1px solid #ccc; background-color: #f9f9f9; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">답글</button>
+                        <!-- <tr th:if="${list['commentType'] == 'PARENT'}">
+                            <td colspan="2" style="text-align: right; padding-top: 10px; margin-bottom: 20px;">
+                                <button type="button"
+                                        th:id="'reply-btn-' + ${iterStat.index}"
+                                        th:onclick="'toggleReplyForm(' + ${iterStat.index} + ')'"
+                                        style="border: 1px solid #ccc; background-color: #f9f9f9; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">
+                                    답글
+                                </button>
                             </td>
-                        </tr>
+                        </tr> -->
+                        
 
                         <!-- 대댓글 입력창 (기본은 숨김) -->
-                        <tr id="reply-form-[[${iterStat.index}]]" style="display: none;">
-                            <td colspan="2">
+                        <tr th:id="'reply-form-' + ${iterStat.index}" style="display: none;">
+                            <td colspan="2" style="padding-top: 10px;">
                                 <form th:action="@{/comments/reply}" method="post">
-                                    <!-- 원본 댓글 번호 전달 -->
                                     <input type="hidden" name="parentNo" th:value="${list['commentNo']}" />
                                     <input type="hidden" name="freeboardNo" th:value="${list['freeboardNo']}" />
                                     
-                                    <textarea name="commentContent" rows="2" style="width: 100%;" placeholder="답글을 입력하세요"></textarea>
-                                    <button type="submit">등록</button>
+                                    <textarea name="commentContent" rows="2" style="width: 100%; padding-left: 7px;" placeholder="답글을 입력하세요"></textarea>
+                                    
+                                    <!-- 등록 / 취소 버튼 왼쪽 정렬 -->
+                                    <div style="text-align: left; margin-top: 5px;">
+                                        <button type="submit">등록</button>
+                                        <button type="button"
+                                                th:onclick="'cancelReplyForm(' + ${iterStat.index} + ')'"
+                                                style="margin-left: 6px;">
+                                            취소
+                                        </button>
+                                    </div>
                                 </form>
                             </td>
                         </tr>
+                        
+                        <!-- 댓글 보기 + 답글 버튼 같은 라인 -->
+                        <tr th:if="${list['commentType'] == 'PARENT'}">
+                            <td colspan="2" style="padding-top: 10px; padding-bottom: 10px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <!-- 답글 버튼 -->
+                                    <button type="button"
+                                            th:id="'reply-btn-' + ${iterStat.index}"
+                                            th:onclick="'toggleReplyForm(' + ${iterStat.index} + ')'"
+                                            style="border: 1px solid #ccc; background-color: #f9f9f9; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">
+                                        답글
+                                    </button>
+
+                                    <!-- 댓글 보기 버튼 -->
+                                    <button type="button"
+                                            th:if="${list['hasChild'] == 1}"
+                                            th:id="'toggle-btn-' + ${list['commentNo']}"
+                                            th:attr="onclick='toggleChildComments(' + ${list['commentNo']} + ')'"
+                                            style="background: none; border: none; font-size: 0.85rem; cursor: pointer; color: #555; text-decoration: underline;">
+                                        댓글 보기
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+
+                         <!-- 대댓글 조회 -->
+                        <tr th:if="${list['commentType'] == 'CHILD'}"
+                            th:class="'child-comment parent-' + ${list['parentNo']}"
+                            style="display: none;">
+                            <td colspan="2" style="padding-left: 25px; padding-bottom: 15px;">
+                                <div style="display: flex; align-items: center; margin-bottom: 4px;">
+                                    <span style="margin-right: 4px; font-weight: bold; font-size: 1rem;">└</span>
+                                    <span style="font-weight: bold; font-size: 1rem;" th:text="${list['userId']}"></span>
+                                    <span style="margin-left: auto; text-align: right;" th:text="${list['regDt']}"></span>
+                                </div>
+
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="font-size: 0.9rem; font-weight: normal; margin-left: 20px;" th:text="${list['commentContent']}"></div>
+                                    <div style="white-space: nowrap;">
+                                        <span>👍 <span th:text="${list['likeCount']}"></span></span>&nbsp;&nbsp;
+                                        <span>👎 <span th:text="${list['hateCount']}"></span></span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+
+                         <!-- 댓글 보기 버튼 -->
+                        <!-- <tr th:if="${list['commentType'] == 'PARENT' and list['hasChild'] == 1}">
+                            <td colspan="2" style="text-align: left; padding: 10px 0 10px 7px;">
+                                <button type="button"
+                                        th:id="'toggle-btn-' + ${list['commentNo']}"
+                                        th:attr="onclick='toggleChildComments(' + ${list['commentNo']} + ')'"
+                                        style="border-bottom: 1px rgb(141, 141, 141) solid;">
+                                    댓글 보기
+                                </button>
+                            </td>
+                        </tr> -->
                     </tbody>
                 </table>
 
@@ -261,6 +341,7 @@
         };
         
         let freeBoardComment = /*[[${freeBoardComment != null ? freeBoardComment : '[]'}]]*/ [];
+        //let farentcommentList = /*[[${farentcommentList != null ? farentcommentList : '[]'}]]*/ [];
         let pageResult = /*[[${pageResult != null ? pageResult : '{}' }]]*/ {};
         let freeBoardDetail = /*[[${freeBoardDetail != null ? freeBoardDetail : '{}' }]]*/ [];
         let page = /*[[${page != null ? page : '' }]]*/ '';
@@ -294,7 +375,8 @@
                 }
             });
         }
-
+// log.info("parentComments is null? {}", parentComments == null);
+// log.info("parentComments size: {}", parentComments.size());
 
         //자유게시판 상세페이지 댓글 등록 : 저장
         function FreeBoardComment() { 
@@ -383,7 +465,7 @@
         //         tbody.append(row);
         //     });
         // }
-console.log("freeBoardComment: ",freeBoardComment);
+//console.log("farentcommentList: ",farentcommentList);
 console.log("freeBoardDetail: ", freeBoardDetail);
 
         //추천 비추천 버튼 클릭시 
@@ -424,17 +506,7 @@ console.log("freeBoardDetail: ", freeBoardDetail);
             });
         }); 
 
-        function toggleReplyForm(index) {
-            const formRow = document.getElementById('reply-form-' + index);
-            if (!formRow) return;
-
-            // 현재 display 스타일 확인 후 토글
-            if (formRow.style.display === 'none' || formRow.style.display === '') {
-            formRow.style.display = 'table-row'; // tr 태그니까 table-row로 보여줌
-            } else {
-            formRow.style.display = 'none';
-            }
-        }
+        
 
         //목록 그리드 하단 페이지 처리
         function renderPagination(pageResult) {
@@ -525,6 +597,49 @@ console.log("freeBoardDetail: ", freeBoardDetail);
 
             let encData = pf.zzzUtil.getEncryptParam(arrLinkparam.join(''));
             location.href = contextPath + '/board/freeBoardList/freeBoardDetail'+  '?paramData=' + encData;
+        }
+
+        // 답글 버튼 클릭시
+       function toggleReplyForm(index) {
+            const replyForm = document.getElementById('reply-form-' + index);
+            const replyBtn = document.getElementById('reply-btn-' + index);
+
+            if (replyForm && replyBtn) {
+                replyForm.style.display = 'table-row';  // 폼 보이기
+                replyBtn.style.display = 'none';        // 버튼 숨기기
+            }
+        }
+
+        // 답글 취소 버튼 클릭시
+        function cancelReplyForm(index) {
+            const replyForm = document.getElementById('reply-form-' + index);
+            const replyBtn = document.getElementById('reply-btn-' + index);
+
+            if (replyForm && replyBtn) {
+                replyForm.style.display = 'none';       // 입력창 닫기
+                replyBtn.style.display = 'inline-block'; // 답글 버튼 다시 보이기
+            }
+        }
+
+        // 댓글 보기 버튼 클릭시
+        function toggleChildComments(parentNo) {
+            const childRows = document.querySelectorAll(`.parent-${parentNo}`);
+            const button = document.getElementById(`toggle-btn-${parentNo}`);
+            let anyVisible = false;
+
+            childRows.forEach(row => {
+                if (row.style.display === 'table-row') {
+                    anyVisible = true;
+                }
+            });
+
+            childRows.forEach(row => {
+                row.style.display = anyVisible ? 'none' : 'table-row';
+            });
+
+            if (button) {
+                button.textContent = anyVisible ? '댓글 보기' : '댓글 숨기기';
+            }
         }
 
         $(() => {
