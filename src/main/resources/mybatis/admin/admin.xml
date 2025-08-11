@@ -45,168 +45,147 @@
           AND vm.bl_yn = 'N'
     </select>
 
-    <select id="selectPpsDetail" parameterType="camelmap" resultType="camelmap">
-        SELECT /* com.seinfo.protoA.component.admin.mapper.AdminMapper.selectPpsDetail */
-            a.proposal_no
+    <select id="selectRequestDetail" parameterType="camelmap" resultType="camelmap">
+        SELECT /* com.seinfo.protoA.component.admin.mapper.AdminMapper.selectRequestDetail */
+            a.request_no
              , a.user_uid
-             , a.proposal_title
-             , a.proposal_area
-             , a.proposal_area_cont
-             , a.proposal_detail
+             , a.request_title
+             , a.request_detail
+             , a.request_state
              , a.mfile_group_id as file_group_id
              , DATE_FORMAT(a.send_d, '%Y-%m-%d') AS send_d
-             , a.last_result_yn
-             , a.assess_skip_yn
-             , a.state_lrtp
-             , a.state_rtp
+             , a.request_state
+             , a.send_d
              , c.company_nm
              , c.company_url
              , b.user_nm
              , b.user_email
              , b.user_phone
-             , (SELECT code_nm || IF(a.proposal_area ='99', ' : '||a.proposal_area_cont, '') AS code_nm
-                FROM zzz_code_info
-                WHERE use_yn = 'Y'
-                  AND code_parent_id ='RTPC001'
-                  AND code_value = a.proposal_area
-                ) AS proposal_area_nm
-             , a.chief_manager
-             , IFNULL(comState.code_nm, '회원등록') AS step_vender /* 진행단계 */
-             , CASE
-                   WHEN a.send_d IS NULL THEN DATE_FORMAT(a.reg_dt, '%y.%m.%d')
-                   WHEN a.send_d IS NOT NULL THEN DATE_FORMAT(a.send_d, '%y.%m.%d')
-                   ELSE DATE_FORMAT(send_d, '%Y-%m-%d')
-              END AS send_d
-             , IFNULL(comLast.code_nm, '') AS assess_result /* 심의결과 */
-             , a.last_result
-             , CASE
-                   WHEN rc.request_yn = 'M' AND rc.answer_yn = 'A' AND a.state_rtp = '40' THEN 'Y'
-                   ELSE 'N'
-                END AS mod_request_yn
-        FROM seinfo_proposal a
+        FROM seinfo_request a
                  JOIN seinfo_vendor_manager b
                       ON a.user_uid = b.user_uid
                  JOIN seinfo_vendor c
                       ON b.company_no = c.company_no
-                 LEFT JOIN (
-                        SELECT *
-                        FROM (
-                                 SELECT proposal_no, request_yn, answer_yn, request_seq,
-                                        ROW_NUMBER() OVER (PARTITION BY proposal_no ORDER BY request_seq DESC) AS rn
-                                 FROM seinfo_request_cont
-                             ) t
-                        WHERE t.rn = 1
-                    ) rc ON rc.proposal_no = a.proposal_no
-                 LEFT JOIN (SELECT gr.proposal_no AS gr_no,
-                                   CASE
-                                       WHEN gr.state_lrtp = '20' AND gr.state_rtp = '35' THEN '35'
-                                       WHEN gr.state_lrtp = '20' AND gr.state_rtp = '40' THEN '40'
-                                       WHEN gr.state_lrtp = '20' AND gr.state_rtp = '30' THEN '30'
-                                       WHEN gr.state_lrtp = '20' AND gr.state_rtp != '30' THEN '20'
-                                       WHEN gr.state_lrtp = '50' AND gr.add_no_cnt > 0 THEN '75'
-                                       ELSE gr.state_lrtp
-                                       END AS gr_state
-                            FROM (SELECT lps.proposal_no,
-                                         MAX(lps.state_lrtp)    AS state_lrtp,
-                                         MAX(lps.state_rtp)     AS state_rtp,
-                                         COUNT(lrc.request_seq) AS add_no_cnt
-                                  FROM seinfo_proposal lps
-                                           LEFT JOIN seinfo_request_cont lrc
-                                                     ON lrc.proposal_no = lps.proposal_no
-                                                         AND lrc.request_yn = 'A'
-                                                         AND lrc.answer_yn = 'R'
-                                                         AND lrc.approval_yn = 'Y'
-                                                         AND NOT EXISTS (SELECT 1
-                                                                         FROM seinfo_request_cont aw
-                                                                         WHERE aw.proposal_no = lrc.proposal_no
-                                                                           AND aw.request_yn = lrc.request_yn
-                                                                           AND aw.request_seq = lrc.request_seq
-                                                                           AND aw.answer_yn = 'A')
-                                  GROUP BY lps.proposal_no) gr) lps ON lps.gr_no = a.proposal_no
-                 LEFT JOIN (SELECT code_value, code_nm
-                            FROM zzz_code_info
-                            WHERE use_yn = 'Y'
-                              AND code_parent_id = 'RTPC004') comLast ON comLast.code_value = (
-            CASE
-                WHEN a.state_lrtp = '90' AND a.assess_skip_yn = 'Y' THEN 'R'
-                ELSE a.last_result
-                END
-            )
-                 LEFT JOIN (SELECT code_value, code_nm
-                            FROM zzz_code_info
-                            WHERE use_yn = 'Y'
-                              AND code_parent_id = 'RTPC010') comState ON comState.code_value = lps.gr_state
-        WHERE a.proposal_no = #{proposalNo}
+        LEFT JOIN (
+                SELECT code_id, code_value, code_nm
+                FROM zzz_code_info
+                WHERE use_yn = 'Y'
+                  AND code_parent_id = 'SE002'
+            ) code
+            ON code.code_value = a.request_state
+        WHERE a.request_no = #{requestNo}
           AND IFNULL(b.user_pwd_init_yn,'N') != 'Y'
           AND b.bl_yn = 'N'
     </select>
 
-    <update id="updateProposalState" parameterType="camelmap">
+    <select id="selectRequestContList" parameterType="camelmap" resultType="camelmap">
+        SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.selectRequestDetail */
+            ROW_NUMBER() OVER (ORDER BY a.reg_dt ASC, a.request_seq ASC) AS rnum
+             ,a.request_no
+             ,a.request_seq
+             ,a.question_title
+             ,a.question_content
+             ,DATE_FORMAT(a.reg_dt, '%Y-%m-%d') AS reg_dt
+             ,CASE
+                  WHEN a.reply_yn='N' AND b.reply_yn = 'Y' THEN 'Y'
+                  ELSE 'N'
+            END AS reply_yn
+             ,c.user_nm
+             , CASE
+                   WHEN b.reply_yn = 'Y' THEN 'N'
+                   WHEN b.reply_yn IS NULL AND c.user_email != #{userEmail} THEN 'Y'
+                   ELSE 'N'
+            END AS reg_reply_yn
+        FROM seinfo_request_cont a
+                 LEFT JOIN seinfo_request_cont b
+                           ON b.request_no = a.request_no
+                               AND b.request_seq = a.request_seq
+                               AND b.reply_yn = 'Y'
+                 LEFT JOIN seinfo_vendor_manager c
+                           ON a.reg_user_id = c.user_email
+        WHERE a.request_no = #{requestNo}
+          AND a.reply_yn = 'N'
+        ORDER BY 1 DESC
+    </select>
+
+    <select id="selectRequestContDetail" parameterType="camelmap" resultType="camelmap">
+        SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.selectReply */
+            a.request_no
+             , a.request_seq
+             , a.question_title
+             , a.question_content
+             , DATE_FORMAT(a.reg_dt, '%Y-%m-%d') AS reg_dt
+             , a.mfile_group_id AS mfile_grp_id
+             , b.user_nm
+             , a.reply_yn
+             , CASE
+                   WHEN EXISTS (
+                       SELECT 1
+                       FROM seinfo_request_cont c
+                       WHERE c.request_no = a.request_no
+                         AND c.reply_yn = 'Y'
+                         AND request_seq = a.request_seq
+                   ) THEN 'Y'
+                   ELSE 'N'
+            END AS has_opposite
+        FROM seinfo_request_cont a
+                 JOIN seinfo_vendor_manager b
+                      ON a.reg_user_id = b.user_email
+        WHERE a.request_no = #{requestNo}
+          AND a.request_seq = #{requestSeq}
+          AND a.reply_yn = #{replyYn}
+    </select>
+
+    <update id="updateRequestState" parameterType="camelmap">
         UPDATE /* com.seinfo.protoA.component.admin.mapper.AdminMapper.updateProposalState */
-               seinfo_proposal
-           SET state_lrtp = #{stateLrtp}
-               <if test='stateRtp != null'>
-                   , state_rtp = #{stateRtp}
-               </if>
-               <if test='modRequest == "Y"'>
-                   , chief_manager = #{chiefManager}
-                   , chief_manager_d = now()
-               </if>
+               seinfo_request
+           SET request_state = #{requestState}
              , mod_user_id = #{userEmail}
              , mod_dt = now()
-         WHERE proposal_no = #{proposalNo}
+            <if test='requestState == "20"'>
+            , request_accept_d = now()
+            </if>
+            <if test='requestState == "99"'>
+            , request_complete_d = now()
+            </if>
+         WHERE request_no = #{requestNo}
     </update>
 
-    <insert id="insertModRequestCont" parameterType="camelmap">
-        INSERT /* com.seinfo.protoA.component.admin.mapper.AdminMapper.insertRequestCont */
-            INTO seinfo_request_cont
-                (
-                  proposal_no
-                , request_yn
-                , answer_yn
-                , request_seq
-                , draw_title
-                , draw_contents
-                , request_due_d
-                , reg_dt
-                , reg_user_id
-                )
-            VALUES
-                (
-                   #{proposalNo}
-                ,  #{requestYn}
-                ,  #{answerYn}
-                ,  (SELECT ifnull(MAX(x.request_seq), 0) +1
-                       FROM seinfo_request_cont x
-                       WHERE x.proposal_no = #{proposalNo}
-                         AND x.request_yn = 'M')
-                ,  #{drawTitle}
-                ,  #{drawContents}
-                ,  now()
-                ,  now()
-                ,  #{userEmail}
-                )
+    <select id="getNextRequestSeq" parameterType="camelmap" resultType="int">
+        SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.getNextRequestSeq */
+            IFNULL(MAX(request_seq), 0) + 1
+        FROM seinfo_request_cont
+        WHERE request_no = #{requestNo}
+    </select>
+
+    <insert id="insertRequestCont" parameterType="camelmap">
+        INSERT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.insertRequestCont */
+        INTO seinfo_request_cont
+        (
+          request_no
+        ,request_seq
+        ,question_title
+        ,question_content
+        ,reply_yn
+        ,mfile_group_id
+        ,reg_dt
+        ,reg_user_id
+        ,mod_dt
+        ,mod_user_id
+        )
+        VALUES
+            (
+              #{requestNo}
+            ,#{requestSeq}
+            ,LEFT(#{questionTitle}, 100)
+            ,LEFT(#{questionContent}, 100)
+            ,#{replyYn}
+            ,#{fileGrpId}
+            ,now()
+            ,#{userEmail}
+            ,now()
+            ,#{userEmail}
+            )
     </insert>
 
-    <update id="updateProposalResult" parameterType="camelmap">
-        UPDATE /* com.seinfo.protoA.component.admin.mapper.AdminMapper.updateProposalState */
-               seinfo_proposal
-           SET  mod_user_id = #{userEmail}
-              , mod_dt = now()
-              <if test='assessSkipYn != null'>
-                  , assess_skip_yn = #{assessSkipYn}
-                  , assess_skip_res = #{assessSkipRes}
-                  , state_rtp = '90'
-                  , state_lrtp = '90'
-              </if>
-              <if test='lastResult != null'>
-                  , last_result_yn = 'Y'
-                  , last_result = #{lastResult}
-                  , last_result_cont = #{lastResultCont}
-                  , last_result_d = now()
-                  , state_rtp = '99'
-                  , state_lrtp = '99'
-              </if>
-          WHERE proposal_no = #{proposalNo}
-    </update>
 </mapper>

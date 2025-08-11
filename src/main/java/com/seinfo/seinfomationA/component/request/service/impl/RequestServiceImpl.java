@@ -37,7 +37,6 @@ public class RequestServiceImpl implements RequestService {
     private final ResponseEntityUtil responseEntityUtil;
     private final TusMapper tusMapper;
     private final TusService tusService;
-    private final AuthUtil authUtil;
 
     /**
      * 페이지호출 : 제안서작성
@@ -54,10 +53,9 @@ public class RequestServiceImpl implements RequestService {
             mv.addObject("message", "로그인이 필요합니다.");
             return mv;
         }
-        if(!authUtil.isRoleInTokenAndAuth("ADMIN")){
-            String userEmail = authentication.getName();
-            param.put("userEmail", userEmail);
-        }
+
+        String userEmail = authentication.getName();
+        param.put("userEmail", userEmail);
         Map<String, Object> userInfo = requestMapper.selectRequestUserInfo(param);
         Map<String, Object> requestInfo = requestMapper.selectRequestRegForm(param);
 
@@ -131,7 +129,7 @@ public class RequestServiceImpl implements RequestService {
 
         param.put("userEmail", authentication.getName());
         Map<String, Object> processMap = requestMapper.selectRequestProcess(param);
-        List<Map<String, Object>> requestDetailList = requestMapper.selectRequestDetail(param);
+        List<Map<String, Object>> requestDetailList = requestMapper.selectRequestContList(param);
 
         mv.addObject("requestDetailList", requestDetailList);
         mv.addObject("processMap", processMap);
@@ -146,7 +144,7 @@ public class RequestServiceImpl implements RequestService {
 
         Map<String, Object> resultMap = new HashMap<>();
         Map<String, Object> processMap = requestMapper.selectRequestProcess(param);
-        List<Map<String, Object>> requestDetailList = requestMapper.selectRequestDetail(param);
+        List<Map<String, Object>> requestDetailList = requestMapper.selectRequestContList(param);
 
         resultMap.put("processMap", processMap);
         resultMap.put("requestDetailList", requestDetailList);
@@ -192,7 +190,7 @@ public class RequestServiceImpl implements RequestService {
             Map<String, Object> proposalMap = requestMapper.getLastRequestNo();
             String lastRequestNo = "";
             if (proposalMap != null) {
-                lastRequestNo = proposalMap.get("proposalNo").toString();
+                lastRequestNo = proposalMap.get("requestNo").toString();
             }
 
             int nextProposalNo = 1;

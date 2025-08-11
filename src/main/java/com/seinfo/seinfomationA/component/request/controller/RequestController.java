@@ -2,6 +2,7 @@ package com.seinfo.seinfomationA.component.request.controller;
 
 import com.seinfo.seinfomationA.component.request.model.RequestModel;
 import com.seinfo.seinfomationA.component.request.service.RequestService;
+import com.seinfo.seinfomationA.util.ComUtil;
 import com.seinfo.seinfomationA.util.EncriptUtil;
 import com.seinfo.seinfomationA.util.response.CodeCoreResultList;
 import com.seinfo.seinfomationA.util.response.ResponseEntityUtil;
@@ -29,13 +30,14 @@ public class RequestController {
 
     private final RequestService requestService;
     private final ResponseEntityUtil responseEntityUtil;
+    private final ComUtil comUtil;
 
     /**
      * 페이지호출: 제안서 작성
      */
     @GetMapping(value = "/requestRegForm", produces = MediaType.TEXT_XML_VALUE)
     public ModelAndView ppsRegFormPage(@RequestParam(required = false) String paramData) {
-        Map<String, Object> param = fnDecParam(paramData);
+        Map<String, Object> param = comUtil.fnDecParam(paramData);
         return requestService.loadRequestRegFormPage(param);
     }
 
@@ -50,7 +52,7 @@ public class RequestController {
      * 페이지 호출: 제안 이력 상세**/
     @GetMapping(value = "/requestDetail", produces = MediaType.TEXT_HTML_VALUE)
     public ModelAndView ppsHistoryMainPage(@RequestParam(required = false) String paramData){
-        Map<String, Object> param = fnDecParam(paramData);
+        Map<String, Object> param = comUtil.fnDecParam(paramData);
         return requestService.loadRequestDetailPage(param);
     }
 
@@ -78,7 +80,8 @@ public class RequestController {
             errorResult.put("message", "예외발생    :처리할 수 없습니다. (DataAccessException)");
             return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", errorResult);
         } catch (Exception e) {
-            log.error("registerRequest   >>> Exception >>> 예외발생:{}", e.toString());
+            log.error("registerRequest   >>> Exception >>> 예외발생:{}", e.getMessage());
+            e.printStackTrace();
             errorResult.put("message", e.getMessage());
             return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", errorResult);
         }
@@ -126,28 +129,5 @@ public class RequestController {
             rtnMap.put("message", e.getMessage());
             return ResponseEntity.internalServerError().body(rtnMap);
         }
-    }
-
-    /**
-     * 복호화
-     */
-    private Map<String, Object> fnDecParam(String paramData) {
-        Map<String, Object> param = new HashMap<>();
-        if (paramData != null && !paramData.isBlank()) {
-            try {
-                String decParamData = EncriptUtil.decryptAes256(paramData);
-
-                if (!decParamData.isBlank()) {
-                    String[] params = decParamData.split("&");
-                    param = Arrays.stream(params)
-                            .map(p -> p.split("=", 2))
-                            .filter(p -> p.length == 2)
-                            .collect(Collectors.toMap(p -> p[0], p -> p[1]));
-                }
-            } catch (Exception e) {
-                log.warn("파라미터 복호화 실패 or 파싱 실패: {}", e.getMessage());
-            }
-        }
-        return param;
     }
 }

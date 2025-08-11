@@ -91,6 +91,7 @@
 </th:block>
 
 <th:block th:fragment="popup01Js">
+    <script type="text/javascript" th:src="@{/static/seinfo/js/internal/uploadAdapter.js}"></script>
     <script th:replace="~{seinfo/file/divFileTus :: fileTusJs}"></script>
     <script type="text/javascript" th:inline="javascript">
     let loadPopup = false;
@@ -264,12 +265,12 @@
 
             //업무저장 (공지사항 등록)
             const formData = {
-                requestNo : processMap.requestNo,
-                requestSeq : requestCont?.requestSeq || null,
+                requestNo : registerRequestCont?.requestNo || null,
+                requestSeq : registerRequestCont?.requestSeq || null,
                 questionTitle: $("#popupContTitle").val(),
                 questionContent: contContent,
                 fileGrpId: uploadSetting.fileGrpId,
-                replyYn: requestCont?.replyYn === 'N'? 'Y' : 'N',
+                replyYn: registerRequestCont?.replyYn === 'N'? 'Y' : 'N',
             };
 
             pf.seinfo.ajax({

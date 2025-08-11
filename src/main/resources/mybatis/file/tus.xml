@@ -129,8 +129,8 @@
 		SELECT /* com.seinfo.protoA.component.file.mapper.selectMfilePath */
 			mfile_path
 		FROM seinfo_mfile_list
-		WHERE mfile_group_id = #{mfileGrpId}
-		and mfile_id = #{fileId}
+		WHERE mfile_group_id = #{fileGrpId}
+		AND mfile_id = #{fileId}
 	</select>
 
 	<update id="updateMfileDown" parameterType="camelmap">

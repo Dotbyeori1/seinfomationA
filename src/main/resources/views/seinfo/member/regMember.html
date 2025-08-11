@@ -163,7 +163,7 @@
     <script type="text/javascript" th:inline="javascript"> // ${}나 #{} 같은 표현식을 사용,이걸 쓰면 문자열에 자동으로 "따옴표"를 붙여주거나, 객체를 JSON처럼 변환
         const message = /*[[${message != null ? message : ''}]]*/ '';
 
-        let biznumberStatus =false;
+        let bizNumberStatus =false;
         let confirmedCompanyNo ="";
         let confirmedCompanyD ="";
         let confirmedCeoNm ="";
@@ -383,16 +383,16 @@
             let inputedCompanyD = $('#companyD').val().replace(/[^0-9]/g, "");
             let inputedCompanyNm = $('#companyNm').val()
 
-            if (inputedCompanyNo != confirmedCompanyNo) {
+            if (inputedCompanyNo !== confirmedCompanyNo) {
                 bizNumberStatus = false;
             }
-            if (inputedCeoNm != confirmedCeoNm) {
+            if (inputedCeoNm !== confirmedCeoNm) {
                 bizNumberStatus = false;
             }
-            if (inputedCompanyD != confirmedCompanyD) {
+            if (inputedCompanyD !== confirmedCompanyD) {
                 bizNumberStatus = false;
             }
-            if (inputedCompanyNm != confirmedCompanyNm) {
+            if (inputedCompanyNm !== confirmedCompanyNm) {
                 bizNumberStatus = false;
             }
 

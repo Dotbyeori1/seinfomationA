@@ -90,7 +90,7 @@
                 <section>
                     <strong class="comm-title">[(#{seinfo.admin.label.00010})]</strong> <!--의뢰접수현황-->
                     <div class="table-normal-container">
-                        <table id="ppsHistoryList">
+                        <table id="requestHistoryList">
                             <thead>
                             </thead>
                             <tbody>
@@ -106,11 +106,9 @@
         </div>
     </main>
 
-<!--    <div th:replace="~{seinfo/admin/popupHistoryDetail  :: popup01View}"></div>-->
 </th:block>
 
 <th:block layout:fragment="html_js">
-<!--    <script th:replace="~{seinfo/admin/popupHistoryDetail :: popup01Js}"></script>-->
     <script type="text/javascript" th:inline="javascript">
         const paginationImages = {
             first: /*[[ @{/static/seinfo/img/icon-pagination-first.svg} ]]*/ '',
@@ -124,22 +122,20 @@
         const message = /*[[${message != null ? message : ''}]]*/ '';
         let page = /*[[${pageResult != null and pageResult.cPage != null ?
                             pageResult.cPage : 1}]]*/ 1;
-        let ReadProposalNo = '';
+        let ReadRequestNo = '';
 
-        function openPpsDetailPopup(proposalNo, stateLrtp) {
-            ReadProposalNo = proposalNo;
-            if(stateLrtp === '10') {
-                pf.seinfoAlert.confirm('[(#{seinfo.admin.msg.00010})]', () => {
-                    updateProposalState('20', '20');
-                }); //제안서 상세보기시 접수상태로 전환됩니다. 진행하시겠습니까?
-            }else {
-                getProposalDetail(proposalNo);
-                $("#modalPpsDetail").show();
-            }
+        function moveRequestDetail(requestNo) {
+            let arrLinkParam = [];
+            arrLinkParam.push('&requestNo=' + requestNo);
+            arrLinkParam.push('&page=' + page);
+
+            let encData = pf.zzzUtil.getEncryptParam(arrLinkParam.join(''));
+            location.href = '/admin/requestDetail' + '?paramData=' + encData;
+
         }
 
         function renderTable() {
-            const thead = $('#ppsHistoryList thead');
+            const thead = $('#requestHistoryList thead');
             thead.empty();
 
             const theadRow = `
@@ -154,7 +150,7 @@
             `;
             thead.append(theadRow);
 
-            const tbody = $('#ppsHistoryList tbody');
+            const tbody = $('#requestHistoryList tbody');
             tbody.empty();
 
             if(!Array.isArray(requestList) || requestList.length <= 0) {
@@ -177,7 +173,7 @@
                             <td class="text-center">${item.requestState}</td>
                             <td class="text-center">
                                 <div class="clear">
-                                    <button type="button" onclick="openPpsDetailPopup('${item.proposalNo}','${item.stateLrtp}')">
+                                    <button type="button" onclick="moveRequestDetail('${item.requestNo}')">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" viewBox="0 0 21 20">
                                             <path d="M4.87109 9.99989L9.91495 14.861L16.6766 4.44434"
                                                   stroke="#2Dc0F0" stroke-width="1.6" stroke-linecap="round" />
@@ -254,22 +250,22 @@
             });
         }
 
-        function updateProposalState(stateLrtp, stateRtp) {
+        function updateRequestState(reqeustState, stateRtp) {
             const paramData = {
-                proposalNo:ReadProposalNo,
-                stateLrtp : stateLrtp,
+                requestNo:ReadRequestNo,
+                reqeustState : reqeustState,
                 stateRtp : stateRtp,
                 modRequest : 'Y'
             }
 
             pf.seinfo.ajax({
-                url: "/admin/updateProposalState",
+                url: "/admin/updateRequestState",
                 method: "POST",
                 data: paramData
             }, (rData) => {
                 if(rData.process_code === '00') {
-                    getProposalDetail(ReadProposalNo);
-                    $("#modalPpsDetail").show();
+                    getRequestDetail(ReadRequestNo);
+                    $("#modalRequestDetail").show();
                     reloadHistoryList();
                 }else {
                     pf.seinfoAlert.warning('[(#{seinfo.com.msg.00170})] <br> ' + rData.process_msg);
@@ -293,19 +289,6 @@
             $(document).on("click", ".pagination button", function (e) {
                 page = $(this).data("page");
                 reloadHistoryList();
-            });
-
-            $(document).on("keydown", function (e) {
-                const modalModRequest = $("#modalModRequest");
-                const modalProposalAssess = $("#modalProposalAssess");
-
-                if(e.keyCode === 27 || e.key === 'Escape') {
-                    if(modalModRequest.is(":visible")) {
-                        modalModRequest.hide();
-                    }else if(modalProposalAssess.is(":visible")) {
-                        modalProposalAssess.hide();
-                    }
-                }
             });
         });
 

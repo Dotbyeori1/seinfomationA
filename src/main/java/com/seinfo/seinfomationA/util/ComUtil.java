@@ -5,8 +5,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -53,7 +55,7 @@ public class ComUtil {
      * html 태그 치환 : unEscape
      */
 
-    public static String exchangeHtml(String htmlStr) {
+    public String exchangeHtml(String htmlStr) {
         if(htmlStr == null) return htmlStr;
 
         htmlStr = htmlStr.replaceAll("&lt;", "<");
@@ -68,5 +70,28 @@ public class ComUtil {
         htmlStr = htmlStr.replaceAll("&apos;", "\'");
 
         return htmlStr;
+    }
+
+    /**
+     * 복호화
+     */
+    public Map<String, Object> fnDecParam(String paramData) {
+        Map<String, Object> param = new HashMap<>();
+        if (paramData != null && !paramData.isBlank()) {
+            try {
+                String decParamData = EncriptUtil.decryptAes256(paramData);
+
+                if (!decParamData.isBlank()) {
+                    String[] params = decParamData.split("&");
+                    param = Arrays.stream(params)
+                            .map(p -> p.split("=", 2))
+                            .filter(p -> p.length == 2)
+                            .collect(Collectors.toMap(p -> p[0], p -> p[1]));
+                }
+            } catch (Exception e) {
+                log.warn("파라미터 복호화 실패 or 파싱 실패: {}", e.getMessage());
+            }
+        }
+        return param;
     }
 }

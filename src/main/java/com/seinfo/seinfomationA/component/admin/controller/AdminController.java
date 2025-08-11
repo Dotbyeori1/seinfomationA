@@ -1,6 +1,7 @@
 package com.seinfo.seinfomationA.component.admin.controller;
 
 import com.seinfo.seinfomationA.component.admin.service.AdminService;
+import com.seinfo.seinfomationA.util.ComUtil;
 import com.seinfo.seinfomationA.util.response.CodeCoreResultList;
 import com.seinfo.seinfomationA.util.response.ResponseEntityUtil;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Controller
@@ -21,51 +23,57 @@ public class AdminController {
 
     private final AdminService adminService;
     private final ResponseEntityUtil responseEntityUtil;
+    private final ComUtil comUtil;
 
     @GetMapping("/requestList")
-    public ModelAndView ppsHistoryListPageForAdmin(@RequestParam(defaultValue = "1") int page) {
+    public ModelAndView requestHistoryListPageForAdmin(@RequestParam(defaultValue = "1") int page) {
         return adminService.getRequestList(page);
     }
 
-    @GetMapping("/reloadRequestList")
-    public ResponseEntity<?> reloadPpsHistoryList(@RequestParam(defaultValue = "1") int page) {
-        return adminService.reloadRequestList(page);
-    }
-
-    @PostMapping(value = "/ppsHistoryDetail", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> ppsHistoryDetail(@RequestBody Map<String, Object> param) {
+    @GetMapping(value = "/requestDetail")
+    public ModelAndView requestHistoryDetail(@RequestParam(required = false) String paramData) {
+        Map<String, Object> param = comUtil.fnDecParam(paramData);
         return adminService.getRequestDetail(param);
     }
 
-    @PostMapping(value = "/updateProposalState", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> updateProposalState(@RequestBody Map<String, Object> param) {
+    /**
+     * requestDetail 재조회
+     */
+    @PostMapping(value = "/reloadRequestDetail", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> reloadRequestDetail(@RequestBody Map<String, Object> param) {
+        return adminService.reloadRequestDetail(param);
+    }
+
+
+    /**
+     * 추가문의 불러오기
+     */
+    @PostMapping(value = "/getRequestCont", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> getRequestCont(@RequestBody Map<String, Object> param) {
+        return adminService.getRequestCont(param);
+    }
+
+    @PostMapping(value = "/updateRequestState", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> updateRequestState(@RequestBody Map<String, Object> param) {
         try {
-            return adminService.updateProposalState(param);
+            return adminService.updateRequestState(param);
         }catch (Exception e) {
             log.error("updateProposalState >>> Exception >>> {}", e.getMessage());
             return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "S001", e.getMessage());
         }
     }
 
-    @PostMapping(value = "/modRequest", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> sendModRequest(@RequestBody Map<String, Object> param) {
+    /**
+     * 추가문의 등록 및 수정
+     */
+    @PostMapping(value = "/registerRequestCont", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> registerRequestCont(@RequestBody Map<String, Object> param) {
         try {
-            return adminService.sendModRequest(param);
-        }catch (Exception e) {
-            log.error("sendModRequest >>> Exception >>> {}", e.getMessage());
-            return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "S001", e.getMessage());
+            return adminService.registerRequestCont(param);
+        } catch (Exception e) {
+            Map<String, Object> rtnMap = new HashMap<String, Object>();
+            rtnMap.put("message", e.getMessage());
+            return ResponseEntity.internalServerError().body(rtnMap);
         }
     }
-
-    @PostMapping(value = "/updateLastResult", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> updateLastResult(@RequestBody Map<String, Object> param) {
-        try {
-            return adminService.updateLastResult(param);
-        }catch (Exception e) {
-            log.error("updateLastResult >>> Exception >>> {}", e.getMessage());
-            return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "S001", e.getMessage());
-        }
-    }
-
-
 }

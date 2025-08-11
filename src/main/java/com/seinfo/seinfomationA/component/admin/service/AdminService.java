@@ -9,13 +9,14 @@ public interface AdminService {
 
     ModelAndView getRequestList(int page);
 
-    ResponseEntity<?> reloadRequestList(int page);
+    ModelAndView getRequestDetail(Map<String, Object> param);
 
-    ResponseEntity<?> getRequestDetail(Map<String, Object> param);
+    ResponseEntity<?> reloadRequestDetail(Map<String, Object> param);
 
-    ResponseEntity<?> updateProposalState(Map<String, Object> param) throws Exception;
+    ResponseEntity<?> getRequestCont(Map<String, Object> param);
 
-    ResponseEntity<?> sendModRequest(Map<String, Object> param) throws Exception;
+    ResponseEntity<?> updateRequestState(Map<String, Object> param) throws Exception;
 
-    ResponseEntity<?> updateLastResult(Map<String, Object> param) throws Exception;
+    ResponseEntity<?> registerRequestCont(Map<String, Object> param) throws Exception; // 질문 및 답변 등록
+
 }

@@ -63,6 +63,28 @@
     </div>
 </th:block>
 
+<th:block th:fragment="popupFileDownload03">
+    <!-- 2. 첨부파일 : 조회 (다운로드) >>> fileTusJs -->
+    <div class="file-download-area" style="display: none;" id="file-download-popup-id">
+        <div class="file-control-area" style="justify-content: space-between;">
+            <div class="inner">
+                <span><i>[(#{seinfo.file.label.00010})]</i></span> <!-- 파일 리스트 -->
+                <strong class="file-count"><i></i></strong> <!-- 0개 -->
+            </div>
+
+            <!-- 전체 다운로드 -->
+            <button type="button" class="down-all" style="display: none; transform: translateX(-15px);" onclick="fileUpDown.startTusDownAll()">
+                <img th:src="@{/static/seinfo/img/icon-download-blue.svg}" alt="[(#{seinfo.file.label.00034})]"> <!-- 다운로드 -->
+                <span>[(#{seinfo.file.label.00035})]</span>
+            </button>
+        </div>
+
+        <div class="inner">
+            <ul class="download-list file-list"></ul>
+        </div>
+    </div>
+</th:block>
+
 <th:block th:fragment="popupFileUpload">
     <!-- 3. 첨부파일 : 신규, 수정, 조회 (업로드, 삭제, 다운로드) >>> fileTusJs -->
     <div class="file-upload-ver02 modal-file-scroll" id="file-upload-popup">
@@ -317,50 +339,57 @@
                     }
                 });
             },
-            initView: function () {
-                $('#file-upload-id').css('display', 'none');
-                $('#file-download-id').css('display', 'block');
+            initView: function (containerId) {
+                const $container   = containerId ? $('#' + containerId) : $('#file-download-id');
+                const $downloadList = $container.find('.download-list');
+                const $fileCount    = $container.find('.file-count i');
+                const $downAll      = $container.find('.down-all');
+
+                $('#file-upload-id').hide();
+                $container.show();
+                $downloadList.empty();
+
                 $.ajax({
                     type: 'POST',
                     url: '/tus/mfileGroupInfo',
                     contentType: 'application/json',
-                    data: JSON.stringify({mfileGrpId: uploadSetting.fileGrpId}),
+                    data: JSON.stringify({ mfileGrpId: uploadSetting.fileGrpId }),
                     success: (rData) => {
-                        if(rData?.data?.fileList?.length > 0) {
-                            this.initialFleedIds = rData.data.fileList.map(file => file.fileId);
-                            rData.data.fileList.forEach(file => {
+                        const list = rData?.data?.fileList || [];
+                        if (list.length > 0) {
+                            this.initialFleedIds = list.map(file => file.fileId);
+
+                            list.forEach(file => {
                                 const listItem = $(`
                                     <li>
-                                        <div class="download-text">
-                                            <img src="${downloadButton.attachImg}">
-                                                <span class="file-name">${file.fileNm}</span>
-                                            </div>
-                                            <div class="download">
-                                                <button onclick="fileUpDown.startTusDown('${uploadSetting.fileGrpId}', '${file.fileId}')">
-                                                    <img src="${downloadButton.downloadImg}" alt="[(#{seinfo.file.label.00034})]">
-                                                    <span>[(#{seinfo.file.label.00034})]</span> <!-- 다운로드 -->
-                                                </button>
-                                            </div>
-                                        </div>
+                                      <div class="download-text">
+                                        <img src="${downloadButton.attachImg}">
+                                        <span class="file-name">${file.fileNm}</span>
+                                      </div>
+                                      <div class="download">
+                                        <button onclick="fileUpDown.startTusDown('${uploadSetting.fileGrpId}', '${file.fileId}')">
+                                          <img src="${downloadButton.downloadImg}" alt="다운로드">
+                                          <span>다운로드</span>
+                                        </button>
+                                      </div>
                                     </li>
                                   `);
-                                $(".download-list").append(listItem);
+                                $downloadList.append(listItem);
                             });
-                            $('#file-download-list').css('display', 'block');
-                            $('.down-all').css('display', 'block');
-                            $('.file-count i').text(`${this.initialFleedIds.length}[(#{seinfo.file.label.00017})]`) // 개
+
+                            $downAll.show();
+                            $fileCount.text(`${this.initialFleedIds.length}개`);
                         } else {
-                            $('#file-download-list').css('display', 'none');
-                            $('.down-all').css('display', 'none');
-                            $(".file-count i").text(`0[(#{seinfo.file.label.00017})]`); // 개
+                            $downAll.hide();
+                            $fileCount.text('0개');
                         }
                     },
                     error: function (jqXHR) {
                         const response = JSON.parse(jqXHR.responseText).message();
                         const msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
-                        pf.seinfoAlert.warning('[(#{seinfo.file.msg.00190})] <br> '+msg);
+                        pf.seinfoAlert.warning('[(#{seinfo.file.msg.00190})] <br> ' + msg);
                     }
-                })
+                });
             },
             bindUploadEvents: function () {
                 $('#file-upload-id').css('display', 'block');
