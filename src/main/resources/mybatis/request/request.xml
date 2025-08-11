@@ -40,7 +40,9 @@
 				 JOIN seinfo_vendor_manager b
 					  ON a.user_uid = b.user_uid
 		WHERE request_no = #{requestNo}
-		  AND b.user_email = #{userEmail}
+		  <if test='userEmail != null'>
+		    AND b.user_email = #{userEmail}
+          </if>
 		  AND IFNULL(b.user_pwd_init_yn,'N') != 'Y'
           AND b.bl_yn = 'N';
 	</select>
@@ -134,7 +136,7 @@
 			WHEN CHAR_LENGTH(request_title) > 30 THEN LEFT(request_title, 30) || '...'
 			ELSE request_title
 		  END AS request_title
-		, code.code_nm AS request_state
+		, IFNULL(code.code_nm, '회원등록') AS request_state
 		, CASE
 			WHEN send_d IS NULL THEN DATE_FORMAT(reg_dt, '%y.%m.%d')
 			WHEN send_d IS NOT NULL THEN DATE_FORMAT(send_d, '%y.%m.%d')
@@ -184,18 +186,10 @@
 				   ELSE '1'
 			   END AS progress
 			 , DATE_FORMAT(b.reg_dt, '%Y.%m.%d') AS member_register_d /* 회원등록 날짜 */
-			 , CASE /* 의뢰서 제출 날짜 */
-				   WHEN a.request_state='10' THEN DATE_FORMAT(a.send_d, '%Y.%m.%d')
-				   ELSE ''
-				END AS send_d
-			 , CASE /* 의뢰서 접수 날짜 */
-				   WHEN a.request_state='20' THEN DATE_FORMAT(a.request_accept_d, '%Y.%m.%d')
-				   ELSE ''
-			   END AS request_accept_d
-			 , CASE /* 의뢰 완료 날짜 */
-				   WHEN a.request_state='99' THEN DATE_FORMAT(a.request_complete_d, '%Y.%m.%d')
-				   ELSE ''
-			   END AS request_complete_d
+			 , DATE_FORMAT(a.send_d, '%Y.%m.%d') AS send_d /* 의뢰서 제출 날짜 */
+			 , DATE_FORMAT(a.request_accept_d, '%Y.%m.%d') AS request_accept_d /* 의뢰서 접수 날짜 */
+			 , DATE_FORMAT(a.request_complete_d, '%Y.%m.%d') AS request_complete_d /* 의뢰 완료 날짜 */
+		     , a.request_state
 		FROM seinfo_request a
 				 JOIN seinfo_vendor_manager b
 					  ON a.user_uid = b.user_uid
@@ -205,7 +199,7 @@
 		  AND a.request_no = #{requestNo}
 	</select>
 
-	<select id="selectRequestDetail" parameterType="camelmap" resultType="camelmap">
+	<select id="selectRequestContList" parameterType="camelmap" resultType="camelmap">
 		SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.selectRequestDetail */
 			ROW_NUMBER() OVER (ORDER BY a.reg_dt ASC, a.request_seq ASC) AS rnum
 			,a.request_no
@@ -220,7 +214,7 @@
 			,c.user_nm
 			, CASE
 				  WHEN b.reply_yn = 'Y' THEN 'N'
-				  WHEN b.reply_yn IS NULL AND c.user_role != #{userRole} THEN 'Y'
+				  WHEN b.reply_yn IS NULL AND c.user_email != #{userEmail} THEN 'Y'
 				  ELSE 'N'
 			END AS reg_reply_yn
 		FROM seinfo_request_cont a

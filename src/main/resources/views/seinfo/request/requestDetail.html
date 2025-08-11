@@ -99,7 +99,7 @@
                             <li id="progress3">
                                 <div th:replace="~{seinfo/request/divHistoryStep :: stepBody03}"></div>
                                 <div class="text-area">
-                                    <strong id="skipResult">[(#{seinfo.pps.label.00212})]</strong><!--의뢰등록-->
+                                    <strong>[(#{seinfo.pps.label.00212})]</strong><!--의뢰등록-->
                                     <span id="sendD"></span> <!--의뢰등록 날짜-->
                                 </div>
                             </li>
@@ -123,7 +123,7 @@
                     <div class="pps-history-list">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <strong class="comm-title">[(#{seinfo.pps.label.00220})]</strong>
-                            <button type="button" style="width:150px;" class="primary-sm-btn" onclick="btnAction.registerQuestionBtn()">추가요청등록</button>
+                            <button id="btnRegisterQuestionBtn" type="button" style="width:150px; display: none;" class="primary-sm-btn" onclick="btnAction.registerQuestionBtn()">추가요청등록</button>
                         </div>
                         <div class="table-normal-container">
                             <table id="requestDetailList">
@@ -172,33 +172,26 @@
 </th:block>
 
 <th:block layout:fragment="html_js">
-
     <script th:replace="~{seinfo/request/popupRequestCont :: popup01Js}"></script>
     <!--<script th:replace="~{seinfo/proposal/popupAnswer :: popup01Js}"></script> -->
     <script type="text/javascript" th:inline="javascript">
+        let registerRequestCont = {};
         let processMap = /*[[${processMap != null ? processMap : '{}'}]]*/ {};
         let requestDetailList = /*[[${requestDetailList != null ? requestDetailList : '[]'}]]*/[];
         const page = /*[[${page != null ? page : ''}]]*/ '';
         const message = /*[[${message != null ? message : ''}]]*/ '';
 
         function reloadRequestDetail() {
-            $.ajax({
+            pf.seinfo.ajax({
                 url: "/request/reloadRequestDetail",
                 type: "POST",
-                contentType: 'application/json',
-                data: JSON.stringify({requestNo: processMap.requestNo}),
-                success: function (response) {
-                    processMap = response.data.processMap;
-                    requestDetailList = response.data.requestDetailList;
-                    fnSetProgressStatus();
-                    renderTableData();
-                },
-                error: function (jqXHR){
-                    let response = JSON.parse(jqXHR.responseText).message;
-                    let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
-                    pf.seinfoAlert.warning('[(#{seinfo.com.msg.00170})] <br> ' + msg); //[조회오류]...
-                }
-            })
+                data: {requestNo: processMap.requestNo},
+            }, (rData) => {
+                processMap = rData.data.processMap;
+                requestDetailList = rData.data.requestDetailList;
+                fnSetProgressStatus();
+                renderTableData();
+            });
         }
 
         // 진행 상태 업데이트 함수
@@ -217,6 +210,12 @@
             $('#sendD').text(processMap.sendD);
             $('#requestAcceptD').text(processMap.requestAcceptD);
             $('#requestCompleteD').text(processMap.requestCompleteD);
+
+            if(processMap.requestState === '99' || processMap.requestState === '10') {
+                $('#btnRegisterQuestionBtn').css('display', 'none').attr('disabled', 'disabled');
+            }else {
+                $('#btnRegisterQuestionBtn').css('display', 'block').removeAttr('disabled');
+            }
         }
 
         // 테이블 데이터 렌더링 함수
@@ -227,17 +226,17 @@
             // 조회된 데이터가 없습니다.
             if (requestDetailList == null || requestDetailList <= 0) {
                 let row = `
-            <tr>
-                <td colspan="5" class="text-center">[(#{seinfo.pps.label.00180})]</td>
-            </tr>
-            `;
+                    <tr>
+                        <td colspan="5" class="text-center">[(#{seinfo.pps.label.00180})]</td>
+                    </tr>
+                `;
                 tbody.append(row);
 
             } else {
                 $.each(requestDetailList, function (index, item) {
                     // 그리드 > 답변등록 : 버튼처리
                     let actionButton = `<div style="width: 100px; margin: 0 auto"> `;
-                    if (item.regReplyYn === 'Y' ) { //답변하기
+                    if (item.regReplyYn === 'Y' && processMap.requestState !== '99') { //답변하기
                         actionButton += `
                     <button type="button" class="primary-xsm-btn"
                         onclick="btnAction.registerAnswerBtn('${item.requestNo}','${item.requestSeq}','${item.replyYn}')">
@@ -278,13 +277,14 @@
                 readContDetail(proposalNo, requestSeq, replyYn);
                 $('#modalCont').show();
             },
-            registerAnswerBtn: function () {
+            registerAnswerBtn: function (requestNo, requestSeq, replyYn) {
+                registerRequestCont = {requestNo: requestNo, requestSeq: requestSeq, replyYn: replyYn};
                 ckedit_init('popupContContent', '', false);
                 $('#popupWriter').val(pf.token().USER_NM);
                 $('#popupRegDt').val(pf.date.getFormat(new Date(), 'yyyy-MM-DD'));
                 $('#uploadMode').css('display', 'block');
                 $('#downloadMode').css('display', 'none');
-                fileUpDown.initWrite();
+                fileUpDown.initWrite('file-upload-popup');
                 $('#modalCont').show();
 
             },
@@ -298,7 +298,7 @@
                 $('#popupRegDt').val(pf.date.getFormat(new Date(), 'yyyy-MM-DD'));
                 $('#uploadMode').css('display', 'block');
                 $('#downloadMode').css('display', 'none');
-                fileUpDown.initWrite();
+                fileUpDown.initWrite('file-upload-popup');
                 $('#modalCont').show();
             },
             btnGoToList : function(){

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.seinfo.seinfomationA.component.admin.mapper.AdminMapper">
+    <select id="selectRequestListForAdmin" parameterType="camelmap" resultType="camelmap">
+        SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.selectRequestHistoryList */
+            ROW_NUMBER() OVER (ORDER BY request_no ASC) AS rnum
+		, request.request_no
+             , CASE
+                   WHEN CHAR_LENGTH(request_title) > 30 THEN LEFT(request_title, 30) || '...'
+            ELSE request_title
+        END AS request_title
+		, IFNULL(code.code_nm, '회원등록') AS request_state
+		, CASE
+			WHEN send_d IS NULL THEN DATE_FORMAT(request.reg_dt, '%y.%m.%d')
+			WHEN send_d IS NOT NULL THEN DATE_FORMAT(request.send_d, '%y.%m.%d')
+			ELSE DATE_FORMAT(send_d, '%Y-%m-%d')
+        END AS send_d
+        , vm.user_nm
+	FROM seinfo_request request
+	LEFT JOIN (
+		SELECT code_id, code_value, code_nm
+		FROM zzz_code_info
+		WHERE use_yn = 'Y'
+		AND code_parent_id = 'SE002'
+	) code
+	ON code.code_value = request.request_state
+    JOIN seinfo_vendor_manager vm
+      ON vm.user_uid = request.user_uid
+	WHERE request.request_state NOT IN ('01')
+        AND IFNULL(vm.user_pwd_init_yn, 'N') != 'Y'
+        AND vm.bl_yn = 'N'
+        ORDER BY 1 DESC
+        LIMIT #{pageSize} OFFSET #{startRow}
+    </select>
+
+    <select id="getRequestListCountForAdmin" parameterType="camelmap" resultType="int">
+        SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.getRequestHistoryListCount */
+            COUNT(*)
+        FROM seinfo_request a
+        JOIN seinfo_vendor_manager vm
+          ON vm.user_uid = a.user_uid
+        WHERE request_state NOT IN ('01')
+          AND IFNULL(vm.user_pwd_init_yn, 'N') != 'Y'
+          AND vm.bl_yn = 'N'
+    </select>
+
+    <select id="selectRequestDetail" parameterType="camelmap" resultType="camelmap">
+        SELECT /* com.seinfo.protoA.component.admin.mapper.AdminMapper.selectRequestDetail */
+            a.request_no
+             , a.user_uid
+             , a.request_title
+             , a.request_detail
+             , a.request_state
+             , a.mfile_group_id as file_group_id
+             , DATE_FORMAT(a.send_d, '%Y-%m-%d') AS send_d
+             , a.request_state
+             , a.send_d
+             , c.company_nm
+             , c.company_url
+             , b.user_nm
+             , b.user_email
+             , b.user_phone
+        FROM seinfo_request a
+                 JOIN seinfo_vendor_manager b
+                      ON a.user_uid = b.user_uid
+                 JOIN seinfo_vendor c
+                      ON b.company_no = c.company_no
+        LEFT JOIN (
+                SELECT code_id, code_value, code_nm
+                FROM zzz_code_info
+                WHERE use_yn = 'Y'
+                  AND code_parent_id = 'SE002'
+            ) code
+            ON code.code_value = a.request_state
+        WHERE a.request_no = #{requestNo}
+          AND IFNULL(b.user_pwd_init_yn,'N') != 'Y'
+          AND b.bl_yn = 'N'
+    </select>
+
+    <select id="selectRequestContList" parameterType="camelmap" resultType="camelmap">
+        SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.selectRequestDetail */
+            ROW_NUMBER() OVER (ORDER BY a.reg_dt ASC, a.request_seq ASC) AS rnum
+             ,a.request_no
+             ,a.request_seq
+             ,a.question_title
+             ,a.question_content
+             ,DATE_FORMAT(a.reg_dt, '%Y-%m-%d') AS reg_dt
+             ,CASE
+                  WHEN a.reply_yn='N' AND b.reply_yn = 'Y' THEN 'Y'
+                  ELSE 'N'
+            END AS reply_yn
+             ,c.user_nm
+             , CASE
+                   WHEN b.reply_yn = 'Y' THEN 'N'
+                   WHEN b.reply_yn IS NULL AND c.user_email != #{userEmail} THEN 'Y'
+                   ELSE 'N'
+            END AS reg_reply_yn
+        FROM seinfo_request_cont a
+                 LEFT JOIN seinfo_request_cont b
+                           ON b.request_no = a.request_no
+                               AND b.request_seq = a.request_seq
+                               AND b.reply_yn = 'Y'
+                 LEFT JOIN seinfo_vendor_manager c
+                           ON a.reg_user_id = c.user_email
+        WHERE a.request_no = #{requestNo}
+          AND a.reply_yn = 'N'
+        ORDER BY 1 DESC
+    </select>
+
+    <select id="selectRequestContDetail" parameterType="camelmap" resultType="camelmap">
+        SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.selectReply */
+            a.request_no
+             , a.request_seq
+             , a.question_title
+             , a.question_content
+             , DATE_FORMAT(a.reg_dt, '%Y-%m-%d') AS reg_dt
+             , a.mfile_group_id AS mfile_grp_id
+             , b.user_nm
+             , a.reply_yn
+             , CASE
+                   WHEN EXISTS (
+                       SELECT 1
+                       FROM seinfo_request_cont c
+                       WHERE c.request_no = a.request_no
+                         AND c.reply_yn = 'Y'
+                         AND request_seq = a.request_seq
+                   ) THEN 'Y'
+                   ELSE 'N'
+            END AS has_opposite
+        FROM seinfo_request_cont a
+                 JOIN seinfo_vendor_manager b
+                      ON a.reg_user_id = b.user_email
+        WHERE a.request_no = #{requestNo}
+          AND a.request_seq = #{requestSeq}
+          AND a.reply_yn = #{replyYn}
+    </select>
+
+    <update id="updateRequestState" parameterType="camelmap">
+        UPDATE /* com.seinfo.protoA.component.admin.mapper.AdminMapper.updateProposalState */
+               seinfo_request
+           SET request_state = #{requestState}
+             , mod_user_id = #{userEmail}
+             , mod_dt = now()
+            <if test='requestState == "20"'>
+            , request_accept_d = now()
+            </if>
+            <if test='requestState == "99"'>
+            , request_complete_d = now()
+            </if>
+         WHERE request_no = #{requestNo}
+    </update>
+
+    <select id="getNextRequestSeq" parameterType="camelmap" resultType="int">
+        SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.getNextRequestSeq */
+            IFNULL(MAX(request_seq), 0) + 1
+        FROM seinfo_request_cont
+        WHERE request_no = #{requestNo}
+    </select>
+
+    <insert id="insertRequestCont" parameterType="camelmap">
+        INSERT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.insertRequestCont */
+        INTO seinfo_request_cont
+        (
+          request_no
+        ,request_seq
+        ,question_title
+        ,question_content
+        ,reply_yn
+        ,mfile_group_id
+        ,reg_dt
+        ,reg_user_id
+        ,mod_dt
+        ,mod_user_id
+        )
+        VALUES
+            (
+              #{requestNo}
+            ,#{requestSeq}
+            ,LEFT(#{questionTitle}, 100)
+            ,LEFT(#{questionContent}, 100)
+            ,#{replyYn}
+            ,#{fileGrpId}
+            ,now()
+            ,#{userEmail}
+            ,now()
+            ,#{userEmail}
+            )
+    </insert>
+
+</mapper>

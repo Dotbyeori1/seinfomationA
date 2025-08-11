@@ -27,12 +27,14 @@
                             <col style="width: 150px" />
                             <col />
                             <col style="width: 150px" />
+                            <col style="width: 150px" />
                         </colgroup>
                         <thead>
                             <tr>
                                 <th class="text-center">[(#{seinfo.pps.label.00120})]</th><!--번호-->
                                 <th class="text-center">[(#{seinfo.pps.label.00130})]</th><!--등록일-->
                                 <th class="text-center">[(#{seinfo.pps.label.00140})]</th><!--의뢰 제목-->
+                                <th class="text-center">[(#{seinfo.pps.label.00150})]</th><!--진행 상태-->
                                 <th class="text-center">[(#{seinfo.pps.label.00170})]</th><!--의뢰 상세-->
                             </tr>
                         </thead>
@@ -48,6 +50,7 @@
                                         [[${list['requestTitle']}]]
                                     </button>
                                 </td>
+                                <td class="text-center">[[${list['requestState']}]]</td> <!--진행상태-->
                                 <!--제안상세-->
                                 <td class="text-center">
                                     <div class="clear">

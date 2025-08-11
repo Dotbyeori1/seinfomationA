@@ -24,11 +24,11 @@ public interface RequestMapper {
 
     List<Map<String, Object>> selectRequestList(Map<String, Object> param); // 제안서 이력조회 // List 여러 개의 데이터 행(row)을 리스트로 묶은 것. 각 행은 Map으로 표현됨
 
-    int getRequestListCount(Map<String, Object> param); // 제안이력조회 게시물 수 조회
+    int getRequestListCount(Map<String, Object> param); // 의뢰이력조회 게시물 수 조회
 
     Map<String, Object> selectRequestProcess(Map<String, Object> param);// 제안이력조회 상세 -- 프로세스
 
-    List<Map<String, Object>> selectRequestDetail(Map<String, Object> param); //제안 이력 조회 상세 --수정요청/추가요청 이력
+    List<Map<String, Object>> selectRequestContList(Map<String, Object> param); //제안 이력 조회 상세 --수정요청/추가요청 이력
 
     Map<String, Object> selectRequestCont(Map<String, Object> param); // 의뢰상세 답변조회
 
