@@ -233,7 +233,7 @@
             $(".pagination").html(pagination);
         }
 
-        function reloadHistoryList() {
+        function reloadRequestList() {
             pf.seinfo.ajax({
                 url: '/admin/reloadRequestList',
                 method: "GET",
@@ -244,29 +244,6 @@
                     pageResult = rData.data.pageResult;
                     renderTable();
                     renderPagination(pageResult);
-                }else {
-                    pf.seinfoAlert.warning('[(#{seinfo.com.msg.00170})] <br> ' + rData.process_msg);
-                }
-            });
-        }
-
-        function updateRequestState(reqeustState, stateRtp) {
-            const paramData = {
-                requestNo:ReadRequestNo,
-                reqeustState : reqeustState,
-                stateRtp : stateRtp,
-                modRequest : 'Y'
-            }
-
-            pf.seinfo.ajax({
-                url: "/admin/updateRequestState",
-                method: "POST",
-                data: paramData
-            }, (rData) => {
-                if(rData.process_code === '00') {
-                    getRequestDetail(ReadRequestNo);
-                    $("#modalRequestDetail").show();
-                    reloadHistoryList();
                 }else {
                     pf.seinfoAlert.warning('[(#{seinfo.com.msg.00170})] <br> ' + rData.process_msg);
                 }
@@ -288,7 +265,7 @@
             //클릭 이벤트 (페이지 이동)
             $(document).on("click", ".pagination button", function (e) {
                 page = $(this).data("page");
-                reloadHistoryList();
+                reloadRequestList();
             });
         });
 

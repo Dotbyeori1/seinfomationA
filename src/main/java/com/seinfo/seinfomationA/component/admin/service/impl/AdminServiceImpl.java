@@ -71,6 +71,36 @@ public class AdminServiceImpl implements AdminService {
     }
 
     @Override
+    public ResponseEntity<?> reloadRequestList(int page){
+        // 전체 레코드 수 조회
+        int totalRecords = adminMapper.getRequestListCountForAdmin();
+
+        // 페이지 정보 계산
+        int pageSize = 10;
+        int totalPages = Math.max(1, (int) Math.ceil((double) totalRecords / pageSize)); // 최소 1페이지 보장
+        int cPage = Math.max(1, Math.min(page, totalPages)); // 현재 페이지 범위 제한
+        int startRow = (cPage - 1) * pageSize;
+
+        // 리스트 조회
+        Map<String, Object> param = new HashMap<>();
+        param.put("startRow", startRow);
+        param.put("pageSize", pageSize);
+        List<Map<String, Object>> requestList = adminMapper.selectRequestListForAdmin(param);
+
+        Map<String, Object> pageResult = new HashMap<>();
+        pageResult.put("cPage", cPage);
+        pageResult.put("totalPages", totalPages);
+        pageResult.put("hPrev", cPage > 1);
+        pageResult.put("hNext", cPage < totalPages);
+
+        Map<String, Object> rtnMap = new HashMap<>();
+        rtnMap.put("requestList", requestList);
+        rtnMap.put("pageResult", pageResult);
+
+        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", rtnMap);
+    }
+
+    @Override
     public ModelAndView getRequestDetail(Map<String, Object> param) {
         ModelAndView mv = new ModelAndView();
         mv.setViewName("seinfo/admin/requestDetail");

@@ -26,8 +26,13 @@ public class AdminController {
     private final ComUtil comUtil;
 
     @GetMapping("/requestList")
-    public ModelAndView requestHistoryListPageForAdmin(@RequestParam(defaultValue = "1") int page) {
+    public ModelAndView requestListPageForAdmin(@RequestParam(defaultValue = "1") int page) {
         return adminService.getRequestList(page);
+    }
+
+    @GetMapping("/reloadRequestList")
+    public ResponseEntity<?> reloadRequestListPageForAdmin(@RequestParam(defaultValue = "1") int page) {
+        return adminService.reloadRequestList(page);
     }
 
     @GetMapping(value = "/requestDetail")

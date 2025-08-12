@@ -9,6 +9,8 @@ public interface AdminService {
 
     ModelAndView getRequestList(int page);
 
+    ResponseEntity<?> reloadRequestList(int page);
+
     ModelAndView getRequestDetail(Map<String, Object> param);
 
     ResponseEntity<?> reloadRequestDetail(Map<String, Object> param);

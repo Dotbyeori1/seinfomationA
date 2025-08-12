@@ -2151,43 +2151,136 @@ main .subpage-content .pps-history-area .button-area button {
   display: none !important;
 }
 
+/* 기존 코드 유지 + 보완 */
 .privacy-section-area,
 .terms-section-area {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  width: 1200px;
-  margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 1200px; /* 고정폭 대신 반응형 최대폭 */
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 20px;   /* 좌우 여백 */
 }
 .privacy-section-area p,
 .terms-section-area p {
-  font-size: 15px;
-  color: var(--gray-80);
-  line-height: 160%;
+    font-size: 15px;
+    color: var(--gray-80, #333);
+    line-height: 160%;
+    margin: 6px 0 0;
+}
+
+/* 번호가 들어간 h3 레이아웃 개선 */
+.privacy-section-area h3,
+.terms-section-area h3 {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 20px;
+    margin: 36px 0 10px;
+    line-height: 1.3;
 }
 .privacy-section-area h3 i,
 .terms-section-area h3 i {
-  display: block;
-  font-size: 19px;
+    display: block;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--secondary, #2DC0F0);
+    line-height: 1;
+    margin-top: 2px;
+    flex: 0 0 auto;
 }
+
+/* 소제목(h4/h5) 기본값 유지 + 간격 */
 .privacy-section-area h4,
 .terms-section-area h4 {
-  line-height: 160%;
+    line-height: 160%;
+    margin: 14px 0 6px;
 }
 .privacy-section-area h4,
 .terms-section-area h5,
 .terms-section-area strong {
-  color: var(--gray-60);
+    color: var(--gray-60, #666);
 }
 .terms-section-area h4,
 .terms-section-area h5,
 .privacy-section-area h4,
 .privacy-section-area h5 {
-  font-size: 17px;
+    font-size: 17px;
 }
 .terms-section-area h4 {
-  color: var(--secondary);
-  font-size: 18px;
+    color: var(--secondary, #2DC0F0);
+    font-size: 18px;
+}
+
+/* 리스트 가독성 */
+.privacy-section-area ul,
+.terms-section-area ul {
+    padding-left: 1.2em;
+    margin: 6px 0 0;
+}
+.privacy-section-area li,
+.terms-section-area li {
+    margin: 5px 0;
+}
+.privacy-section-area ul li::marker,
+.terms-section-area ul li::marker {
+    color: var(--secondary, #2DC0F0);
+}
+
+/* 강조 박스(알림/법령/안내) */
+.policy-note {
+    border: 1px solid rgba(0,0,0,0.08);
+    background: rgba(0,0,0,0.02);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 10px;
+}
+
+/* 테이블 래퍼 + 테이블 디자인 */
+.table-wrap {
+    margin-top: 10px;
+    border-radius: 10px;
+    overflow: hidden; /* 라운드 유지 */
+    border: 1px solid rgba(0,0,0,0.08);
+}
+.policy-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+.policy-table th,
+.policy-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.policy-table thead th {
+    background: rgba(0,0,0,0.04);
+    text-align: left;
+    color: var(--gray-80, #333);
+    font-weight: 700;
+}
+.policy-table tbody tr:nth-child(even) {
+    background: rgba(0,0,0,0.02);
+}
+
+/* 연락처 라인 정렬 */
+.contact-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 10px;
+    align-items: start;
+    margin: 6px 0 0;
+}
+.contact-list strong {
+    color: var(--gray-80, #333);
+}
+
+/* 구분선(선택사항: 섹션 사이 약한 구분) */
+.section-divider {
+    height: 1px;
+    background: rgba(0,0,0,0.06);
+    margin: 24px 0 0;
 }
 
 .modal .agreement-content-modal .agreement-text h4 {
@@ -2916,4 +3009,19 @@ main .subpage-content .pps-history-area .button-area button {
   .main-wrap main .section01 .mainSwiper .slide-control-area {
     top: 42vh;
   }
-}/*# sourceMappingURL=ui.css.map */
+}
+@media (max-width: 768px) {
+    .privacy-section-area p,
+    .terms-section-area p,
+    .policy-table {
+        font-size: 14px;
+    }
+    .privacy-section-area h3,
+    .terms-section-area h3 {
+        font-size: 18px;
+    }
+    .privacy-section-area h3 i,
+    .terms-section-area h3 i {
+        font-size: 18px;
+    }
+}  /*# sourceMappingURL=ui.css.map */
