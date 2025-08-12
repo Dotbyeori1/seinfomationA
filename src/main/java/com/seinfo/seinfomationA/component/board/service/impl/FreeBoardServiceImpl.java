@@ -145,7 +145,7 @@ public class FreeBoardServiceImpl implements FreeBoardService {
 
 
     /**
-     * 공지사항 입력 : 팝업화면
+     * 자유게시판 글쓰기 : 팝업화면
      */
     @SuppressWarnings("unchecked")
     @Override

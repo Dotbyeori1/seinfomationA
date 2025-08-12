@@ -57,7 +57,6 @@ public class FreeBoardController {
     public ModelAndView getFreeBoardDetail(@RequestParam(required = false) String paramData) {
         Map<String, Object> param = fnDecParam(paramData);
         ModelAndView mv = freeBoardService.getFreeBoardDetail(param);
-log.info("ModelAndView model: {}", mv.getModel());
 
         return freeBoardService.getFreeBoardDetail(param);
     }
