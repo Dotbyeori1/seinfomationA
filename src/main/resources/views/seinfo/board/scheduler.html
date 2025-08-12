@@ -7,7 +7,6 @@
     <title>FullCalendar Demo</title>
 
     <th:block layout:fragment="html_css">
-        <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
         <style>
             #calendar {  
            
@@ -80,6 +79,19 @@ input:checked + .slider::before {
   transform: translateX(26px);
 }
   </style>
+
+        <!-- Toast Editor JS -->
+        <script th:src="@{/static/seinfo/js/external/purify.min.js}"></script>
+        <script th:src="@{/static/seinfo/js/external/fullcalendar.global.min.js}"></script>
+        <script th:src="@{/static/seinfo/js/external/toastgrid/tui-date-picker.js}"></script>
+        <script th:src="@{/static/seinfo/js/external/toastgrid/tui-grid.js}"></script>
+        <script th:src="@{/static/seinfo/js/external/toastgrid/tui-pagination.js}"></script>
+
+        <!-- Toast Grid css -->
+        <link rel="stylesheet" type="text/css" th:href="@{/static/seinfo/css/tui-date-picker.css}">
+        <link rel="stylesheet" type="text/css" th:href="@{/static/seinfo/css/tui-grid.css}">
+        <link rel="stylesheet" type="text/css" th:href="@{/static/seinfo/css/tui-pagination.css}">
+
     </th:block>
 </th:block>
 
@@ -99,7 +111,6 @@ input:checked + .slider::before {
 </th:block>
 
 <th:block layout:fragment="html_js">
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
     <script th:replace="~{seinfo/board/popupScheduler :: popup01Js}"></script> 
     <!-- ✅ FullCalendar 초기화 + 날짜 클릭 이벤트 + 모달 기능 -->
     <script type="text/javascript" th:inline="javascript">
