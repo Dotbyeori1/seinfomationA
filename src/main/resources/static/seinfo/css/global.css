@@ -336,7 +336,7 @@ i, address {
   border-radius: 2px;
   border: 1px solid var(--secondary);
   background: #FFF;
-  line-height: 140%;
+  line-height: 100%;
   letter-spacing: -0.4px;
 }
 
@@ -371,7 +371,7 @@ i, address {
   border-radius: 2px;
   border: 1px solid #CCC;
   background: #FFF;
-  line-height: 140%;
+  line-height: 100%;
   letter-spacing: -0.4px;
 }
 
@@ -404,7 +404,7 @@ i, address {
   background: var(--tertiary);
   color: #FFF;
   font-weight: 600;
-  line-height: 140%;
+  line-height: 100%;
   letter-spacing: -0.4px;
 }
 
@@ -428,7 +428,7 @@ i, address {
   background: var(--secondary);
   color: #FFF;
   font-weight: 700;
-  line-height: 140%;
+  line-height: 100%;
   letter-spacing: -0.4px;
 }
 
