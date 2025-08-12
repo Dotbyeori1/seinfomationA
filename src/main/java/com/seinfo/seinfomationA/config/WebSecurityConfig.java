@@ -42,10 +42,14 @@ public class WebSecurityConfig {
 		// 허용 주소
 		http.authorizeHttpRequests((requests) -> {
 			requests.requestMatchers("/admin/**").hasRole("ADMIN")
-					.requestMatchers("/**", "/anyone/**", "/login/**", "/template/**", "/sample/**", "/static/**").permitAll()
+					.requestMatchers("/**", "/anyone/**", "/login/**", "/template/**", "/sample/**").permitAll()
 					.anyRequest().authenticated();
-		}).exceptionHandling(exceptionHandling ->
-				exceptionHandling.accessDeniedHandler(customAccessDeniedHandler));
+		}).exceptionHandling(ex -> ex
+                // 미로그인 사용자가 보호 URL 접근 시 → 원하는 페이지로 리다이렉트
+                .authenticationEntryPoint((req, res, e) -> res.sendRedirect("/error/accessDenied"))
+                // 로그인은 했지만 권한 부족 or CSRF → 커스텀 핸들러에서 처리
+                .accessDeniedHandler(customAccessDeniedHandler)
+        );
 
 		return http.build();
 	}
