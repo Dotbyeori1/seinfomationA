@@ -56,14 +56,10 @@ public class FreeBoardController {
     @GetMapping(value = "/freeBoardDetail")
     public ModelAndView getFreeBoardDetail(@RequestParam(required = false) String paramData) {
         Map<String, Object> param = fnDecParam(paramData);
-
         ModelAndView mv = freeBoardService.getFreeBoardDetail(param);
+log.info("ModelAndView model: {}", mv.getModel());
 
-        // 댓글 리스트도 같이 Model에 담기 (예시)
-        List<Map<String, Object>> freeBoardComment = freeBoardService.getFreeBoardComment(param);
-        mv.addObject("freeBoardComment", freeBoardComment);
-
-        return mv;
+        return freeBoardService.getFreeBoardDetail(param);
     }
 
     /**

@@ -19,10 +19,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import javax.management.RuntimeErrorException;
 
@@ -192,6 +194,7 @@ public class FreeBoardServiceImpl implements FreeBoardService {
         log.info("param : {}", param.toString());
         Map<String, Object> resultMap = freeBoardMapper.selectFreeBoardDetail(param);
         List<Map<String, Object>> commentList = freeBoardMapper.selectFreeBoardComment(param);
+
         ModelAndView mv = new ModelAndView();
         mv.setViewName("seinfo/board/freeBoardDetail");
 
@@ -203,12 +206,13 @@ public class FreeBoardServiceImpl implements FreeBoardService {
         }
 
         mv.addObject("freeBoardDetail", resultMap);
-        mv.addObject("commentList", commentList);
+        mv.addObject("commentList", commentList); // 전체 댓글
+
         return mv;
     }
 
     /**
-     * 자유게시판 목록 재조회  
+     * 자유게시판 상세 목록 재조회  
      */
     @Override
     public ResponseEntity<?> reloadFreeBoardDetail(Map<String, Object> param) {
@@ -255,7 +259,6 @@ public class FreeBoardServiceImpl implements FreeBoardService {
      */
     @Override
     public List<Map<String, Object>> getFreeBoardComment(Map<String, Object> param) {
-         //System.out.println("서비스 파라미터???????????: " + param);
         return freeBoardMapper.selectFreeBoardComment(param);
     }
     
