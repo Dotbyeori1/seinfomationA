@@ -270,58 +270,28 @@ public class FreeBoardServiceImpl implements FreeBoardService {
         List<Map<String, Object>> addcommentList = freeBoardMapper.selectFreeBoardAddComment(param);
         return ResponseEntity.ok(Map.of("addCommentList",addcommentList ));
     }
-    
-    
 
+    /**
+     * 자유게시판 상세페이지 댓글 삭제 (대댓글 포함)
+     */
     @Override
-    @Transactional
-    public ResponseEntity<?> deleteFreeBoard(Map<String, Object> param) throws Exception {
-        Map<String, Object> rtnResult = new HashMap<String, Object>();
-        param.put("userId", this.tokenUtils.getClaimsByValue("USER_ID"));
-
-        //첨부파일 key 조회
-        Map<String, Object> mfileGrpIdMap = freeBoardMapper.selectFreeBoardFileGrpId(param);
-
-        //seinfo_freeBoard 데이터 삭제
-        int dCnt = freeBoardMapper.deleteFreeBoard(param);
-        if(dCnt == 0) {
-            String msg = "삭제 처리 중 서버 내 오류가 발생하였습니다. (공지사항 삭제: 0건)";
-            log.error("deleteFreeBoard :: deleteFreeBoard {}", msg);
-            throw new RuntimeException(msg);
-        }
-
-        //물리적 파일 및 DB 삭제
-        if(mfileGrpIdMap != null) { //mfileGrpId  존재시
-            List<Map<String, Object>> dataList = tusMapper.selectMfileListClient(mfileGrpIdMap);
-
-            if(!dataList.isEmpty()) { //해당 게시물의 파일리스트 존재시
-                dataList.forEach(list -> {
-                    list.put("file_grp_id", mfileGrpIdMap.get("mfileGrpId"));
-                });
-
-                ResponseEntity<?> rtn = tusService.deleteFile(dataList);
-
-                CoreWebApiResponseModel resultModel = (CoreWebApiResponseModel) rtn.getBody();
-                String processCode = resultModel.getProcess_code();
-
-                if (!"00".equals(processCode)) {
-                    // data 필드는 Object이므로, Map으로 변환 가능한 경우에만 캐스팅
-                    Object dataObj = resultModel.getData();
-                    if (dataObj instanceof Map) {
-                        Map<String, Object> data = (Map<String, Object>) dataObj;
-                        String errorMsg = (String) data.get("message");
-
-                        String msg = "삭제 중 서버 내 오류가 발생하였습니다. (파일삭제) <br> ▷ " + errorMsg;
-                        log.error("removeProposal >>> deleteFile >>> message : " + msg);
-                        throw new RuntimeException(msg);
-                    } else {
-                        log.error("removeProposal >>> deleteFile >>> data 타입이 Map이 아님: {}", dataObj.getClass());
-                        throw new RuntimeException("삭제 중 서버 내 오류가 발생하였습니다. (파일삭제: data 형식 오류)");
-                    }
-                }
-            }
-        }
-        rtnResult.put("success", "success");
-        return ResponseEntity.ok(rtnResult);
+    public void deleteComment(Map<String, Object> param) {
+        freeBoardMapper.deleteFreeBoardCommentWithChild(param);
+    }
+    
+     /**
+     * 자유게시판 상세페이지 대댓글 삭제
+     */
+    @Override
+    public void deleteParentComment(Map<String, Object> param) {
+        freeBoardMapper.deleteChildComment(param);
+    }
+    
+     /**
+     * 자유게시판 게시글 삭제 (댓글도 함께 삭제)
+     */
+    public void deletePostWithComments(Map<String, Object> param) {
+        freeBoardMapper.deleteFreeBoardCommentWithChild(param);
+        freeBoardMapper.deleteFreeBoardPost(param);
     }
 }

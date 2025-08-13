@@ -217,19 +217,17 @@
 		 where freeboard_no = #{freeboardNo}
 	</update>
 
-	<select id="selectFreeBoardFileGrpId" parameterType="camelmap" resultType="camelmap">
+	<!-- <select id="selectFreeBoardFileGrpId" parameterType="camelmap" resultType="camelmap">
 		select mfile_group_id as mfile_grp_id
 		  from seinfo_notice
 		 where notice_no = #{noticeNo}
 		   and notice_type = 'N'
-	</select>
+	</select> -->
 
 	<!--자유게시판 글 삭제-->
-	<delete id="deleteFreeBoard" parameterType="camelmap">
-		delete
-		  from seinfo_notice
-		 where notice_no = #{noticeNo}
-		   and notice_type = 'N'
+	<delete id="deleteFreeBoardPost" parameterType="map">
+		DELETE FROM seinfo_freeboard_posts
+		WHERE freeboard_no = #{freeboardNo}
 	</delete>
 
 <!-- 대댓글 조회 -->
@@ -248,6 +246,20 @@
 		WHERE parent_no = #{parentNo}
 		ORDER BY reg_dt ASC;
 	</select>
+
+	<!-- 원댓글 삭제 (원댓글+대댓글 전부 삭제) -->
+	<delete id="deleteFreeBoardCommentWithChild" parameterType="map">
+		DELETE FROM seinfo_freeboard_comments
+		WHERE comment_no = #{commentNo}
+		OR parent_no = #{commentNo}
+	</delete>
+
+	<!-- 대댓글만 삭제 -->
+	<delete id="deleteChildComment" parameterType="map">
+		DELETE FROM seinfo_freeboard_comments
+		WHERE comment_no = #{commentNo}
+		AND parent_no IS NOT NULL
+	</delete>
 
 
 </mapper>

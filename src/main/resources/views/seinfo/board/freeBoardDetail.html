@@ -187,7 +187,12 @@
                 <!-- 글 수정/삭제 버튼 -->
                 <div style="text-align: right; margin-bottom: 5px;">
                     <button style="margin-right: 10px;">수정</button>
-                    <button>삭제</button>
+                    <button 
+                        type="button"
+                        th:attr="onclick=|deletePost('${freeBoardDetail.freeboardNo}')|"
+                        style="margin-right: 10px;">
+                        삭제
+                    </button>
                 </div>
 
                 <!-- 댓글 등록 버튼 -->
@@ -292,7 +297,7 @@
                                             수정
                                         </button>
                                         <button type="button"
-                                                onclick="deleteComment([[${list.commentNo}]])"
+                                                th:onclick="'deleteComment(' + ${list.commentNo} + ')'"
                                                 style="background-color: #ffecec; border: 1px solid #ff9999; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">
                                             삭제
                                         </button>
@@ -547,38 +552,6 @@ console.log("freeBoardDetail: ", freeBoardDetail);
             $(".pagination").html(pagination);
         }
 
-       
-        //버튼클릭 : 수정하기 (자유게시판 입력팝업 호출 > 수정모드)
-        function fnModifyFreeBoard(freeboardNo, modifyYn) {
-            //첨부파일 초기화
-            fileUpDown.uploadInit();
-            getFreeBoardDetailByAdmin(freeboardNo, modifyYn);
-        }
-
-        //삭제 처리
-        function fnDeleteFreeBoard(freeboardNo) {
-            //중복 로그인 차단 관련
-
-            $.ajax({
-                url: "/anyone/freeBoardList/deleteFreeBoard",
-                type: "DELETE",
-                contentType: 'application/json',
-                data: JSON.stringify({freeboardNo:freeboardNo}),
-                success: function (response) {
-                    if(response.success) {
-                        pf.seinfoAlert.success('[(#{seinfo.com.msg.00040})]', ()=>{ //삭제되었습니다.
-                            reloadFreeBoardList();
-                        });
-                    }
-                },
-                error: function (jqXHR) {
-                    let response = JSON.parse(jqXHR.responseText).message;
-                    let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
-                    pf.seinfoAlert.warning('[(#{seinfo.com.msg.00172})] <br> '+ msg); //[삭제오류]..
-                }
-            });
-        }
-
         function fnInputSetPlaceholder() {
             $("#keyword").attr("placeholder", "[(#{seinfo.main.msg.00150})]"); //검색어를 입력하세요.
         }
@@ -620,7 +593,7 @@ console.log("freeBoardDetail: ", freeBoardDetail);
             const targetTr = document.querySelector(`#addCommentList_${parentNo}`);
             const toggleBtn = document.querySelector(`#toggle-btn-${parentNo}`);
 
-            // 이미 자식 댓글이 있으면 제거 (토글 기능)
+            // 이미 자식 댓글이 있으면 제거 
             if (targetTr.dataset.loaded === 'true') {
                 targetTr.innerHTML = '';
                 targetTr.dataset.loaded = 'false';
@@ -652,8 +625,8 @@ console.log("freeBoardDetail: ", freeBoardDetail);
                                 </div>
                             </div>
                             <div style="margin-left: 20px; margin-top: 5px;">
-                                <button onclick="editComment(${item.commentNo})">수정</button>
-                                <button onclick="deleteComment(${item.commentNo})">삭제</button>
+                                <button onclick="farentEditComment(${item.commentNo})">수정</button>
+                                <button onclick="deleteParentComment(${item.commentNo})">삭제</button>
                             </div>
                         </div>
                     `;
@@ -664,6 +637,51 @@ console.log("freeBoardDetail: ", freeBoardDetail);
                 targetTr.innerHTML = html;
                 targetTr.dataset.loaded = 'true';
                 toggleBtn.textContent = '댓글 숨기기';
+            });
+        }
+
+        //댓글 삭제버튼 클릭시(대댓글도 삭제)
+        function deleteComment(commentNo) {
+            pf.seinfoAlert.confirm('정말 삭제하시겠습니까?', () => {
+                pf.seinfo.ajax({
+                    url: '/board/freeBoardList/deleteComment',
+                    method: 'POST',
+                    data: { commentNo: commentNo }
+                }, (res) => {
+                    pf.seinfoAlert.success('댓글이 삭제되었습니다.', () => {
+                        location.reload();
+                    });
+                });
+            });
+        }
+
+         //대댓글 삭제버튼 클릭시(대댓글만 삭제)
+        function deleteParentComment(commentNo) {
+            pf.seinfoAlert.confirm('정말 삭제하시겠습니까?', () => {
+                pf.seinfo.ajax({
+                    url: '/board/freeBoardList/deleteParentComment',
+                    method: 'POST',
+                    data: { commentNo: commentNo }
+                }, (res) => {
+                     pf.seinfoAlert.success('댓글이 삭제되었습니다.', () => {
+                        location.reload();
+                    });
+                });
+            });
+        }
+
+        //게시글 삭제 (댓글 포함)
+        function deletePost(freeboardNo) {
+            pf.seinfoAlert.confirm('정말 삭제하시겠습니까?', () => {
+                pf.seinfo.ajax({
+                    url: '/board/freeBoardList/deletePost',  
+                    method: 'POST',
+                    data: { freeboardNo: freeboardNo }      
+                }, (res) => {
+                    pf.seinfoAlert.success('게시글이 삭제되었습니다.', () => {
+                        window.location.href = '/board/freeBoardList'; 
+                    });
+                });
             });
         }
 

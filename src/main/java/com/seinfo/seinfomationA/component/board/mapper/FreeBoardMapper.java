@@ -22,11 +22,15 @@ public interface FreeBoardMapper {
 
     List<Map<String, Object>> selectFreeBoardAddComment(Map<String, Object> param); // 자유게시판 상세 대댓글 조회
 
+    int deleteFreeBoardCommentWithChild(Map<String, Object> param); // 자유게시판 상세보기 댓글 삭제 (대댓글 포함)
+
+    int deleteChildComment(Map<String, Object> param); // 자유게시판 상세보기 대댓글 삭제
+
     void updateInquireCnt(Map<String, Object> param); // 게시물 조회수 업데이트
 
-    Map<String, Object> selectFreeBoardFileGrpId(Map<String, Object> param); // 자유게시판 게시물 fileGrpId 조회
+    //Map<String, Object> selectFreeBoardFileGrpId(Map<String, Object> param); // 자유게시판 게시물 fileGrpId 조회
 
-    int deleteFreeBoard(Map<String, Object> param); //게시물 삭제
+    void deleteFreeBoardPost(Map<String, Object> param); //자유게시판 게시글 삭제
 
     void updateFreeBoardDetailLike(Map<String, Object> param); // 좋아요 싫어요 업데이트
     

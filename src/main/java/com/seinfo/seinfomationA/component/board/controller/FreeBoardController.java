@@ -7,6 +7,8 @@ import com.seinfo.seinfomationA.component.board.service.FreeBoardService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -76,6 +78,33 @@ public class FreeBoardController {
         return freeBoardService.getFreeBoardFarentComment(param);
     }
 
+    /**
+     * 자유게시판 댓글 삭제 (대댓글 포함)
+     */
+    @PostMapping("/deleteComment")
+    public ResponseEntity<?> deleteComment(@RequestBody Map<String, Object> param) {
+        freeBoardService.deleteComment(param);
+        return ResponseEntity.ok().build();
+    }
+
+    /**
+     * 자유게시판 대댓글 삭제
+     */
+    @PostMapping("/deleteParentComment")
+    public ResponseEntity<?> deleteParentComment(@RequestBody Map<String, Object> param) {
+        freeBoardService.deleteParentComment(param);
+        return ResponseEntity.ok().build();
+    }
+
+    /**
+     * 자유게시판 게시글 삭제
+     */
+    @PostMapping("/deletePost")
+    public ResponseEntity<?> deleteFreeboardPost(@RequestBody Map<String, Object> param) throws Exception {
+        freeBoardService.deletePostWithComments(param);
+        return ResponseEntity.ok().build();
+    }
+
 
     /**
      * 자유게시판 상세 댓글 등록
@@ -116,20 +145,6 @@ public class FreeBoardController {
             return ResponseEntity.badRequest().body(message);
         }
         return freeBoardService.registFreeBoard(freeBoardModel);
-    }
-
-    /**
-     * 자유게시판 삭제
-     */
-    @DeleteMapping(value = "/deleteFreeBoard", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> deleteFreeBoard(@RequestBody Map<String, Object> param) throws Exception{
-        Map<String, Object> rtnMap = new HashMap<String, Object>();
-        try {
-            return freeBoardService.deleteFreeBoard(param);
-        }catch (Exception e) {
-            rtnMap.put("message", e.getMessage());
-            return ResponseEntity.internalServerError().body(rtnMap);
-        }
     }
 
     // //자유게시판 첨부파일 조회용 : 토큰없이 가능
