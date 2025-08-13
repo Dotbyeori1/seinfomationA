@@ -224,7 +224,7 @@
                             <td colspan="2">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
                                     <!-- 댓글 내용 -->
-                                    <div style="font-size: 0.9rem; font-weight: normal;">
+                                    <div style=" font-weight: normal;">
                                         <span th:text="${list['commentContent']}"></span>
                                     </div>
 
@@ -618,11 +618,13 @@ console.log("freeBoardDetail: ", freeBoardDetail);
         //자유게시판 상세페이지 댓글보기 버튼 클릭시 대댓글 조회
        function toggleChildComments(parentNo) {
             const targetTr = document.querySelector(`#addCommentList_${parentNo}`);
+            const toggleBtn = document.querySelector(`#toggle-btn-${parentNo}`);
 
             // 이미 자식 댓글이 있으면 제거 (토글 기능)
             if (targetTr.dataset.loaded === 'true') {
                 targetTr.innerHTML = '';
                 targetTr.dataset.loaded = 'false';
+                toggleBtn.textContent = '댓글 보기';
                 return;
             }
 
@@ -639,7 +641,7 @@ console.log("freeBoardDetail: ", freeBoardDetail);
                         <div style="padding-left: 25px; margin-bottom: 10px;">
                             <div style="display: flex; align-items: center; margin-bottom: 4px;">
                                 <strong style="margin-right: 4px;">└</strong>
-                                <span>${item.userId}</span>
+                                <span style="font-weight: bold;">${item.userId}</span>
                                 <span style="margin-left: auto;">${item.regDt}</span>
                             </div>
                             <div style="margin-left: 20px; display: flex; justify-content: space-between;">
@@ -661,6 +663,7 @@ console.log("freeBoardDetail: ", freeBoardDetail);
 
                 targetTr.innerHTML = html;
                 targetTr.dataset.loaded = 'true';
+                toggleBtn.textContent = '댓글 숨기기';
             });
         }
 
