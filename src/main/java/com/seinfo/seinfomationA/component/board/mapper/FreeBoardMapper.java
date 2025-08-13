@@ -20,6 +20,8 @@ public interface FreeBoardMapper {
 
     List<Map<String, Object>> selectFreeBoardComment(Map<String, Object> param); // 자유게시판 상세 댓글 조회
 
+    List<Map<String, Object>> selectFreeBoardAddComment(Map<String, Object> param); // 자유게시판 상세 대댓글 조회
+
     void updateInquireCnt(Map<String, Object> param); // 게시물 조회수 업데이트
 
     Map<String, Object> selectFreeBoardFileGrpId(Map<String, Object> param); // 자유게시판 게시물 fileGrpId 조회

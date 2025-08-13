@@ -56,7 +56,6 @@ public class FreeBoardController {
     @GetMapping(value = "/freeBoardDetail")
     public ModelAndView getFreeBoardDetail(@RequestParam(required = false) String paramData) {
         Map<String, Object> param = fnDecParam(paramData);
-        ModelAndView mv = freeBoardService.getFreeBoardDetail(param);
 
         return freeBoardService.getFreeBoardDetail(param);
     }
@@ -68,6 +67,15 @@ public class FreeBoardController {
     public ResponseEntity<?> reloadFreeBoardDetail(@RequestBody Map<String, Object> param) {
         return freeBoardService.reloadFreeBoardDetail(param);
     }
+
+     /**
+     * 자유게시판 대댓글 조회
+     */
+    @PostMapping(value = "/addCommentList", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> addCommentList(@RequestBody Map<String, Object> param) {
+        return freeBoardService.getFreeBoardFarentComment(param);
+    }
+
 
     /**
      * 자유게시판 상세 댓글 등록

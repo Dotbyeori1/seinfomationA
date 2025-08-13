@@ -197,11 +197,6 @@
 				IFNULL(like_count, 0) AS like_count,
 				IFNULL(hate_count, 0) AS hate_count,
 				CASE 
-					WHEN parent_no IS NULL THEN 'PARENT'
-					ELSE 'CHILD'
-				END AS comment_type,
-
-				CASE 
 				WHEN EXISTS (
 					SELECT 1 FROM seinfo_freeboard_comments c2 
 					WHERE c2.parent_no = c1.comment_no
@@ -209,10 +204,10 @@
 				THEN 1
 				ELSE 0
 				END AS has_child
-
 		 FROM seinfo_freeboard_comments c1
 		WHERE freeboard_no = #{freeboardNo}
-		ORDER BY reg_dt ASC;
+		 AND parent_no IS NULL
+		ORDER BY reg_dt ASC
 	</select>
 
 	<!--자유게시판 조회수-->
@@ -236,6 +231,23 @@
 		 where notice_no = #{noticeNo}
 		   and notice_type = 'N'
 	</delete>
+
+<!-- 대댓글 조회 -->
+	<select id="selectFreeBoardAddComment" parameterType="camelmap" resultType="camelmap">
+		SELECT 
+				comment_content,
+				comment_no,
+				parent_no,
+				freeboard_no,
+				DATE_FORMAT(reg_dt, '%Y.%m.%d %H:%i') AS reg_dt,
+				DATE_FORMAT(mod_dt, '%Y.%m.%d %H:%i') AS mod_dt,
+				user_id,
+				IFNULL(like_count, 0) AS like_count,
+				IFNULL(hate_count, 0) AS hate_count
+		 FROM seinfo_freeboard_comments 
+		WHERE parent_no = #{parentNo}
+		ORDER BY reg_dt ASC;
+	</select>
 
 
 </mapper>

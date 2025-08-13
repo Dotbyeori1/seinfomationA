@@ -207,7 +207,7 @@ public class FreeBoardServiceImpl implements FreeBoardService {
 
         mv.addObject("freeBoardDetail", resultMap);
         mv.addObject("commentList", commentList); // 전체 댓글
-
+    
         return mv;
     }
 
@@ -261,6 +261,16 @@ public class FreeBoardServiceImpl implements FreeBoardService {
     public List<Map<String, Object>> getFreeBoardComment(Map<String, Object> param) {
         return freeBoardMapper.selectFreeBoardComment(param);
     }
+
+    /**
+     * 자유게시판 상세페이지 대댓글 데이터
+     */
+    @Override
+    public ResponseEntity<?> getFreeBoardFarentComment(Map<String, Object> param) {
+        List<Map<String, Object>> addcommentList = freeBoardMapper.selectFreeBoardAddComment(param);
+        return ResponseEntity.ok(Map.of("addCommentList",addcommentList ));
+    }
+    
     
 
     @Override

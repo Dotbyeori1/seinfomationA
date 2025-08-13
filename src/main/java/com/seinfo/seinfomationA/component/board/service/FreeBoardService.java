@@ -24,6 +24,8 @@ public interface FreeBoardService {
 
     List<Map<String, Object>> getFreeBoardComment(Map<String, Object> param); // 상세페이지 댓글 데이터 
 
+    ResponseEntity<?> getFreeBoardFarentComment(Map<String, Object> param); // 상세페이지 대댓글 데이터 
+
     ResponseEntity<?> reloadFreeBoardDetail(Map<String, Object> param);
 
     ResponseEntity<?> deleteFreeBoard(Map<String, Object> param) throws Exception;
