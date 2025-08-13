@@ -208,6 +208,9 @@
                 // 답변이고 질문 있음 → 질문보기
                 $('#popupMoveCont').text('질문보기').css('display', 'block').attr('disabled', false);
                 $('#modalTitle').text('답변보기');
+            } else if(requestCont.replyYn === 'N' && processMap.requestState === '20') {
+                $('#popupMoveCont').text('답변하기').css('display', 'block').attr('disabled', false);
+                $('#modalTitle').text('질문보기');
             } else {
                 $('#popupMoveCont').css('display', 'none').attr('disabled', true);
             }
@@ -265,7 +268,7 @@
 
             //업무저장 (공지사항 등록)
             const formData = {
-                requestNo : registerRequestCont?.requestNo || null,
+                requestNo : processMap?.requestNo || null,
                 requestSeq : registerRequestCont?.requestSeq || null,
                 questionTitle: $("#popupContTitle").val(),
                 questionContent: contContent,
@@ -279,7 +282,7 @@
                 data: formData
             }, (rData) => {
                 if(rData.process_code === '00'){
-                    fnQuestionInit();
+                    fnContInit();
 
                     //저장되었습니다.
                     pf.seinfoAlert.success('[(#{seinfo.com.msg.00010})]', () => {
@@ -288,7 +291,7 @@
                     });
                 }else {
                     pf.seinfoAlert.warning(rData.data, () => {
-                        fnQuestionInit();
+                        fnContInit();
                         fileUpDownErr();
                     });
                 }
@@ -297,8 +300,9 @@
     }
 
     //초기화
-    function fnQuestionInit() {
+    function fnContInit() {
         loadPopup = false;
+        $('#modalTitle').text('');
         $("#popupContTitle").val('').attr('readonly', false);
         $('#popupMoveCont').css('display', 'none').attr('disabled', true);
         $('#popupContBtnSave').css('display', 'block').attr('disabled', false);
@@ -314,7 +318,7 @@
     }
 
     function popupClose() {
-        fnQuestionInit();
+        fnContInit();
     }
 
     $(() => {

@@ -28,6 +28,7 @@
                             <col />
                             <col style="width: 150px" />
                             <col style="width: 150px" />
+                            <col style="width: 150px" />
                         </colgroup>
                         <thead>
                             <tr>
@@ -35,6 +36,7 @@
                                 <th class="text-center">[(#{seinfo.pps.label.00130})]</th><!--등록일-->
                                 <th class="text-center">[(#{seinfo.pps.label.00140})]</th><!--의뢰 제목-->
                                 <th class="text-center">[(#{seinfo.pps.label.00150})]</th><!--진행 상태-->
+                                <th class="text-center">답변상태</th><!--진행 상태-->
                                 <th class="text-center">[(#{seinfo.pps.label.00170})]</th><!--의뢰 상세-->
                             </tr>
                         </thead>
@@ -51,15 +53,14 @@
                                     </button>
                                 </td>
                                 <td class="text-center">[[${list['requestState']}]]</td> <!--진행상태-->
+                                <td class="text-center">[[${list['replyStatus']}]]</td>
                                 <!--제안상세-->
                                 <td class="text-center">
                                     <div class="clear">
                                         <button type="button" th:data-requestNo="${list['requestNo']}"
                                             onclick="moveView(this, '/request/requestDetail')">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20"
-                                                viewBox="0 0 21 20" file="none">
-                                            <path d="M4.87109 9.99989L9.91495 14.861L16.6766 4.44434"
-                                                  stroke="#2Dc0F0" stroke-width="1.6" stroke-linecap="round" />
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" viewBox="0 0 21 20" fill="none">
+                                                <path d="M4.87109 9.99989L9.91495 14.861L16.6766 4.44434" stroke="#2DC0F0" stroke-width="1.6" stroke-linecap="round"/>
                                             </svg>
                                         </button>
                                     </div>

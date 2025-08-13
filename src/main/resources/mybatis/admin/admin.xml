@@ -4,32 +4,55 @@
 <mapper namespace="com.seinfo.seinfomationA.component.admin.mapper.AdminMapper">
     <select id="selectRequestListForAdmin" parameterType="camelmap" resultType="camelmap">
         SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.selectRequestHistoryList */
-            ROW_NUMBER() OVER (ORDER BY request_no ASC) AS rnum
-		, request.request_no
+            ROW_NUMBER() OVER (ORDER BY request.request_no ASC) AS rnum
+             , request.request_no
              , CASE
-                   WHEN CHAR_LENGTH(request_title) > 30 THEN LEFT(request_title, 30) || '...'
-            ELSE request_title
-        END AS request_title
-		, IFNULL(code.code_nm, '회원등록') AS request_state
-		, CASE
-			WHEN send_d IS NULL THEN DATE_FORMAT(request.reg_dt, '%y.%m.%d')
-			WHEN send_d IS NOT NULL THEN DATE_FORMAT(request.send_d, '%y.%m.%d')
-			ELSE DATE_FORMAT(send_d, '%Y-%m-%d')
-        END AS send_d
-        , vm.user_nm
-	FROM seinfo_request request
-	LEFT JOIN (
-		SELECT code_id, code_value, code_nm
-		FROM zzz_code_info
-		WHERE use_yn = 'Y'
-		AND code_parent_id = 'SE002'
-	) code
-	ON code.code_value = request.request_state
-    JOIN seinfo_vendor_manager vm
-      ON vm.user_uid = request.user_uid
-	WHERE request.request_state NOT IN ('01')
-        AND IFNULL(vm.user_pwd_init_yn, 'N') != 'Y'
-        AND vm.bl_yn = 'N'
+                   WHEN CHAR_LENGTH(request.request_title) > 30
+                       THEN CONCAT(LEFT(request.request_title, 30), '...')
+                   ELSE request.request_title
+            END AS request_title
+             , IFNULL(code.code_nm, '회원등록') AS request_state
+             , COALESCE(code2.code_nm, '') AS reply_status
+             , CASE
+                   WHEN request.send_d IS NULL THEN DATE_FORMAT(request.reg_dt, '%y.%m.%d')
+                   WHEN request.send_d IS NOT NULL THEN DATE_FORMAT(request.send_d, '%y.%m.%d')
+                   ELSE DATE_FORMAT(request.send_d, '%Y-%m-%d')
+            END AS send_d
+             , vm.user_nm
+        FROM seinfo_request request
+                 LEFT JOIN (
+            SELECT code_value, code_nm
+            FROM zzz_code_info
+            WHERE use_yn = 'Y'
+              AND code_parent_id = 'SE002'
+        ) code
+              ON code.code_value = request.request_state
+            JOIN seinfo_vendor_manager vm
+              ON vm.user_uid = request.user_uid
+        LEFT JOIN (
+            SELECT x.request_no,
+                   CASE WHEN SUM(x.reply_yn = 'Y') > 0 THEN 'Y' ELSE 'N' END AS reply_yn
+            FROM seinfo_request_cont x
+                     JOIN (
+                SELECT request_no, MAX(request_seq) AS max_seq
+                FROM seinfo_request_cont
+                GROUP BY request_no
+            ) m
+                ON m.request_no = x.request_no
+                AND x.request_seq = m.max_seq
+            GROUP BY x.request_no
+        ) last_cont
+            ON last_cont.request_no = request.request_no
+            LEFT JOIN (
+            SELECT code_value, code_nm
+            FROM zzz_code_info
+            WHERE use_yn = 'Y'
+              AND code_parent_id = 'SE003'
+        ) code2
+           ON code2.code_value = last_cont.reply_yn
+        WHERE request.request_state NOT IN ('01')
+          AND IFNULL(vm.user_pwd_init_yn, 'N') != 'Y'
+          AND vm.bl_yn = 'N'
         ORDER BY 1 DESC
         LIMIT #{pageSize} OFFSET #{startRow}
     </select>
@@ -161,18 +184,18 @@
     <insert id="insertRequestCont" parameterType="camelmap">
         INSERT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.insertRequestCont */
         INTO seinfo_request_cont
-        (
-          request_no
-        ,request_seq
-        ,question_title
-        ,question_content
-        ,reply_yn
-        ,mfile_group_id
-        ,reg_dt
-        ,reg_user_id
-        ,mod_dt
-        ,mod_user_id
-        )
+            (
+              request_no
+            ,request_seq
+            ,question_title
+            ,question_content
+            ,reply_yn
+            ,mfile_group_id
+            ,reg_dt
+            ,reg_user_id
+            ,mod_dt
+            ,mod_user_id
+            )
         VALUES
             (
               #{requestNo}

@@ -92,6 +92,15 @@
                     <div class="table-normal-container">
                         <table id="requestHistoryList">
                             <thead>
+                                <tr>
+                                    <th class="text-center">[(#{seinfo.admin.label.00020})]</th><!--번호-->
+                                    <th class="text-center">[(#{seinfo.admin.label.00030})]</th><!--등록일-->
+                                    <th class="text-center">[(#{seinfo.admin.label.00040})]</th><!--의뢰 제목-->
+                                    <th class="text-center">[(#{seinfo.admin.label.00050})]</th><!--작성자-->
+                                    <th class="text-center">[(#{seinfo.admin.label.00060})]</th><!--진행단계-->
+                                    <th class="text-center">답변상태</th><!--답변상태-->
+                                    <th class="text-center">[(#{seinfo.admin.label.00080})]</th><!--제안상세-->
+                                </tr>
                             </thead>
                             <tbody>
                             </tbody>
@@ -135,21 +144,6 @@
         }
 
         function renderTable() {
-            const thead = $('#requestHistoryList thead');
-            thead.empty();
-
-            const theadRow = `
-                 <tr>
-                    <th class="text-center">[(#{seinfo.admin.label.00020})]</th><!--번호-->
-                    <th class="text-center">[(#{seinfo.admin.label.00030})]</th><!--등록일-->
-                    <th class="text-center">[(#{seinfo.admin.label.00040})]</th><!--의뢰 제목-->
-                    <th class="text-center">[(#{seinfo.admin.label.00050})]</th><!--작성자-->
-                    <th class="text-center">[(#{seinfo.admin.label.00060})]</th><!--진행단계-->
-                    <th class="text-center">[(#{seinfo.admin.label.00080})]</th><!--제안상세-->
-                </tr>
-            `;
-            thead.append(theadRow);
-
             const tbody = $('#requestHistoryList tbody');
             tbody.empty();
 
@@ -168,15 +162,22 @@
                         <tr>
                             <td class="text-center">${item.rnum}</td>
                             <td class="text-center">${item.sendD}</td>
-                            <td class="text-left middle">${item.requestTitle}</td>
+                            <td class="text-left middle">
+                                <div class="clear">
+                                     <button type="button" class="middle" style="color:#1d62e0; text-decoration:underline; text-underline-position:under;"
+                                        onclick="moveRequestDetail('${item.requestNo}')">
+                                        ${item.requestTitle}
+                                      </button>
+                                </div>
+                            </td>
                             <td class="text-center">${item.userNm}</td>
                             <td class="text-center">${item.requestState}</td>
+                            <td class="text-center">${item.replyStatus}</td>
                             <td class="text-center">
                                 <div class="clear">
                                     <button type="button" onclick="moveRequestDetail('${item.requestNo}')">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" viewBox="0 0 21 20">
-                                            <path d="M4.87109 9.99989L9.91495 14.861L16.6766 4.44434"
-                                                  stroke="#2Dc0F0" stroke-width="1.6" stroke-linecap="round" />
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20" viewBox="0 0 21 20" fill="none">
+                                            <path d="M4.87109 9.99989L9.91495 14.861L16.6766 4.44434" stroke="#2DC0F0" stroke-width="1.6" stroke-linecap="round"/>
                                         </svg>
                                     </button>
                                 </div>

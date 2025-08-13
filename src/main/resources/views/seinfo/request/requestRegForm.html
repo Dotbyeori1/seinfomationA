@@ -433,15 +433,15 @@
                             pf.seinfoAlert.success(successMessage, () => {
                                 if (requestState === '01') {
                                     //신규는 저장된 제안번호로 설정한 후에 재조회 한다.
-                                    if (pf.zzzUtil.isEmpty(formData.proposalNo)) {
-                                        const saveProposalNo = rData.data.saveProposalNo;
-                                        let arrLinkparam = [];
-                                        arrLinkparam.push('&proposalNo=' + saveProposalNo);
-                                        arrLinkparam.push('&page=1');
-                                        let encData = pf.zzzUtil.getEncryptParam(arrLinkparam.join(''));
+                                    if (pf.zzzUtil.isEmpty(formData.requestNo)) {
+                                        const saveRequestNo = rData.data.saveRequestNo;
+                                        let arrLinkParam = [];
+                                        arrLinkParam.push('&requestNo=' + saveRequestNo);
+                                        arrLinkParam.push('&page=1');
+                                        let encData = pf.zzzUtil.getEncryptParam(arrLinkParam.join(''));
                                         location.href = '/request/requestRegForm?paramData='+ encData ;
                                     } else {
-                                        location.href = location.href; // 화면 재호출 (upd 2025.04.29)
+                                        window.location.reload(); // 화면 재호출 (upd 2025.04.29)
                                     }
                                 } else if(requestState === '10') {
                                     location.href = '/request/requestList';

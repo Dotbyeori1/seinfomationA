@@ -211,7 +211,7 @@
             $('#requestAcceptD').text(processMap.requestAcceptD);
             $('#requestCompleteD').text(processMap.requestCompleteD);
 
-            if(processMap.requestState === '99' || processMap.requestState === '10') {
+            if(processMap.requestState !== '20') {
                 $('#btnRegisterQuestionBtn').css('display', 'none').attr('disabled', 'disabled');
             }else {
                 $('#btnRegisterQuestionBtn').css('display', 'block').removeAttr('disabled');
@@ -259,7 +259,7 @@
                             <td class="text-center">${item.rnum}</td>
                             <td class="text-center">
                                 <button type="button" onclick="btnAction.readQuestionBtn('${item.requestNo}', '${item.requestSeq}','N')"
-                                    style="width:350px; margin-left:10px; text-align:left; word-break:break-all; text-overflow:ellipsis; overflow:hidden; white-space:nowrap;">
+                                    style="width:350px; margin-left:10px; text-align:left; word-break:break-all; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; color:#1d62e0; text-decoration:underline; text-underline-position:under;">
                                     ${item.questionTitle}
                                 </button>
                             </td>
@@ -284,6 +284,7 @@
                 $('#popupRegDt').val(pf.date.getFormat(new Date(), 'yyyy-MM-DD'));
                 $('#uploadMode').css('display', 'block');
                 $('#downloadMode').css('display', 'none');
+                $('#modalTitle').text('답변하기');
                 fileUpDown.initWrite('file-upload-popup');
                 $('#modalCont').show();
 
@@ -298,13 +299,20 @@
                 $('#popupRegDt').val(pf.date.getFormat(new Date(), 'yyyy-MM-DD'));
                 $('#uploadMode').css('display', 'block');
                 $('#downloadMode').css('display', 'none');
+                $('#modalTitle').text('질문하기');
                 fileUpDown.initWrite('file-upload-popup');
                 $('#modalCont').show();
             },
             btnGoToList : function(){
                 location.href = `/request/requestList?page=${page}`;
+            },
+            btnGoToRequestRegForm: function () {
+                let arrLinkParam = [];
+                arrLinkParam.push('&requestNo=' + processMap.requestNo);
+                arrLinkParam.push('&detailYn=Y');
+                let encData = pf.zzzUtil.getEncryptParam(arrLinkParam.join(''));
+                location.href = '/request/requestRegForm?paramData='+ encData ;
             }
-
         }
 
         $(() => {

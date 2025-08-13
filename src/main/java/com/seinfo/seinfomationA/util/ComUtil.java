@@ -3,8 +3,11 @@ package com.seinfo.seinfomationA.util;
 import com.seinfo.seinfomationA.util.token.TokenUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,6 +19,7 @@ import java.util.stream.Collectors;
 public class ComUtil {
 
     private final TokenUtils tokenUtils;
+    private final JavaMailSender javaMailSender;
 
     /**
      * 토큰 유효성 체크
@@ -93,5 +97,22 @@ public class ComUtil {
             }
         }
         return param;
+    }
+
+    /**
+     * 메일발송
+     */
+    public void sendMail(Map<String, Object> mailContent) {
+        try {
+            SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
+            //simpleMailMessage.setTo(param.get("userEmail").toString());
+            simpleMailMessage.setTo(mailContent.get("userEmail").toString());
+            simpleMailMessage.setSubject(mailContent.get("title").toString());
+            simpleMailMessage.setText(mailContent.get("content").toString());
+            javaMailSender.send(simpleMailMessage);
+        }catch(Exception e) {
+            log.error("fnSendMail : {}", e.getMessage());
+            throw e;
+        }
     }
 }
