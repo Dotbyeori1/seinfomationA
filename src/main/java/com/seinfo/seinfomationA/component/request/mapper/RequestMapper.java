@@ -30,7 +30,7 @@ public interface RequestMapper {
 
     List<Map<String, Object>> selectRequestContList(Map<String, Object> param); //제안 이력 조회 상세 --수정요청/추가요청 이력
 
-    Map<String, Object> selectRequestCont(Map<String, Object> param); // 의뢰상세 답변조회
+    Map<String, Object> selectRequestContDetail(Map<String, Object> param); // 의뢰상세 답변조회
 
     int getNextRequestSeq(Map<String, Object> param); // 마지막 번호 조회
 

@@ -208,7 +208,8 @@
                 // 답변이고 질문 있음 → 질문보기
                 $('#popupMoveCont').text('질문보기').css('display', 'block').attr('disabled', false);
                 $('#modalTitle').text('답변보기');
-            } else if(requestCont.replyYn === 'N' && processMap.requestState === '20') {
+            } else if(requestCont.replyYn === 'N' &&  processMap.requestState === '20' &&
+                requestCont.hasOpposite === 'N' && requestCont.userEmail !== pf.token().USER_ID) {
                 $('#popupMoveCont').text('답변하기').css('display', 'block').attr('disabled', false);
                 $('#modalTitle').text('질문보기');
             } else {
@@ -229,14 +230,14 @@
     }
 
     function moveCont() {
-        fileUpDown.downloadInit();
-        fileUpDown.uploadInit();
-        uploadSetting.fileGrpId = "";
-
-        if (requestCont.replyYn === 'N') {
+        if (requestCont.replyYn === 'N' && requestCont.hasOpposite === 'Y') {
             readContDetail(requestCont.requestNo, requestCont.requestSeq, 'Y');
-        }
-        else if (requestCont.replyYn === 'Y') {
+        }else if(requestCont.replyYn === 'N' &&  processMap.requestState === '20' &&
+            requestCont.hasOpposite === 'N' && requestCont.userEmail !== pf.token().USER_ID){
+            let tempRequestCont = requestCont;
+            fnContInit();
+            btnAction.registerAnswerBtn(tempRequestCont.requestNo, tempRequestCont.requestSeq, 'N');
+        }else if (requestCont.replyYn === 'Y' && requestCont.hasOpposite === 'Y') {
             readContDetail(requestCont.requestNo, requestCont.requestSeq, 'N');
         }
     }
@@ -282,12 +283,10 @@
                 data: formData
             }, (rData) => {
                 if(rData.process_code === '00'){
-                    fnContInit();
-
                     //저장되었습니다.
                     pf.seinfoAlert.success('[(#{seinfo.com.msg.00010})]', () => {
                         $('#modalCont').css('display', 'none');
-                        reloadRequestDetail();
+                        fnContInit(true);
                     });
                 }else {
                     pf.seinfoAlert.warning(rData.data, () => {
@@ -300,7 +299,7 @@
     }
 
     //초기화
-    function fnContInit() {
+    function fnContInit(flag) {
         loadPopup = false;
         $('#modalTitle').text('');
         $("#popupContTitle").val('').attr('readonly', false);
@@ -308,12 +307,10 @@
         $('#popupContBtnSave').css('display', 'block').attr('disabled', false);
         config.ckeditInstances['popupContContent'].setData('');
         requestCont = {};
-
-        //첨부파일 초기화
+        registerRequestCont = {};
         fileUpDown.downloadInit();
         fileUpDown.uploadInit();
-        uploadSetting.fileGrpId = "";
-
+        if(flag) reloadRequestDetail();
         $('body').css('overflow', ''); //메인창 스크롤 초기화
     }
 

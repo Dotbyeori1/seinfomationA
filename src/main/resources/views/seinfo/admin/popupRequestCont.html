@@ -54,7 +54,7 @@
                                        </td>
                                    </tr>
                                    <tr>
-                                       <th><i class="required">*</i>[(#{seinfo.pps.label.00340})]</th><!--파일첨부-->
+                                       <th>[(#{seinfo.pps.label.00340})]</th><!--파일첨부-->
                                        <td colspan="3">
                                            <!--3. 팝업화면 첨부파일 : 신규 (업로드) >>> fileTusJs-->
                                            <div id="uploadMode">
@@ -118,6 +118,10 @@
                 // 답변이고 질문 있음 → 질문보기
                 $('#popupMoveCont').text('질문보기').css('display', 'block').attr('disabled', false);
                 $('#modalTitle').text('답변보기');
+            } else if(requestCont.replyYn === 'N' &&  requestDetail.requestState === '20' &&
+                        requestCont.hasOpposite === 'N' && requestCont.userEmail !== pf.token().USER_ID){
+                $('#popupMoveCont').text('답변하기').css('display', 'block').attr('disabled', false);
+                $('#modalTitle').text('답변보기');
             } else {
                 $('#popupMoveCont').css('display', 'none').attr('disabled', true);
             }
@@ -136,10 +140,14 @@
     }
 
     function moveCont() {
-        if (requestCont.replyYn === 'N') {
+        if (requestCont.replyYn === 'N' && requestCont.hasOpposite === 'Y') {
             readContDetail(requestCont.requestNo, requestCont.requestSeq, 'Y');
-        }
-        else if (requestCont.replyYn === 'Y') {
+        }else if(requestCont.replyYn === 'N' &&  requestDetail.requestState === '20' &&
+            requestCont.hasOpposite === 'N' && requestCont.userEmail !== pf.token().USER_ID){
+            let tempRequestCont = requestCont;
+            fnContInit();
+            btnAction.registerAnswerBtn(tempRequestCont.requestNo, tempRequestCont.requestSeq, 'N');
+        }else if (requestCont.replyYn === 'Y' && requestCont.hasOpposite === 'Y') {
             readContDetail(requestCont.requestNo, requestCont.requestSeq, 'N');
         }
     }
@@ -209,9 +217,10 @@
         $('#popupContBtnSave').css('display', 'block').attr('disabled', false);
         config.ckeditInstances['popupContContent'].setData('');
         requestCont = {};
+        registerRequestCont = {};
         fileUpDown.uploadInit();
         fileUpDown.downloadInit();
-        loadPage(flag);
+        if(flag) reloadRequestDetail();
         $('body').css('overflow', ''); //메인창 스크롤 초기화
     }
 

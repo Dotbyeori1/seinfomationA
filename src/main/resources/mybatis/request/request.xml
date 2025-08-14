@@ -236,7 +236,7 @@
 		ORDER BY 1 DESC
 	</select>
 
-	<select id="selectRequestCont" parameterType="camelmap" resultType="camelmap">
+	<select id="selectRequestContDetail" parameterType="camelmap" resultType="camelmap">
 		SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.selectReply */
 			a.request_no
 			 , a.request_seq

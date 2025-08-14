@@ -271,7 +271,7 @@
                     items: [
                         'heading', 'undo', 'redo',
                         'bold', 'bulletedList', 'numberedList',
-                        'fontColor', 'fontSize', 'fontFamily', 'highlight',
+                        'fontColor', 'fontSize', 'fontFamily',
                         'link', 'imageUpload', 'blockQuote', 'insertTable'
                     ]
                 },
@@ -338,7 +338,7 @@
                 data: {requestNo: requestDetail.requestNo},
             }, (rData) => {
                 requestDetail = rData.data.requestDetail;
-                requestDetailList = rData.data.requestContList;
+                requestContList = rData.data.requestContList;
                 flag? loadPage() : renderTableData();
             });
         }

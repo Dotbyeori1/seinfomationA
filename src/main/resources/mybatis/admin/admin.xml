@@ -133,7 +133,7 @@
 
     <select id="selectRequestContDetail" parameterType="camelmap" resultType="camelmap">
         SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.selectReply */
-            a.request_no
+               a.request_no
              , a.request_seq
              , a.question_title
              , a.question_content
@@ -141,6 +141,7 @@
              , a.mfile_group_id AS mfile_grp_id
              , b.user_nm
              , a.reply_yn
+             , b.user_email
              , CASE
                    WHEN EXISTS (
                        SELECT 1
@@ -150,7 +151,7 @@
                          AND request_seq = a.request_seq
                    ) THEN 'Y'
                    ELSE 'N'
-            END AS has_opposite
+              END AS has_opposite
         FROM seinfo_request_cont a
                  JOIN seinfo_vendor_manager b
                       ON a.reg_user_id = b.user_email

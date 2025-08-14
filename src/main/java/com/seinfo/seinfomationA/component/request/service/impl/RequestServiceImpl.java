@@ -287,7 +287,7 @@ public class RequestServiceImpl implements RequestService {
     public ResponseEntity<?> getRequestCont(Map<String, Object> param) {
 
         param.put("userRole", SecurityContextHolder.getContext().getAuthentication().getAuthorities().toString());
-        Map<String, Object> requestCont = requestMapper.selectRequestCont(param);
+        Map<String, Object> requestCont = requestMapper.selectRequestContDetail(param);
 
         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", requestCont);
     }

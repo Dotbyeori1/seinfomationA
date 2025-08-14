@@ -91,7 +91,6 @@ input:checked + .slider::before {
         <link rel="stylesheet" type="text/css" th:href="@{/static/seinfo/css/tui-date-picker.css}">
         <link rel="stylesheet" type="text/css" th:href="@{/static/seinfo/css/tui-grid.css}">
         <link rel="stylesheet" type="text/css" th:href="@{/static/seinfo/css/tui-pagination.css}">
-
     </th:block>
 </th:block>
 
@@ -99,11 +98,9 @@ input:checked + .slider::before {
 <th:block layout:fragment="html_body">
     <main>
         <div class="subpage-content">
-            <h2>[(#{seinfo.board.label.00110})]</h2>
-            <!-- 🔻 FullCalendar 표시 영역 -->
-            <div id="calendar"></div>
+            <h2>그리드 출력</h2>
 
-            <div class="pagination"></div>
+            <div id="grid"></div>
         </div>
     </main>
 
@@ -111,127 +108,15 @@ input:checked + .slider::before {
 </th:block>
 
 <th:block layout:fragment="html_js">
-    <script th:replace="~{seinfo/board/popupScheduler :: popup01Js}"></script> 
+    <script th:replace="~{seinfo/board/popupScheduler :: popup01Js}"></script>
     <!-- ✅ FullCalendar 초기화 + 날짜 클릭 이벤트 + 모달 기능 -->
     <script type="text/javascript" th:inline="javascript">
-    //**
+        const Grid = tui.Grid;
 
-    let calendar; // 기존 var → let 변경 + 전역 선언
-    
-    // 여기부터 조립해서 가져오기
-document.addEventListener('DOMContentLoaded', function () { // DOMContentLoaded는 브라우저가 HTML을 다 읽고 DOM 트리를 완성한 순간에 실행, HTML이 다 로딩되어 <div id="calendar">가 실제로 화면에 만들어진 후에 JS 실행
-    var calendarEl = document.getElementById('calendar'); //실제로 화면에 만들어진 후에
-
-    //수정모달 띄우기
-     calendar = new FullCalendar.Calendar(calendarEl, { // FullCalendar 인스턴스를 생성 ex) 상단툴바버튼,한국어설정,하루3개까지표기 나머지는 더보기..
-        initialView: 'dayGridMonth',
-        headerToolbar: {
-            left: 'prev,next today',
-            center: 'title',
-            right: 'dayGridMonth,timeGridWeek,listWeek'
-        },
-        locale: 'ko',
-
-    dayMaxEventRows: 3,
-    moreLinkText: '더보기',
-    views: {
-        dayGridMonth: {
-        dayMaxEventRows: 3
-        }
-    },
-
-        // DB 저장된 서버에서 일정 불러오는 부분
-        events: function(fetchInfo, successCallback, failureCallback) {
-            $.ajax({
-                url: "/member/list",
-                method: "GET",
-                dataType: "json",
-                success: function(data) {
-                    console.log("서버에서 받아온 raw 일정 데이터:", data); // (서버에서)/member/list API 응답에 id 포함됐는지 확인
-                    const events = data.map(item => ({ // title, start는 기본 필드, extendedProps는 커스텀 데이터로, 모달에서 수정하거나 상세보기 할 때 사용됨
-                        title: item.title,
-                        start: new Date(item.workDate), // 2025 08 06 추가
-                        end: item.endDate ? new Date(item.endDate) : new Date(item.workDate),
-                        extendedProps: {
-                            id: item.id,
-                            content: item.content,
-                            hours: item.hours,
-                            allDay: true, // 
-                            category: item.category,
-                            isPrivate: item.isPrivate,
-                            fileGrpId: item.mfileGroupId,
-                            userEmail: item.userEmail, // 이거 꼭 필요!
-                        }
-                    }));
-                     console.log(" 캘린더에 반영될 이벤트 목록:", events); // // 갱신되었는지?
-                    successCallback(events);
-                    console.log("캘린더에 적용된 events:", events); // 갱신되었는지?
-                },
-                error: function() {
-                    failureCallback("일정 데이터를 불러올 수 없습니다.");
-                }
-            });
-        },
-
-        //  날짜 클릭 시 업무일지 모달 열기
-        dateClick: function(info) {
-            openWorkLogModal(info.dateStr);
-            $('#uploadMode').css('display', 'block');
-            $('#downloadMode').css('display', 'none');
-            fileUpDown.uploadInit();
-            fileUpDown.initWrite(); 
-        },
-
-        //  일정 클릭 시 모달에 데이터 바인딩, 초기화
-        eventClick: function(info) {
-            const event = info.event;
-            //권한에 따라 저장 버튼 제어
-            const userEmail = pf.token()?.USER_ID;
-            console.log(userEmail);
-            const isAuthor = event.extendedProps.userEmail === userEmail;
-
-              //  이거 꼭 추가해야 수정 모드로 인식됨!
-            window.selectedLogId = event.extendedProps.id;
-
-             // 작성자가 아니면 파일 업로드 막기
-            uploadSetting.fileGrpId = event.extendedProps.fileGrpId || '';
-            if (isAuthor) {
-                $('#uploadMode').css('display', 'block');
-                $('#downloadMode').css('display', 'none');
-                fileUpDown.initEdit();
-            }else {
-                $('#uploadMode').css('display', 'none');
-                $('#downloadMode').css('display', 'block');
-                fileUpDown.initView();
-            }
+        $(() => {
 
 
-            // 🔻 입력 필드도 읽기 전용 처리할 수 있음
-            $('#workTitle').val(event.title || '').prop('readonly', !isAuthor);
-            $('#workContent').val(event.extendedProps.content || '').prop('readonly', !isAuthor);
-            $('#workHours').val(event.extendedProps.hours || '').prop('disabled', !isAuthor);
-            $('#workCategory').val(event.extendedProps.category || '').prop('disabled', !isAuthor);
-            const isPrivateChecked = (event.extendedProps.isPrivate === 'Y');// 2025 08 01 추가
-            $('#workPrivateSwitch').prop('checked', isPrivateChecked).prop('disabled', !isAuthor); // 2025 08 01 추가
-            $('#switchLabel').text(isPrivateChecked ? '비공개' : '공개'); // 2025 08 01 추가 라벨 내용도 변경되게끔
-            $('#startDate').val(event.startStr); // 2025 08 06 추가
-            $('#endDate').val(event.endStr || event.startStr); // 2025 08 06 추가
-
-            window.selectedWorkDate = event.startStr;
-            document.getElementById('modalSchduler').style.display = 'block';
-
-            // 저장 버튼 보이기/숨기기
-            if (isAuthor) {
-                $('#saveBtn').show();  // 내가 작성자 저장버튼 보이기
-                $('#deleteBtn').show(); // 삭제 버튼도 보이기
-            } else {
-                $('#saveBtn').hide();  // 남이 작성한 저장버튼 숨기기
-                $('#deleteBtn').hide(); // 삭제버튼 숨기기
-            }
-        }
-    });
-     calendar.render(); //  최종적으로 캘린더 화면에 표시
-});
+        });
 
     </script>
 </th:block>

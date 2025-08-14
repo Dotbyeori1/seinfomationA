@@ -127,7 +127,7 @@ public class RequestController {
         } catch (Exception e) {
             Map<String, Object> rtnMap = new HashMap<String, Object>();
             rtnMap.put("message", e.getMessage());
-            return ResponseEntity.internalServerError().body(rtnMap);
+            return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", rtnMap);
         }
     }
 }
