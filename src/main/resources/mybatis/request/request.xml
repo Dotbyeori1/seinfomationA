@@ -115,52 +115,52 @@
 
 	<select id="selectRequestList" parameterType="camelmap" resultType="camelmap">
 		SELECT /* com.seinfo.seinfomationA.component.request.mapper.RequestMapper.selectRequestHistoryList */
-            ROW_NUMBER() OVER (ORDER BY request.request_no ASC) AS rnum
-             , request.request_no
+            ROW_NUMBER() OVER (ORDER BY r.request_no ASC) AS rnum
+             , r.request_no
              , CASE
-                   WHEN CHAR_LENGTH(request.request_title) > 30
-                       THEN CONCAT(LEFT(request.request_title, 30), '...')
-                   ELSE request.request_title
+                   WHEN CHAR_LENGTH(r.request_title) &gt; 30
+                       THEN CONCAT(LEFT(r.request_title, 30), '...')
+                   ELSE r.request_title
             END AS request_title
              , IFNULL(code.code_nm, '회원등록') AS request_state
-             , COALESCE(code2.code_nm, '') AS reply_status
              , CASE
-                   WHEN request.send_d IS NULL THEN DATE_FORMAT(request.reg_dt, '%y.%m.%d')
-                   WHEN request.send_d IS NOT NULL THEN DATE_FORMAT(request.send_d, '%y.%m.%d')
-                   ELSE DATE_FORMAT(request.send_d, '%Y-%m-%d')
+                   WHEN lc.reply_yn = 'N' AND IFNULL(lc_role.user_role, '') = 'ADMIN' THEN '관리자 질문등록'
+                   WHEN lc.reply_yn = 'N' AND IFNULL(lc_role.user_role, '') != 'ADMIN' THEN '의뢰자 질문등록'
+                   WHEN lc.reply_yn = 'Y' AND IFNULL(lc_role.user_role, '') = 'ADMIN' THEN '관리자 답변등록'
+                   WHEN lc.reply_yn = 'Y' AND IFNULL(lc_role.user_role, '') != 'ADMIN' THEN '의뢰자 답변등록'
+                   ELSE ''
+            END AS reply_status
+             , CASE
+                   WHEN r.send_d IS NULL THEN DATE_FORMAT(r.reg_dt, '%y.%m.%d')
+                   WHEN r.send_d IS NOT NULL THEN DATE_FORMAT(r.send_d, '%y.%m.%d')
+                   ELSE DATE_FORMAT(r.send_d, '%Y-%m-%d')
             END AS send_d
              , vm.user_nm
-        FROM seinfo_request request
-        LEFT JOIN (
+        FROM seinfo_request r
+                 LEFT JOIN (
             SELECT code_value, code_nm
             FROM zzz_code_info
             WHERE use_yn = 'Y'
               AND code_parent_id = 'SE002'
         ) code
-               ON code.code_value = request.request_state
-             JOIN seinfo_vendor_manager vm
-               ON vm.user_uid = request.user_uid
+                           ON code.code_value = r.request_state
+                 JOIN seinfo_vendor_manager vm
+                      ON vm.user_uid = r.user_uid
                  LEFT JOIN (
-            SELECT x.request_no,
-                   CASE WHEN SUM(x.reply_yn = 'Y') > 0 THEN 'Y' ELSE 'N' END AS reply_yn
-            FROM seinfo_request_cont x
-                     JOIN (
-                SELECT request_no, MAX(request_seq) AS max_seq
-                FROM seinfo_request_cont
-                GROUP BY request_no
-            ) m
-                  ON m.request_no = x.request_no
-                 AND x.request_seq = m.max_seq
-            GROUP BY x.request_no
-        ) last_cont
-                 ON last_cont.request_no = request.request_no
-                 LEFT JOIN (
-            SELECT code_value, code_nm
-            FROM zzz_code_info
-            WHERE use_yn = 'Y'
-              AND code_parent_id = 'SE003'
-        ) code2
-            ON code2.code_value = last_cont.reply_yn
+            SELECT request_no, reply_yn, reg_user_id
+            FROM (
+                     SELECT x.request_no, x.reply_yn, x.reg_user_id
+                          , ROW_NUMBER() OVER (
+                         PARTITION BY x.request_no
+                         ORDER BY x.reg_dt DESC, x.request_seq DESC
+                         ) AS rn
+                     FROM seinfo_request_cont x
+                 ) t
+            WHERE t.rn = 1
+        ) lc
+                           ON lc.request_no = r.request_no
+                 LEFT JOIN seinfo_vendor_manager lc_role
+                           ON lc_role.user_email = lc.reg_user_id
         WHERE vm.user_email = #{userEmail}
           AND IFNULL(vm.user_pwd_init_yn, 'N') != 'Y'
           AND vm.bl_yn = 'N'
