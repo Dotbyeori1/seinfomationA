@@ -167,14 +167,14 @@ public class FreeBoardServiceImpl implements FreeBoardService {
                 likedPostNos.add(postNo);
                 httpSession.setAttribute("likedPostNos", likedPostNos);
             } else {
-                log.info("이미 추천/비추천한 게시글입니다: freeboardNo={}", postNo);
+                return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", "fail");
             }
         } catch (Exception e) {
             log.error("likePost >>>>>>> {}", e.getMessage());
             throw new RuntimeException("좋아요/싫어요 업데이트 중 오류 발생");
         }
 
-        return ResponseEntity.ok(Map.of("success", "success"));
+        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "success");
     }
 
     /**

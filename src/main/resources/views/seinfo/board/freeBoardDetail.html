@@ -171,7 +171,7 @@
                     </div>
                 </section>
 
-                <!-- 추천/비추천/조회수 -->
+                <!-- 게시글 추천/비추천/조회수 -->
                 <section class="post-stats-area">
                     <!-- 추천 버튼 -->
                     <span class="stat-circle" id="like-button" th:data-post-id="${freeBoardDetail.freeboardNo}">
@@ -483,13 +483,13 @@
             });
         }
 
-console.log("freeBoardDetail: ", freeBoardDetail);
 
         // 게시글 추천 비추천 버튼 클릭시 
         $(document).ready(function () {
             $('#like-button').on('click', function () {
                 const postId = $(this).data('post-id'); 
-                console.log(postId);
+                const text = $('#like-count').text();
+                const likeCount = parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
 
             $.ajax({
                     url: '/board/freeBoardList/likePost',
@@ -497,7 +497,11 @@ console.log("freeBoardDetail: ", freeBoardDetail);
                     data : JSON.stringify({freeboardNo : postId, likeSort : "Y"}),
                     contentType: 'application/json',
                     success: function (response) {
-                        reloadFreeBoardList();
+                        if(response.process_code === '00') {        
+                            //성공 시 숫자 +1
+                            const newLikeCount = likeCount + 1;
+                            $('#like-count').text(`${newLikeCount}`);
+                        }
                     },
                     error: function () {
                         alert('추천 실패');
@@ -507,6 +511,8 @@ console.log("freeBoardDetail: ", freeBoardDetail);
 
             $('#hate-button').on('click', function () {
                 const postId = $(this).data('post-id');
+                const text = $('#hate-count').text();
+                const hateCount = parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
 
                 $.ajax({
                     url: '/board/freeBoardList/likePost',
@@ -514,7 +520,11 @@ console.log("freeBoardDetail: ", freeBoardDetail);
                     data : JSON.stringify({freeboardNo : postId, likeSort : "N"}),
                     contentType: 'application/json',
                     success: function (response) {
-                        reloadFreeBoardList();
+                         if(response.process_code === '00') {   
+                            //성공 시 숫자 +1
+                            const newLikeCount = hateCount + 1;
+                            $('#hate-count').text(`${newLikeCount}`);
+                         }
                     },
                     error: function () {
                         alert('비추천 실패');
@@ -732,7 +742,7 @@ console.log("freeBoardDetail: ", freeBoardDetail);
                     data: JSON.stringify({ commentNo: commentId, likeSort: "Y" }),
                     contentType: 'application/json',
                     success: function (response) {
-                         if(response.process_code == '00') reloadFreeBoardList(); // 여기가 이제 동작해야 합니다.
+                         if(response.process_code == '00') reloadFreeBoardList(); 
                     },
                     error: function () {
                         alert('추천 실패');
