@@ -3,6 +3,8 @@ package com.seinfo.seinfomationA.component.admin.service.impl;
 import com.seinfo.seinfomationA.component.admin.mapper.AdminMapper;
 import com.seinfo.seinfomationA.component.admin.service.AdminService;
 import com.seinfo.seinfomationA.component.file.mapper.TusMapper;
+import com.seinfo.seinfomationA.util.api.ApiMapper;
+import com.seinfo.seinfomationA.util.api.ApiService;
 import com.seinfo.seinfomationA.util.response.CodeCoreResultList;
 import com.seinfo.seinfomationA.util.response.ResponseEntityUtil;
 import com.seinfo.seinfomationA.util.security.AuthUtil;
@@ -28,10 +30,12 @@ import java.util.Objects;
 public class AdminServiceImpl implements AdminService {
 
     private final AdminMapper adminMapper;
+    private final ApiMapper apiMapper;
     private final AuthUtil authUtil;
     private final ResponseEntityUtil responseEntityUtil;
     private final TokenUtils tokenUtils;
     private final TusMapper tusMapper;
+    private final ApiService apiService;
 
     @Override
     public ModelAndView getRequestList(int page) {
@@ -152,9 +156,12 @@ public class AdminServiceImpl implements AdminService {
             return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001",  "변경 실패");
         }
 
+        Map<String, Object> mailMap = apiMapper.getUserEmailInfo(param);
+        mailMap.put("mailTitle", "요청하신 의뢰가 접수되었습니다.");
         String requestState = Objects.toString(param.get("requestState"), "");
         if(requestState.equals("10")){
             param.replace("requestState", "20");
+            apiService.TemplateMailSend(mailMap,"seinfo/mail/mailTemplate01");
         }else if(requestState.equals("20")){
             param.replace("requestState", "99");
         }
@@ -192,11 +199,19 @@ public class AdminServiceImpl implements AdminService {
             return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", errorResult);
         }
 
+
         param.put("userEmail", authentication.getName());
+        Map<String, Object> mailMap = apiMapper.getUserEmailInfo(param);
         if(Objects.equals("N", param.get("replyYn"))){
             int requestSeq = adminMapper.getNextRequestSeq(param);
-            param.put("requestSeq", requestSeq);
+            param.replace("requestSeq", requestSeq);
+            mailMap.put("mailTitle", "관리자가 해당 의뢰에 대한 질문 또는 요청을 등록하였습니다.");
+            mailMap.put("mailContent", "관리자가 해당 의뢰에 대한 질문 또는 요청을 등록하였습니다.");
+        }else {
+            mailMap.put("mailTitle", "관리자가 질문 또는 요청에대한 답변을 등록하였습니다.");
+            mailMap.put("mailContent", "관리자가 질문 또는 요청에대한 답변을 등록하였습니다.");
         }
+        apiService.TemplateMailSend(mailMap,"seinfo/mail/mailTemplate02");
 
         try {
             adminMapper.insertRequestCont(param);

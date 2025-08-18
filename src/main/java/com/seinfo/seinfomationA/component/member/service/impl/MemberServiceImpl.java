@@ -12,6 +12,7 @@ import com.seinfo.seinfomationA.component.member.model.CompanyModel;
 import com.seinfo.seinfomationA.component.member.model.MemberModel;
 import com.seinfo.seinfomationA.component.member.service.MemberService;
 import com.seinfo.seinfomationA.util.EncriptUtil;
+import com.seinfo.seinfomationA.util.api.ApiService;
 import com.seinfo.seinfomationA.util.response.CodeCoreResultList;
 import com.seinfo.seinfomationA.util.response.ResponseEntityUtil;
 import com.seinfo.seinfomationA.util.token.TokenUtils;
@@ -22,8 +23,6 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
@@ -47,8 +46,8 @@ public class MemberServiceImpl implements MemberService {
     private final TokenUtils tokenUtils;
     private final DropInfoMapper dropInfoMapper;
     private final ResponseEntityUtil responseEntityUtil;
-    private final JavaMailSender javaMailSender;
     private final TusServiceImpl tusService;
+    private final ApiService apiService;
 
     @Value("${tus.server.data.directory:/tmp}")
     private String savePath;
@@ -236,9 +235,11 @@ public class MemberServiceImpl implements MemberService {
 
         // 인증번호 메일발송
         try {
-            param.put("mailReceiver", userEmail+";");
-            param.put("authNumber", authNumber);
-            fnSendMail(param);
+            param.put("userEmail", userEmail+";");
+            param.put("mailTitle", "[SE정보기술] 사용자 인증번호 안내");
+            param.put("mailCotnent", authNumber);
+
+            apiService.TemplateMailSend(param, "seinfo/mail/mailTemplate04");
         } catch (Exception e) {
             log.error("emailCheckProcess >>> fnSendMail : {}", e.getMessage());
             errorResult.put("message", "[사용자 인증 안내 : RTPE108] <br> 이메일 전송 중 오류가 발생하였습니다.");
@@ -387,26 +388,6 @@ public class MemberServiceImpl implements MemberService {
             throw new RuntimeException("회원 정보 수정 중 오류가 발생하였습니다. (회사정보)");
         }
     }
-
-    /**
-     * 이메일 전송
-     */
-
-    private void fnSendMail(Map<String, Object> param) {
-        try {
-            SimpleMailMessage simpleMailMessage = new SimpleMailMessage(); // 간단한 텍스트 메일을 생성하는 객체
-            simpleMailMessage.setTo(param.get("userEmail").toString()); // 실 서비스 오픈시 주석해제
-            //simpleMailMessage.setTo("noo0916@daum.net"); // 테스트용
-            simpleMailMessage.setSubject("[HSYNC] 사용자 인증 안내");
-            simpleMailMessage.setText("임시비밀번호 : " + param.get("authNumber").toString());
-            javaMailSender.send(simpleMailMessage); // javaMailSender는 Spring에서 제공하는 메일 전송기
-
-        }catch(Exception e) {
-            log.error("fnSendMail : {}", e.getMessage());
-            throw e; // 로그는 fnSendMail() 안에서 남기고, 실제 처리나 사용자에게 알림은 상위 메서드에서 하기 위해서, 예외를 다시 호출한 쪽으로 던짐 ,emailCheckProcess()의 catch 블록으로 예외가 "다시 올라감
-        }
-    }
-
 
     /**
      * 회원탈퇴

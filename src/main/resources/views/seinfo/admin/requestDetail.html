@@ -322,9 +322,9 @@
 
         function fnRequestStateText(requestState) {
             if(requestState === '10'){
-                $('#requestStateText').css('display', 'block').text('접수하기');
+                $('#requestStateText').css('display', 'block').text('[(#{seinfo.admin.label.00210})]'); //접수하기
             }else if(requestState === '20'){
-                $('#requestStateText').css('display', 'block').text('완료하기');
+                $('#requestStateText').css('display', 'block').text('[(#{seinfo.admin.label.00220})]'); // 완료하기
             }else if(requestState === '99'){
                 $('#requestStateText').css('display', 'none').text('');
             }
@@ -381,7 +381,7 @@
                         actionButton += `
                     <button type="button" class="primary-xsm-btn"
                         onclick="btnAction.registerAnswerBtn('${item.requestNo}','${item.requestSeq}','${item.replyYn}')">
-                            [(#{seinfo.pps.label.00240})]
+                            [(#{seinfo.pps.label.00240})] <!-- 답변 등록 -->
                     </button>`;
                     } else if(item.replyYn === 'Y'){  // 답변 있으면
                         actionButton += `
@@ -455,14 +455,14 @@
         }
 
         function changeRequestState(requestNo, requestState) {
-            pf.seinfoAlert.confirm('상태를 변경하시겠습니까?', () => {
+            pf.seinfoAlert.confirm('[(#{seinfo.admin.msg.00010})]', () => { // 상태를 변경하시겠습니까?
                 pf.seinfo.ajax({
                     url: "/admin/updateRequestState",
                     method: "POST",
                     data: {requestNo: requestNo, requestState: requestState},
                 }, (rData) => {
                     if(rData.process_code === '00'){
-                        pf.seinfoAlert.success('상태가 변경 되었습니다.', () => {
+                        pf.seinfoAlert.success('[(#{seinfo.admin.msg.00020})]', () => { // 상태가 변경 되었습니다.
                             reloadRequestDetail(true);
                         });
                     }else {

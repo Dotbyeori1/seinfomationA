@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import com.seinfo.seinfomationA.util.api.ApiService;
 import com.seinfo.seinfomationA.util.response.CoreWebApiUserDetail;
 import com.seinfo.seinfomationA.util.token.TokenMapper;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,7 +17,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -55,8 +55,8 @@ public class LoginServiceImpl implements LoginService {
     private final TokenMapper tokenMapper;
     private final ResponseEntityUtil responseEntityUtil;
     private final TokenUtils tokenUtils;
-    private final JavaMailSender javaMailSender;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
+    private final ApiService apiService;
 
     @Value("${server.type:local}")
     private String serverType;
@@ -449,15 +449,13 @@ public class LoginServiceImpl implements LoginService {
     /**
      * 이메일 전송
      */
-
-    void fnSendMail(Map<String, Object> param) {
+    void fnSendMail(Map<String, Object> param) throws Exception {
         try {
-           SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
-           //simpleMailMessage.setTo(param.get("userEmail").toString());
-           simpleMailMessage.setTo("blbl9857@naver.com");
-           simpleMailMessage.setSubject("[HSYNC] 기술협력제안 임시비밀번호 안내");
-           simpleMailMessage.setText("임시비밀번호 : " + param.get("password").toString());
-           javaMailSender.send(simpleMailMessage);
+            Map<String, Object> mailMap = new HashMap<>();
+            mailMap.put("userEmail", param.get("userEmail").toString()+";");
+            mailMap.put("mailTitle", "[SE정보기술] 임시비밀번호 안내");
+            mailMap.put("mailContent", param.get("password").toString());
+            apiService.TemplateMailSend(mailMap, "seinfo/mail/mailTemplate03");
         }catch(Exception e) {
             log.error("fnSendMail : {}", e.getMessage());
             throw e;

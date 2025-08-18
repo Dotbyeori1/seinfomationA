@@ -6,7 +6,11 @@ import java.util.List;
 import java.util.Map;
 
 @Mapper
-public interface AipMapper {
+public interface ApiMapper {
 
     List<Map<String, Object>> getCodeList(Map<String, Object> param);
+
+    List<Map<String, Object>> getAdminMailInfo();
+
+    Map<String, Object> getUserEmailInfo(Map<String, Object> param);
 }

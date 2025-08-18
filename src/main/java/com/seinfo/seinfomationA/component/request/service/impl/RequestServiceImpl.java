@@ -7,6 +7,8 @@ import com.seinfo.seinfomationA.component.request.mapper.RequestMapper;
 import com.seinfo.seinfomationA.component.request.model.RequestModel;
 import com.seinfo.seinfomationA.component.request.service.RequestService;
 import com.seinfo.seinfomationA.util.ComUtil;
+import com.seinfo.seinfomationA.util.api.ApiMapper;
+import com.seinfo.seinfomationA.util.api.ApiService;
 import com.seinfo.seinfomationA.util.response.CodeCoreResultList;
 import com.seinfo.seinfomationA.util.response.CoreWebApiResponseModel;
 import com.seinfo.seinfomationA.util.response.ResponseEntityUtil;
@@ -37,6 +39,8 @@ public class RequestServiceImpl implements RequestService {
     private final ResponseEntityUtil responseEntityUtil;
     private final TusMapper tusMapper;
     private final TusService tusService;
+    private final ApiMapper apiMapper;
+    private final ApiService apiService;
 
     /**
      * 페이지호출 : 제안서작성
@@ -318,10 +322,25 @@ public class RequestServiceImpl implements RequestService {
             return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", errorResult);
         }
 
+        Map<String, Object> mailMap = new HashMap<>();
         param.put("userEmail", authentication.getName());
         if(Objects.equals("N", param.get("replyYn"))){
             int requestSeq = requestMapper.getNextRequestSeq(param);
             param.put("requestSeq", requestSeq);
+            mailMap.put("mailTitle", "요청자가 해당 의뢰에 대한 질문 또는 요청을 등록하였습니다.");
+            mailMap.put("mailContent", "요청자가 해당 의뢰에 대한 질문 또는 요청을 등록하였습니다.");
+        }else {
+            mailMap.put("mailTitle", "요청자가 질문 또는 요청에대한 답변을 등록하였습니다.");
+            mailMap.put("mailContent", "요청자가 질문 또는 요청에대한 답변을 등록하였습니다.");
+        }
+
+        List<Map<String, Object>> mailList = apiMapper.getAdminMailInfo();
+        if(!mailList.isEmpty()){
+            for (Map<String, Object> map : mailList) {
+                map.put("mailContent", mailMap.get("mailContent"));
+                map.put("mailTitle", mailMap.get("mailTitle"));
+                apiService.TemplateMailSend(map, "seinfo/mail/mailTemplate02");
+            }
         }
 
         try {

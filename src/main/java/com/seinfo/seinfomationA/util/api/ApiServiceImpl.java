@@ -1,11 +1,20 @@
 package com.seinfo.seinfomationA.util.api;
 
 import com.seinfo.seinfomationA.util.EncriptUtil;
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.thymeleaf.context.Context;
+import org.thymeleaf.spring6.SpringTemplateEngine;
 
+
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -14,11 +23,16 @@ import java.util.Objects;
 @Slf4j
 public class ApiServiceImpl implements ApiService {
 
-    private final AipMapper aipMapper;
+    @Value("${server.domain}")
+    private String domain;
+
+    private final ApiMapper apiMapper;
+    private final JavaMailSender javaMailSender;
+    private final SpringTemplateEngine templateEngine;
 
     @Override
     public ResponseEntity<?> getCodeList(Map<String, Object> param) {
-        return ResponseEntity.ok(Map.of("codeList", aipMapper.getCodeList(param)));
+        return ResponseEntity.ok(Map.of("codeList", apiMapper.getCodeList(param)));
     }
 
     @Override
@@ -29,5 +43,38 @@ public class ApiServiceImpl implements ApiService {
         }
         String encryptParam = EncriptUtil.encryptAes256(paramData);
         return ResponseEntity.ok(Map.of("encData", encryptParam));
+    }
+
+    /**
+     *
+     * @param mailContent
+     * @param setViewName(템블릿위치)
+     * @throws Exception
+     */
+    @Override
+    public void TemplateMailSend(Map<String, Object> mailContent, String setViewName) throws Exception {
+        try {
+            mailContent.put("mailUrl", domain);
+
+            Context ctx = new Context(Locale.KOREA);
+            mailContent.forEach(ctx::setVariable);
+            String html = templateEngine.process(setViewName, ctx);
+
+            // 2) 메시지 생성
+            MimeMessage message = javaMailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.addInline("logoImage", new ClassPathResource("static/seinfo/img/logo.svg"), "image/png");
+            //helper.setTo("blbl9857@naver.com");
+            helper.setTo(mailContent.get("userEmail").toString());
+            helper.setSubject(mailContent.get("mailTitle").toString());
+            helper.setFrom("kus9857@gmail.com", "SE정보기술");
+            helper.setText(html, true);
+
+            javaMailSender.send(message);
+        }catch(Exception e) {
+            log.error("fnSendMail : {}", e.getMessage());
+            throw e;
+        }
     }
 }

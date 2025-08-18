@@ -98,21 +98,4 @@ public class ComUtil {
         }
         return param;
     }
-
-    /**
-     * 메일발송
-     */
-    public void sendMail(Map<String, Object> mailContent) {
-        try {
-            SimpleMailMessage simpleMailMessage = new SimpleMailMessage();
-            //simpleMailMessage.setTo(param.get("userEmail").toString());
-            simpleMailMessage.setTo(mailContent.get("userEmail").toString());
-            simpleMailMessage.setSubject(mailContent.get("title").toString());
-            simpleMailMessage.setText(mailContent.get("content").toString());
-            javaMailSender.send(simpleMailMessage);
-        }catch(Exception e) {
-            log.error("fnSendMail : {}", e.getMessage());
-            throw e;
-        }
-    }
 }

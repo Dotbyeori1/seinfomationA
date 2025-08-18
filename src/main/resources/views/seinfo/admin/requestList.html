@@ -107,7 +107,7 @@
                                     <th class="text-center">[(#{seinfo.admin.label.00040})]</th><!--의뢰 제목-->
                                     <th class="text-center">[(#{seinfo.admin.label.00050})]</th><!--작성자-->
                                     <th class="text-center">[(#{seinfo.admin.label.00060})]</th><!--진행단계-->
-                                    <th class="text-center">답변상태</th><!--답변상태-->
+                                    <th class="text-center">[(#{seinfo.admin.label.00070})]</th><!--답변상태-->
                                     <th class="text-center">[(#{seinfo.admin.label.00080})]</th><!--제안상세-->
                                 </tr>
                             </thead>
@@ -159,7 +159,7 @@
             if(!Array.isArray(requestList) || requestList.length <= 0) {
                 const row = `
                     <tr>
-                        <td colspan="7" class="text-center">조회된 데이터가 없습니다.</td>
+                        <td colspan="7" class="text-center">[(#{seinfo.admin.label.00090})]</td> <!-- 조회된 데이터가 없습니다. -->
                     </tr>
                 `
                 tbody.append(row);

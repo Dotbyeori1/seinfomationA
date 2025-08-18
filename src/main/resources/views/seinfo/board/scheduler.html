@@ -8,76 +8,10 @@
 
     <th:block layout:fragment="html_css">
         <style>
-            #calendar {  
-           
-                width: 95%;
-                max-width: 1200px;
-                min-width: 600px;
-                margin: 40px auto;
-                padding: 20px;
-                background: #fff;
-                border-radius: 8px;
-                box-shadow: 0 0 20px rgba(0,0,0,0.1);
-                    }
-.table-row-container select {
-    width: 100%;
-    padding: 8px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 14px;
-}
+            /* 데모용 클래스 */
+            .red .tui-grid-cell { background: #ffecec; }
+            .tui-grid-cell.blue { color: #1e90ff; font-weight: 600; }
 
-/* ✅ 공개여부 토글 스위치 스타일 */
-.toggle-switch {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.switch {
-  position: relative;
-  display: inline-block;
-  width: 50px;
-  height: 24px;
-}
-
-.switch input {
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.slider {
-  position: absolute;
-  cursor: pointer;
-  background-color: #ccc;
-  border-radius: 34px;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  transition: 0.3s;
-}
-
-.slider::before {
-  position: absolute;
-  content: "";
-  height: 20px;
-  width: 20px;
-  left: 2px;
-  bottom: 2px;
-  background-color: white;
-  border-radius: 50%;
-  transition: 0.3s;
-}
-
-input:checked + .slider {
-  background-color: #26ab33; /* ✅ 활성화 시 녹색 */
-}
-
-input:checked + .slider::before {
-  transform: translateX(26px);
-}
   </style>
 
         <!-- Toast Editor JS -->
@@ -114,8 +48,35 @@ input:checked + .slider::before {
         const Grid = tui.Grid;
 
         $(() => {
+            const gridData = [
+                { name:'Beautiful Lies', artist:'Birdy', release:'2016.03.26', type:'Deluxe', genre:'Pop' },
+                { name:'X', artist:'Ed Sheeran', release:'2014.06.24', type:'Deluxe', genre:'Pop',
+                    _attributes:{ disabled:true } },
+                { name:'Moves Like Jagger', release:'2011.08.08', artist:'Maroon5', type:'Single', genre:'Pop,Rock',
+                    _attributes:{ checkDisabled:true } },
+                { name:'A Head Full Of Dreams', artist:'Coldplay', release:'2015.12.04', type:'Deluxe', genre:'Rock',
+                    _attributes:{ checked:true, className:{ row:['red'] } } },
+                { name:'19', artist:'Adele', release:'2008.01.27', type:'EP', genre:'Pop,R&B',
+                    _attributes:{ rowSpan:{ artist:3, genre:2 } } },
+                { name:'21', artist:'Adele', release:'2011.01.21', type:'Deluxe', genre:'Pop,R&B' },
+                { name:'25', artist:'Adele', release:'2015.11.20', type:'EP', genre:'Pop',
+                    _attributes:{ className:{ column:{ type:['blue'], genre:['blue'] } } } }
+            ];
 
-
+            const grid = new tui.Grid({
+                el: document.getElementById('grid'),
+                data: gridData,
+                scrollX: false,
+                scrollY: false,
+                rowHeaders: ['checkbox'],
+                columns: [
+                    { header:'Name', name:'name' },
+                    { header:'Artist', name:'artist' },
+                    { header:'Type', name:'type' },
+                    { header:'Release', name:'release' },
+                    { header:'Genre', name:'genre' }
+                ]
+            });
         });
 
     </script>

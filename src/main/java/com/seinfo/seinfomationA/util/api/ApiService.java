@@ -7,4 +7,5 @@ import java.util.Map;
 public interface ApiService {
     ResponseEntity<?> getCodeList(Map<String, Object> param);
     ResponseEntity<?> getEncryptParam(Map<String, Object> param) throws Exception;
+    void TemplateMailSend(Map<String, Object> mailParam, String setViewName) throws Exception;
 }

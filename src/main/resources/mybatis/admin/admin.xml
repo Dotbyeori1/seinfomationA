@@ -211,5 +211,4 @@
             ,#{userEmail}
             )
     </insert>
-
 </mapper>
