@@ -7,23 +7,33 @@ import com.seinfo.seinfomationA.component.board.service.FreeBoardService;
 import com.seinfo.seinfomationA.component.file.mapper.TusMapper;
 import com.seinfo.seinfomationA.component.file.service.TusService;
 import com.seinfo.seinfomationA.util.ComUtil;
+import com.seinfo.seinfomationA.util.response.CodeCoreResultList;
 import com.seinfo.seinfomationA.util.response.CoreWebApiResponseModel;
+import com.seinfo.seinfomationA.util.response.ResponseEntityUtil;
 import com.seinfo.seinfomationA.util.security.AuthUtil;
 import com.seinfo.seinfomationA.util.token.TokenUtils;
+
+import jakarta.mail.Session;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.management.RuntimeErrorException;
@@ -39,6 +49,9 @@ public class FreeBoardServiceImpl implements FreeBoardService {
     private final TusMapper tusMapper;
     private final TusService tusService;
     private final AuthUtil authUtil;
+    private final HttpSession httpSession;
+    private final HttpServletRequest request;
+    private final ResponseEntityUtil responseEntityUtil;
 
     /**
      * 페이지 호출 : 자유게시판 (외부:LRTP) / (내부:RTP)
@@ -133,16 +146,72 @@ public class FreeBoardServiceImpl implements FreeBoardService {
     @Transactional
     public ResponseEntity<?> likePost(Map<String, Object> param) throws Exception {
 
+        HttpSession httpSession = request.getSession();
+        String postNo = String.valueOf(param.get("freeboardNo"));
+        String userId = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        // 세션에서 추천/비추천한 게시글 번호 목록을 가져옴
+        Set<String> likedPostNos = (Set<String>) httpSession.getAttribute("likedPostNos");
+
+        if (likedPostNos == null) {
+            likedPostNos = new HashSet<>();
+        }
+
         try {
-            freeBoardMapper.updateFreeBoardDetailLike(param);
-        }catch(Exception e){
+            // 게시글 번호가 목록에 없으면 처리 가능
+            if (!likedPostNos.contains(postNo)) {
+                // 추천 또는 비추천 처리
+                freeBoardMapper.updateFreeBoardDetailLike(param);
+
+                // 세션에 추천한 게시글 번호 저장
+                likedPostNos.add(postNo);
+                httpSession.setAttribute("likedPostNos", likedPostNos);
+            } else {
+                return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", "fail");
+            }
+        } catch (Exception e) {
             log.error("likePost >>>>>>> {}", e.getMessage());
             throw new RuntimeException("좋아요/싫어요 업데이트 중 오류 발생");
         }
-        
-        return ResponseEntity.ok(Map.of("success", "success"));
+
+        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "success");
     }
 
+    /**
+     * 자유게시판 원댓글 추천 비추천 
+     */
+    @Override
+    @Transactional
+    public ResponseEntity<?> likeComment(Map<String, Object> param) throws Exception {
+
+        HttpSession httpSession = request.getSession();
+        String commentNo = String.valueOf(param.get("commentNo"));
+        String userId = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        // 이전에 추천/비추천한 댓글 번호 목록 (Set)
+        Set<String> likedCommentNos = (Set<String>) httpSession.getAttribute("likedCommentNos");
+
+    if (likedCommentNos == null) {
+        likedCommentNos = new HashSet<>();
+    }
+        try {
+            if (!likedCommentNos.contains(commentNo)) {
+                // 추천 처리
+                freeBoardMapper.increaseCommentLike(param);
+
+                // 세션에 추천한 댓글 번호 저장
+                likedCommentNos.add(commentNo);
+                httpSession.setAttribute("likedCommentNos", likedCommentNos);
+            } else {
+                return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", "fail");
+            }
+        }catch(Exception e){
+            log.error("likeComment >>>>>>> {}", e.getMessage());
+            throw new RuntimeException("좋아요/싫어요 업데이트 중 오류 발생");
+        }
+        
+        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "success");
+    }
 
     /**
      * 자유게시판 글쓰기 : 팝업화면
@@ -185,6 +254,21 @@ public class FreeBoardServiceImpl implements FreeBoardService {
         rtnResult.put("success", "success");
         return ResponseEntity.ok(rtnResult);
     }
+
+     /**
+     * 자유게시판 게시글 수정 
+     */
+    @Override
+    public ResponseEntity<?> updateFreeBoard(FreeBoardModel freeBoardModel) {
+        // FreeBoardModel을 Map으로 변환
+        Map<String, Object> param = new ObjectMapper().convertValue(freeBoardModel, Map.class);
+
+        freeBoardMapper.updateFreeBoard(param);  // ✔️ Map 타입으로 전달
+
+        return ResponseEntity.ok().body(Map.of("message", "수정되었습니다."));
+    }   
+
+
 
     /**
      * 자유게시판 상세조회 
@@ -294,4 +378,19 @@ public class FreeBoardServiceImpl implements FreeBoardService {
         freeBoardMapper.deleteFreeBoardCommentWithChild(param);
         freeBoardMapper.deleteFreeBoardPost(param);
     }
+
+     /**
+     * 자유게시판 댓글 수정 
+     */
+    public void updateComment(Map<String, Object> param) {
+    freeBoardMapper.updateComment(param);
+    }
+
+     /**
+     * 자유게시판 대댓글 수정 
+     */
+    public void updateFarentComment(Map<String, Object> param) {
+    freeBoardMapper.updateFarentComment(param);
+    }
+
 }

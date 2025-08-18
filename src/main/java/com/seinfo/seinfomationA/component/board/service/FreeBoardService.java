@@ -17,6 +17,8 @@ public interface FreeBoardService {
     ResponseEntity<?> registFreeBoardComment(Map<String, Object> param) throws Exception; // 자유게시판 상세페이지 댓글 조회
 
     ResponseEntity<?> likePost(Map<String, Object> param) throws Exception;   // 추천 기능
+    
+    ResponseEntity<?> likeComment(Map<String, Object> param) throws Exception;   // 원댓글 추천 기능
 
     ResponseEntity<?> registFreeBoard(FreeBoardModel freeBoardModel);
 
@@ -33,5 +35,11 @@ public interface FreeBoardService {
     ResponseEntity<?> reloadFreeBoardDetail(Map<String, Object> param);
 
     void deletePostWithComments(Map<String, Object> param) throws Exception; // 상세페이지 글 삭제 
+
+    ResponseEntity<?> updateFreeBoard(FreeBoardModel freeBoardModel); // 상세페이지 글 수정
+
+    void updateComment(Map<String, Object> param); // 상세페이지 댓글 수정
+    
+    void updateFarentComment(Map<String, Object> param); // 상세페이지 대댓글 수정
 
 }

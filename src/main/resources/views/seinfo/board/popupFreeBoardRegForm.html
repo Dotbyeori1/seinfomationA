@@ -53,6 +53,7 @@
                        <!--저장-->
                        <button type="submit" id="modalFreeBoardBtnOk" class="primary-md-btn">
                            [(#{seinfo.com.btn.00010})]
+                           <input type="hidden" id="modalFreeBoardNo" />
                        </button>
                    </div>
                </div>
@@ -140,104 +141,100 @@
         }
     }
 
-    //수정모드 설정
-    let freeBoardModfiy = {};
-    function getFreeBoardDetailByAdmin(freeboardNo, modifyYn) {
-        // if(modifyYn !== 'Y') {
-        //     pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (modifyYn)'); //권한이 불충분합니다.
-        //     return;
-        // }
-        // if(!modifyYn) {
-        //     pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (adminYn)'); //권한이 불충분합니다.
-        //     return;
-        // }
+    // //수정모드 설정
+    // let freeBoardModfiy = {};
+    // function getFreeBoardDetailByAdmin(freeboardNo, modifyYn) {
+    //     // if(modifyYn !== 'Y') {
+    //     //     pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (modifyYn)'); //권한이 불충분합니다.
+    //     //     return;
+    //     // }
+    //     // if(!modifyYn) {
+    //     //     pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (adminYn)'); //권한이 불충분합니다.
+    //     //     return;
+    //     // }
 
-        //중복 로그인 차단 관련
+    //     //중복 로그인 차단 관련
 
-        $.ajax({
-            url: "/anyone/freeBoardList/getFreeBoardDetail",
-            type: "POST",
-            contentType: 'application/json',
-            data: JSON.stringify({freeboardNo: freeboardNo, modifyYn:modifyYn}),
-            success: function (response) {
-                freeBoardModfiy = response.freeBoardDetail;
-                freeBoardModfiy.modifyYn = modifyYn;
+    //     $.ajax({
+    //         url: "/anyone/freeBoardList/getFreeBoardDetail",
+    //         type: "POST",
+    //         contentType: 'application/json',
+    //         data: JSON.stringify({freeboardNo: freeboardNo, modifyYn:modifyYn}),
+    //         success: function (response) {
+    //             freeBoardModfiy = response.freeBoardDetail;
+    //             freeBoardModfiy.modifyYn = modifyYn;
 
-                $('#modalFreeBoardTitle').val(pf.seinfoComUtil.unEscape(freeBoardModfiy.freeBoardTitle));
-                ckedit_init('popupFreeBoardReg', funcUnEscape(freeBoardModfiy.freeBoardContents), false);
-                $('#modalFreeBoardReg').css('display', 'block');
-            },
-            error: function (jqXHR){
-                let response = JSON.parse(jqXHR.responseText).message;
-                let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
-                pf.seinfoAlert.warning('[(#{seinfo.com.msg.00170})] <br> ' + msg); //[조회오류]...
-            }
-        });
-    }
+    //             $('#modalFreeBoardTitle').val(pf.seinfoComUtil.unEscape(freeBoardModfiy.freeBoardTitle));
+    //             ckedit_init('popupFreeBoardReg', funcUnEscape(freeBoardModfiy.freeBoardContent), false);
+    //             $('#modalFreeBoardReg').css('display', 'block');
+    //         },
+    //         error: function (jqXHR){
+    //             let response = JSON.parse(jqXHR.responseText).message;
+    //             let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
+    //             pf.seinfoAlert.warning('[(#{seinfo.com.msg.00170})] <br> ' + msg); //[조회오류]...
+    //         }
+    //     });
+    // }
+
+            // $('#modalFreeBoardDtlBtnMod').on('click', function (e) {
+            //     $('#modalFreeBoardDetail').css('display', 'none');
+            //     fnModifyFreeBoard(freeBoardDetail.freeboardNo, 'Y');
+            // });
 
     //자유게시판 등록 : 저장
     function registFreeBoard() {
-        if(pf.zzzUtil.isEmpty($("#modalFreeBoardTitle").val())) {
-            pf.seinfoAlert.focus(0, '[(#{seinfo.main.msg.00130})]', $('#modalFreeBoardTitle')); //제목을 입력하세요.
+        const title = $("#modalFreeBoardTitle").val();
+        const freeboardNo = $("#modalFreeBoardNo").val(); // ← 게시글 번호
+    
+        if (pf.zzzUtil.isEmpty(title)) {
+            pf.seinfoAlert.focus(0, '[(#{seinfo.main.msg.00130})]', $('#modalFreeBoardTitle'));
             return;
-        } else if($('#modalFreeBoardTitle').val().length > 100) {
-            var msg = '[(#{seinfo.board.label.00015})]' + '[(#{seinfo.com.msg.00100})]'; //제목 : 입력길이가 한도를 초과하였습니다.
+        } else if (title.length > 100) {
+            var msg = '[(#{seinfo.board.label.00015})]' + '[(#{seinfo.com.msg.00100})]';
             pf.seinfoAlert.focus(0, msg, $('#modalFreeBoardTitle'));
             return;
         }
-
-        // 에디터 HTML 가져오기
-        let editorHtml = config.ckeditInstances['popupFreeBoardReg'].getData();
-
-        // 태그 제거
-        let plainText = $('<div>').html(editorHtml).text();
-
-        if(pf.zzzUtil.isEmpty(plainText)) {
-            pf.seinfoAlert('[(#{seinfo.pps.msg.00020})]'); //제안 내용을 입력하세요.
+        
+        $('#freeBoardContent').val(config.ckeditInstances['popupFreeBoardReg'].getData());
+        let freeBoardContent = $('#freeBoardContent').val();
+        if(pf.zzzUtil.isEmpty(freeBoardContent)) {
+            pf.seinfoAlert('[(#{seinfo.pps.msg.00020})]'); //내용을 입력하세요.
             return;
         }
 
-        if(freeBoardModfiy.freeboardNo) {
-            if(freeBoardModfiy.modifyYn != 'Y') {
-                pf.seinfoAlert.warning('[(#{seinfo.main.msg.00160})]' + ' (modifyYn)'); //권한이 불충분합니다.
-                return;
-            }
-        }
-
+        // 수정&등록 URL 분기
+        let url = freeboardNo ? '/board/freeBoardList/updateFreeBoard' : '/board/freeBoardList/registFreeBoard';
+        // 게시글 번호 있으면 PUT, 없으면 POST
+        let method = freeboardNo ? 'PUT' : 'POST';
+console.log("현재 게시글 번호:", freeboardNo + method);  
         const formData = {
-            freeboardNo : freeBoardModfiy.modifyYn == 'Y' ? freeBoardModfiy.freeboardNo : null,
-            freeBoardTitle: $("#modalFreeBoardTitle").val(),
-            freeBoardContent: plainText,  // 여기서 태그 제거한 텍스트를 넘김
-            modifyYn: freeBoardModfiy.modifyYn
+            freeBoardNo: freeboardNo || null,
+            freeBoardTitle: title,
+            freeBoardContent: freeBoardContent
         };
 
         $.ajax({
-            type: "POST",
-            url: '/board/freeBoardList/registFreeBoard',
+            type: method,
+            url: url,
             contentType: 'application/json',
             data: JSON.stringify(formData),
             success: function (response) {
                 fnInit();
-
-                //저장되었습니다.
                 pf.seinfoAlert.success('[(#{seinfo.com.msg.00010})]', () => {
                     $('#modalFreeBoardReg').css('display', 'none');
-                    reloadFreeBoardList(); //부모창 재조회
+                    window.location.reload();
                 });
             },
             error: function (jqXHR) {
                 fnInit();
-
                 let response = JSON.parse(jqXHR.responseText).message;
                 let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
-                //[저장오류]...
-                pf.seinfoAlert.warning('[(#{seinfo.com.msg.00171})] <br> ' + msg, ()=>{
+                pf.seinfoAlert.warning('[(#{seinfo.com.msg.00171})] <br> ' + msg, () => {
                     $('#modalFreeBoardReg').css('display', 'none');
                 });
             }
         });
     }
-
 
     //초기화
     function fnInit() {

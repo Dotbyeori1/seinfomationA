@@ -130,14 +130,12 @@
 	</insert>
 	
 	<!--자유게시판 글 수정하기-->
-	<update id="updateFreeBoard" parameterType="camelmap">
+	<update id="updateFreeBoard" parameterType="map">
 		update seinfo_freeboard_posts
-		   set  freeboard_title 	= left(#{freeboardTitle}, 100)
-			  , freeboard_content = #{freeboardContent}
-			  , user_id	= #{userId}
-			  , mod_dt 			= now()
-			  , mod_user_id		= #{userId}
-		 where freeboard_no = #{freeboardNo}
+		   set  freeboard_title   = #{freeBoardTitle}
+			  , freeboard_content = #{freeBoardContent}
+			  , mod_dt 			  = now()
+		 where freeboard_no = #{freeBoardNo}
 	</update>
 
 	<!--자유게시판 글 추천 비추천-->
@@ -153,20 +151,35 @@
 		</trim>
 		WHERE freeboard_no = #{freeboardNo}
 	</update>
-	
-	<!--자유게시판 글 추천 중복조회-->
-	<select id="checkUserVoted" parameterType="map" resultType="int">
-		SELECT COUNT(1)
-		FROM seinfo_freeboard_likes
-		WHERE freeboard_no = #{freeboardNo}
-		AND user_id = #{userId}
-	</select>
 
-	<!--자유게시판 글 추천 기록을 insert-->
-	<insert id="insertLikeRecord" parameterType="map">
-    	INSERT INTO seinfo_freeboard_likes (freeboard_no, user_id, like_sort)
-    	VALUES (#{freeboardNo}, #{userId}, #{likeSort})
-	</insert>
+	<!--자유게시판 댓글 추천 비추천-->
+	<update id="increaseCommentLike" parameterType="int">
+		 UPDATE seinfo_freeboard_comments
+		<trim prefix="SET" suffixOverrides=",">
+			<if test='likeSort == "Y"'>
+				like_count = IFNULL(like_count, 0) + 1,
+			</if>
+			<if test='likeSort == "N"'>
+				hate_count = IFNULL(hate_count, 0) + 1,
+			</if>
+		</trim>
+		WHERE comment_no = #{commentNo}
+	</update>
+	
+	<!--자유게시판 대댓글 추천 비추천-->
+	<update id="increaseChildCommentLike" parameterType="int">
+		  UPDATE seinfo_freeboard_comments
+		<trim prefix="SET" suffixOverrides=",">
+			<if test="likeSort == 'Y'">
+				like_count = IFNULL(like_count, 0) + 1,
+			</if>
+			<if test="likeSort == 'N'">
+				hate_count = IFNULL(hate_count, 0) + 1,
+			</if>
+		</trim>
+		WHERE comment_no = #{commentNo}
+		AND parent_no IS NOT NULL
+	</update>
 
 	<!--자유게시판 상세페이지 조회-->
 	<select id="selectFreeBoardDetail" parameterType="camelmap" resultType="camelmap">
@@ -250,16 +263,32 @@
 	<!-- 원댓글 삭제 (원댓글+대댓글 전부 삭제) -->
 	<delete id="deleteFreeBoardCommentWithChild" parameterType="map">
 		DELETE FROM seinfo_freeboard_comments
-		WHERE comment_no = #{commentNo}
-		OR parent_no = #{commentNo}
+		 WHERE comment_no = #{commentNo}
+		    OR parent_no = #{commentNo}
 	</delete>
 
 	<!-- 대댓글만 삭제 -->
 	<delete id="deleteChildComment" parameterType="map">
 		DELETE FROM seinfo_freeboard_comments
-		WHERE comment_no = #{commentNo}
-		AND parent_no IS NOT NULL
+		 WHERE comment_no = #{commentNo}
+	 	   AND parent_no IS NOT NULL
 	</delete>
 
+	<!--자유게시판 댓글 수정-->
+	<update id="updateComment" parameterType="camelmap">
+		UPDATE seinfo_freeboard_comments
+		   SET comment_content = #{commentContent},
+			   mod_dt = NOW()
+		WHERE comment_no = #{commentNo}
+	</update>
+
+	<!--자유게시판 대댓글 수정-->
+	<update id="updateFarentComment" parameterType="map">
+		UPDATE seinfo_freeboard_comments
+		   SET comment_content = #{commentContent},
+			   mod_dt = NOW()
+		WHERE comment_no = #{commentNo}
+		  AND parent_no IS NOT NULL
+	</update>
 
 </mapper>
