@@ -649,8 +649,8 @@ console.log("freeBoardDetail: ", freeBoardDetail);
 
                                 <div style="display: flex; gap: 10px; font-size: initial;">
                                     
-                                    <span id="childCommetLikeCount-${item.commentNo}" onclick="likeChildComment(${item.commentNo})">👍 ${item.likeCount}</span>
-                                    <span id="childCommethateCount-${item.commentNo}" onclick="hateChildComment(${item.commentNo})">👎 ${item.hateCount}</span>
+                                    <span id="childCommetLikeCount-${item.commentNo}" onclick="likeChildComment(${item.commentNo})" style="cursor: pointer;">👍 ${item.likeCount}</span>
+                                    <span id="childCommethateCount-${item.commentNo}" onclick="hateChildComment(${item.commentNo})" style="cursor: pointer; padding-right: 10px; padding-left: 5px;">👎 ${item.hateCount}</span>
                                 </div>
                             </div>
                         </div>
@@ -667,13 +667,20 @@ console.log("freeBoardDetail: ", freeBoardDetail);
         }
 
 
+        /*
+        *
+        * 대댓글 추천 비추천 
+        *
+        */
+        
+        //추천
         function likeChildComment(commentNo) {
-            // 1. 현재 숫자 가져오기
+            
              const commentId = commentNo;
              const text = $(`#childCommetLikeCount-${commentNo}`).text();
              const likeCount = parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
 
-            // 2. 서버에 좋아요 요청 보내기 (선택사항)
+            
             pf.seinfo.ajax({
                 url: '/board/freeBoardList/likeComment',
                 method: 'POST',
@@ -681,21 +688,22 @@ console.log("freeBoardDetail: ", freeBoardDetail);
             }, (response) => {
                 console.log("test");
                 if(response.process_code === '00') {
-                    // 3. 성공 시 숫자 +1
+                    
+                    //성공 시 숫자 +1
                     const newLikeCount = likeCount + 1;
                     $(`#childCommetLikeCount-${commentNo}`).text(`👍 ${newLikeCount}`);
                 }
             });
         }
 
-
+        //비추천
         function hateChildComment(commentNo) {
-            // 1. 현재 숫자 가져오기
+            
              const commentId = commentNo;
              const text = $(`#childCommethateCount-${commentNo}`).text();
              const hateCount = parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
 
-            // 2. 서버에 좋아요 요청 보내기 (선택사항)
+            
             pf.seinfo.ajax({
                 url: '/board/freeBoardList/likeComment',
                 method: 'POST',
@@ -703,7 +711,7 @@ console.log("freeBoardDetail: ", freeBoardDetail);
             }, (response) => {
                 console.log("test");
                 if(response.process_code === '00') {
-                    // 3. 성공 시 숫자 +1
+                    // 성공 시 숫자 +1
                     const newHateCount = hateCount + 1;
                     $(`#childCommethateCount-${commentNo}`).text(`👍 ${newHateCount}`);
                 }
