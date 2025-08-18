@@ -2,6 +2,8 @@ package com.seinfo.seinfomationA.component.board.controller;
 
 import com.seinfo.seinfomationA.component.file.service.TusService;
 import com.seinfo.seinfomationA.util.EncriptUtil;
+import com.seinfo.seinfomationA.util.response.CodeCoreResultList;
+import com.seinfo.seinfomationA.util.response.ResponseEntityUtil;
 import com.seinfo.seinfomationA.component.board.Model.FreeBoardModel;
 import com.seinfo.seinfomationA.component.board.service.FreeBoardService;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,9 +34,7 @@ import java.util.stream.Collectors;
 public class FreeBoardController {
 
     private final FreeBoardService freeBoardService;
-
-    //자유게시판 첨부파일 조회용 : 토큰없이 가능 (upd 2024.04.05)
-    private final TusService tusService;
+    private final ResponseEntityUtil responseEntityUtil;
 
     /**
      * 페이지호출 : 자유게시판 (외부:LRTP)
@@ -106,6 +107,57 @@ public class FreeBoardController {
     }
 
 
+     /**
+     * 자유게시판 댓글 수정
+     */
+    @PostMapping("/updateComment")
+    public ResponseEntity<?> updateComment(@RequestBody Map<String, Object> param) {
+        try {
+            freeBoardService.updateComment(param); // void 메서드 호출
+            return ResponseEntity.ok(Collections.singletonMap("success", true));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(Collections.singletonMap("success", false));
+        }
+    }
+
+    /**
+     * 자유게시판 대댓글 수정
+     */
+    @PostMapping("/updateFarentComment")
+    public ResponseEntity<?> updateFarentComment(@RequestBody Map<String, Object> param) {
+        try {
+            freeBoardService.updateFarentComment(param); // void 메서드 호출
+            return ResponseEntity.ok(Collections.singletonMap("success", true));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(Collections.singletonMap("success", false));
+        }
+    }
+
+    /**
+     * 자유게시판 상세 글 수정
+     */
+   @PutMapping(value = "/updateFreeBoard", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> updateFreeBoard(@RequestBody FreeBoardModel freeBoardModel, BindingResult bindingResult) {
+        Map<String, Object> message = new HashMap<>();
+
+        if (bindingResult.hasErrors()) {
+            FieldError fieldError = bindingResult.getFieldError();
+            if (fieldError != null) {
+                String errorMessage = fieldError.getDefaultMessage();
+                message.put("message", errorMessage);
+            }
+            return ResponseEntity.badRequest().body(message);
+        }
+
+        return freeBoardService.updateFreeBoard(freeBoardModel);
+    }
+
+
+
     /**
      * 자유게시판 상세 댓글 등록
      */
@@ -116,7 +168,7 @@ public class FreeBoardController {
     }
 
     /**
-     * 자유게시판 상세페이지 추천 비추천
+     * 자유게시판 상세페이지 게시글 추천 비추천
      */
     @PostMapping(value = "/likePost", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> likePost(@RequestBody Map<String, Object> param) {
@@ -128,6 +180,21 @@ public class FreeBoardController {
             return ResponseEntity.badRequest().body(errorResult);
         }
     }
+
+     /**
+     * 자유게시판 상세페이지 댓글 추천 비추천
+     */
+    @PostMapping(value = "/likeComment", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> likeComment(@RequestBody Map<String, Object> param) {
+        try {
+            return freeBoardService.likeComment(param);
+        }catch(Exception e){
+            Map<String, Object> errorResult = new HashMap<>();
+            errorResult.put("error", e.getMessage());
+            return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", errorResult);
+        }
+    }
+
 
     /**
      * 자유게시판 입력 : 팝업화면
@@ -147,25 +214,7 @@ public class FreeBoardController {
         return freeBoardService.registFreeBoard(freeBoardModel);
     }
 
-    // //자유게시판 첨부파일 조회용 : 토큰없이 가능
-    // @PostMapping(value = "/mfileGroupInfo", produces = MediaType.APPLICATION_JSON_VALUE)
-    // public ResponseEntity<?> getMfileGroupInfo(@RequestBody Map<String, Object> data) throws Exception {
-    //     return tusService.getMfileGroupInfo(data);
-    // }
-
-    // //첨부팡리 목록 가져오기 - 자유게시판 첨부파일 다운용 : 토큰없이 가능
-    // @PostMapping(value = "/mfilePermit", produces = MediaType.APPLICATION_JSON_VALUE)
-    // public ResponseEntity<?> mfilePermit(@RequestBody Map<String, Object> data) throws Exception {
-    //     return tusService.getMfileDownInfo(data);
-    // }
-
-    // //파일 다운로드 API - 자유게시판 첨부파일 다운용 : 토큰없이 가능
-    // @GetMapping(path = "/filedownload")
-    // public ResponseEntity<?> getPrivateFileDown(HttpServletResponse response, @RequestParam String mfileDownId) throws Exception{
-    //     Map<String, Object> param = new HashMap<>();
-    //     param.put("mfileDownId", mfileDownId);
-    //     return tusService.getFileDown(response, param);
-    // }
+    
 
         /**
      * 복호화

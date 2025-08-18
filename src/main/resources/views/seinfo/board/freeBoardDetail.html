@@ -167,7 +167,7 @@
 
                 <section class="post-content-area" style="margin-bottom: 20px; font-weight: normal;">
                     <div>
-                         <td class="text-left">[[${freeBoardDetail['freeboardContent']}]]</td><!--내용-->
+                         <td class="text-left" th:utext="${freeBoardDetail['freeboardContent']}"></td><!--내용-->
                     </div>
                 </section>
 
@@ -185,8 +185,17 @@
                 </section>
                 
                 <!-- 글 수정/삭제 버튼 -->
-                <div style="text-align: right; margin-bottom: 5px;">
-                    <button style="margin-right: 10px;">수정</button>
+                <div style="text-align: right; margin-bottom: 5px;"
+                    th:if="${#authentication.name == freeBoardDetail.userId}">
+                    <!-- 수정 버튼 -->
+                    <button 
+                        type="button"
+                        th:attr="onclick=|openModifyFreeBoard('${freeBoardDetail.freeboardNo}')|"
+                        style="margin-right: 10px;">
+                        수정
+                    </button>
+
+                    
                     <button 
                         type="button"
                         th:attr="onclick=|deletePost('${freeBoardDetail.freeboardNo}')|"
@@ -227,16 +236,29 @@
                         <!-- 댓글 내용 + 좋아요/싫어요 -->
                         <tr>
                             <td colspan="2">
-                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; width: 100%;">
                                     <!-- 댓글 내용 -->
-                                    <div style=" font-weight: normal;">
-                                        <span th:text="${list['commentContent']}"></span>
+                                    <div style=" font-weight: normal; flex: 1;">
+                                        <div th:id="'comment-content-'+${list['commentNo']}" style="font-weight: normal; width: 100%; word-break: break-word;">
+                                            [[${list.commentContent}]]
+                                        </div>
                                     </div>
 
                                     <!-- 좋아요 / 싫어요 -->
                                     <div style="white-space: nowrap;">
-                                        <span>👍 <span th:text="${list['likeCount']}"></span></span>&nbsp;&nbsp;
-                                        <span>👎 <span th:text="${list['hateCount']}"></span></span>
+                                        <!-- 추천 버튼 -->
+                                        <span class="like-button-comment"
+                                            th:data-comment-id="${list['commentNo']}"
+                                            style="cursor: pointer;">
+                                            👍 <span th:id="'comment-like-count-'+${list['commentNo']}" th:text="${list['likeCount']}"></span>
+                                        </span>&nbsp;&nbsp;
+
+                                        <!-- 비추천 버튼 -->
+                                        <span class="hate-button-comment"
+                                            th:data-comment-id="${list['commentNo']}"
+                                            style="cursor: pointer;">
+                                            👎 <span th:id="'comment-hate-count-'+${list['commentNo']}" th:text="${list['hateCount']}"></span>
+                                        </span>&nbsp;&nbsp;
                                     </div>
                                 </div>
                             </td>
@@ -290,13 +312,15 @@
                                     </div>
 
                                     <!-- 오른쪽: 수정 / 삭제 버튼 -->
-                                    <div style="display: flex; gap: 8px;">
+                                    <div th:id="'comment-buttons-'+${list.commentNo}" data-type="parent" style="display: flex; gap: 8px;">
                                         <button type="button"
-                                                onclick="editComment([[${list.commentNo}]])"
+                                                th:if="${#authentication.name == list.userId}"
+                                                th:onclick="'editComment(' + ${list.commentNo} + ')'"
                                                 style="background-color: #f0f0f0; border: 1px solid #ccc; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">
                                             수정
                                         </button>
                                         <button type="button"
+                                                th:if="${#authentication.name == list.userId}"
                                                 th:onclick="'deleteComment(' + ${list.commentNo} + ')'"
                                                 style="background-color: #ffecec; border: 1px solid #ff9999; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">
                                             삭제
@@ -319,11 +343,13 @@
         </div>
     </main>
 
+    <div th:replace="~{seinfo/board/popupFreeBoardRegForm :: popup01View}"></div>
     <!-- <div th:replace="~{seinfo/request/popupQuestionCont :: popup01View}"></div> -->
 </th:block>
 
 <th:block layout:fragment="html_js">
-
+    <script  type="text/javascript" th:src="@{/static/seinfo/js/lib/uploadAdapter.js}"></script>
+    <script th:replace="~{seinfo/board/popupFreeBoardRegForm :: popup01Js}"></script>
      <script type="text/javascript" th:inline="javascript">
         const paginationImages = {
             first: /*[[ @{/static/seinfo/img/icon-pagination-first.svg}]]*/ '',
@@ -350,6 +376,31 @@
         //자유게시판 상세페이지 다시 불러오기
         function reloadFreeBoardList() {
 
+            $.ajax({
+                type: "POST",
+                url: '/board/freeBoardList/reloadFreeBoardDetail',
+                data: JSON.stringify({freeboardNo : freeBoardDetail.freeboardNo}),
+                contentType: 'application/json',
+                success: function (response) {
+                    freeBoardDetail = response.freeBoardDetail;
+                    commentList = response.commentList;
+                    $.each (commentList, (index, item) => {
+                        $(`#comment-like-count-${item.commentNo}`).text(`${item.likeCount}`);
+                        $(`#comment-hate-count-${item.commentNo}`).text(`${item.hateCount}`);
+                    });
+                    $('#like-count').text(freeBoardDetail.likeCount);
+                    $('#hate-count').text(freeBoardDetail.hateCount);
+                },
+                error: function (jqXHR) {
+                    let response = JSON.parse(jqXHR.responseText).message;
+                    let msg = pf.zzzUtil.strNvlChange(response, jqXHR.responseJSON.process_msg);
+                    pf.seinfoAlert.warning('[(#{seinfo.com.msg.00170})] <br> '+ msg);//[조회오류]....
+                }
+            });
+        }
+
+        //자유게시판 원댓글 다시 불러오기
+        function reloadCommentList() {
             $.ajax({
                 type: "POST",
                 url: '/board/freeBoardList/reloadFreeBoardDetail',
@@ -404,7 +455,7 @@
                 hateCount: freeBoardComment.hateCount,
                 modDt: freeBoardComment.modDt,
                 regDt: freeBoardComment.regDt,
-                userId: freeBoardDetail.userId
+                userId: pf.token().USER_ID
             };
 
             $.ajax({
@@ -432,42 +483,9 @@
             });
         }
 
-        //목록 그리드 동적처리 : date bind
-        // function renderTableData() {
-        //     freeBoardList.forEach(freeBoardDetail => {
-        //         if(tmpToken && freeBoardDetail.userId === tmpToken.USER_ID){
-        //             freeBoardDetail.modifyYn = 'Y';
-        //         }else {
-        //             freeBoardDetail.modifyYn = 'N';
-        //         }
-        //         freeBoardDetail.freeboardTitle = pf.seinfoComUtil.sliceText(freeBoardDetail.freeboardTitle, 56);
-        //     });
-
-        //     let tbody = $('#freeBoardList tbody');
-        //     tbody.empty();
-
-        //     $.each(freeBoardList, function (index, freeBoardDetail) {
-        //         let row = `
-        //             <tr>
-        //                 <td class="text-center">${freeBoardDetail.regDt}</td>
-        //                 <td class="text-left">
-        //                     <button style="font-weight: 500;" onclick="moveView('${freeBoardDetail.freeboardNo}')">
-        //                         ${freeBoardDetail.freeboardTitle}
-        //                     </button>
-        //                 </td>
-        //                 <td class="text-center">${freeBoardDetail.userId}</td>
-        //                 <td class="text-center">${freeBoardDetail.likeCount}</td>
-        //                 <td class="text-center">${freeBoardDetail.hateCount}</td>
-        //                 <td class="text-center">${freeBoardDetail.inquireCnt}</td>
-        //             </tr>
-        //         `;
-        //         tbody.append(row);
-        //     });
-        // }
-//console.log("farentcommentList: ",farentcommentList);
 console.log("freeBoardDetail: ", freeBoardDetail);
 
-        //추천 비추천 버튼 클릭시 
+        // 게시글 추천 비추천 버튼 클릭시 
         $(document).ready(function () {
             $('#like-button').on('click', function () {
                 const postId = $(this).data('post-id'); 
@@ -505,7 +523,6 @@ console.log("freeBoardDetail: ", freeBoardDetail);
             });
         }); 
 
-        
 
         //목록 그리드 하단 페이지 처리
         function renderPagination(pageResult) {
@@ -589,7 +606,7 @@ console.log("freeBoardDetail: ", freeBoardDetail);
         }
 
         //자유게시판 상세페이지 댓글보기 버튼 클릭시 대댓글 조회
-       function toggleChildComments(parentNo) {
+        function toggleChildComments(parentNo) {
             const targetTr = document.querySelector(`#addCommentList_${parentNo}`);
             const toggleBtn = document.querySelector(`#toggle-btn-${parentNo}`);
 
@@ -617,19 +634,28 @@ console.log("freeBoardDetail: ", freeBoardDetail);
                                 <span style="font-weight: bold;">${item.userId}</span>
                                 <span style="margin-left: auto;">${item.regDt}</span>
                             </div>
-                            <div style="margin-left: 20px; display: flex; justify-content: space-between;">
-                                <div>${item.commentContent}</div>
-                                <div>
-                                    <span>👍 ${item.likeCount}</span>
-                                    <span style="margin-left: 10px;">👎 ${item.hateCount}</span>
+                            
+                            <div id="child-comment-content-${item.commentNo}" 
+                                style="margin-left: 20px; margin-bottom: 5px;">
+                                ${item.commentContent}
+                            </div>
+
+                            <div style="margin-left: 20px; margin-top: 5px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center;">
+                                
+                                <div style="display: flex; gap: 8px;">
+                                    <button id="add-comment-edit-${item.commentNo}" onclick="farentEditComment(${item.commentNo})">수정</button>
+                                    <button id="delete-comment-edit-${item.commentNo}" onclick="deleteParentComment(${item.commentNo})">삭제</button>
+                                </div>
+
+                                <div style="display: flex; gap: 10px; font-size: initial;">
+                                    
+                                    <span id="childCommetLikeCount-${item.commentNo}" onclick="likeChildComment(${item.commentNo})">👍 ${item.likeCount}</span>
+                                    <span id="childCommethateCount-${item.commentNo}" onclick="hateChildComment(${item.commentNo})">👎 ${item.hateCount}</span>
                                 </div>
                             </div>
-                            <div style="margin-left: 20px; margin-top: 5px;">
-                                <button onclick="farentEditComment(${item.commentNo})">수정</button>
-                                <button onclick="deleteParentComment(${item.commentNo})">삭제</button>
-                            </div>
                         </div>
-                    `;
+
+                    `; 
                 });
 
                 html += `</td>`;
@@ -639,6 +665,93 @@ console.log("freeBoardDetail: ", freeBoardDetail);
                 toggleBtn.textContent = '댓글 숨기기';
             });
         }
+
+
+        function likeChildComment(commentNo) {
+            // 1. 현재 숫자 가져오기
+             const commentId = commentNo;
+             const text = $(`#childCommetLikeCount-${commentNo}`).text();
+             const likeCount = parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
+
+            // 2. 서버에 좋아요 요청 보내기 (선택사항)
+            pf.seinfo.ajax({
+                url: '/board/freeBoardList/likeComment',
+                method: 'POST',
+                data: { commentNo: commentId, likeSort: "Y" }
+            }, (response) => {
+                console.log("test");
+                if(response.process_code === '00') {
+                    // 3. 성공 시 숫자 +1
+                    const newLikeCount = likeCount + 1;
+                    $(`#childCommetLikeCount-${commentNo}`).text(`👍 ${newLikeCount}`);
+                }
+            });
+        }
+
+
+        function hateChildComment(commentNo) {
+            // 1. 현재 숫자 가져오기
+             const commentId = commentNo;
+             const text = $(`#childCommethateCount-${commentNo}`).text();
+             const hateCount = parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
+
+            // 2. 서버에 좋아요 요청 보내기 (선택사항)
+            pf.seinfo.ajax({
+                url: '/board/freeBoardList/likeComment',
+                method: 'POST',
+                data: { commentNo: commentId, likeSort: "Y" }
+            }, (response) => {
+                console.log("test");
+                if(response.process_code === '00') {
+                    // 3. 성공 시 숫자 +1
+                    const newHateCount = hateCount + 1;
+                    $(`#childCommethateCount-${commentNo}`).text(`👍 ${newHateCount}`);
+                }
+            });
+        }
+
+
+        // 댓글 추천 비추천 버튼 클릭시 
+        $(document).ready(function () {
+            // 추천
+            $(document).on('click', '.like-button-comment', function () {
+                const commentId = $(this).data('comment-id');
+                console.log('추천 commentId:', commentId);
+
+                $.ajax({
+                    url: '/board/freeBoardList/likeComment',
+                    type: "POST",
+                    data: JSON.stringify({ commentNo: commentId, likeSort: "Y" }),
+                    contentType: 'application/json',
+                    success: function (response) {
+                         if(response.process_code == '00') reloadFreeBoardList(); // 여기가 이제 동작해야 합니다.
+                    },
+                    error: function () {
+                        alert('추천 실패');
+                    }
+                });
+            });
+
+            // 비추천
+            $(document).on('click', '.hate-button-comment', function () {
+                const commentId = $(this).data('comment-id');
+                console.log('비추천 commentId:', commentId);
+
+                $.ajax({
+                    url: '/board/freeBoardList/likeComment',
+                    type: "POST",
+                    data: JSON.stringify({ commentNo: commentId, likeSort: "N" }),
+                    contentType: 'application/json',
+                    success: function (response) {
+                        if(response.process_code == '00') reloadFreeBoardList();
+                    },
+                    error: function () {
+                        alert('비추천 실패');
+                    }
+                });
+            });
+        });
+
 
         //댓글 삭제버튼 클릭시(대댓글도 삭제)
         function deleteComment(commentNo) {
@@ -685,6 +798,159 @@ console.log("freeBoardDetail: ", freeBoardDetail);
             });
         }
 
+        // 댓글 수정 폼 열기
+        function editComment(commentNo) {
+            const $contentDiv = $(`#comment-content-${commentNo}`);
+            const originalContent = $contentDiv.text().trim();
+
+            // 이미 수정폼이 열려있으면 중복 생성 방지
+            if ($(`#edit-form-${commentNo}`).length) return;
+
+            const safeOriginalContent = originalContent.replace(/`/g, '\\`');
+
+            const editFormHtml = `
+                <div id="edit-form-${commentNo}">
+                 <textarea id="edit-textarea-${commentNo}" 
+                  style="width: 100%; height: 80px; padding: 10px; box-sizing: border-box; font-size: 1rem;">${originalContent}</textarea>
+                    <div style="font-size: 0.9rem;">
+                        <button onclick="submitEditedComment(${commentNo})">수정</button>
+                        <button onclick="cancelEditComment(${commentNo}, \`${safeOriginalContent}\`)">취소</button>
+                    </div>
+                </div>
+            `;
+
+            $contentDiv.html(editFormHtml);
+
+            // 버튼 div 선택
+           // const $btnDiv = $(`#comment-buttons-${commentNo}`);
+           $(`#comment-buttons-${commentNo}`).hide();
+        }
+
+
+        // 댓글 수정 버튼 클릭 시
+        function submitEditedComment(commentNo) {
+            const newContent = document.getElementById(`edit-textarea-${commentNo}`).value.trim();
+
+            if (!newContent) {
+                alert("댓글 내용을 입력해주세요.");
+                return;
+            }
+            // if(regUserId !== pf.token().USER_ID) {
+            //     $("butoon43243").css('display', none).attr('disabled', true);
+            // }
+
+            // Ajax 요청 보내기 
+            pf.seinfoAlert.confirm('댓글을 수정하시겠습니까?', () => {
+                pf.seinfo.ajax({
+                    url: '/board/freeBoardList/updateComment', 
+                    method: 'POST',
+                    data: {
+                        commentNo: commentNo,
+                        commentContent: newContent,
+                    }
+                }, function(response) {
+                    if (response.success) {
+                        const contentDiv = document.getElementById(`comment-content-${commentNo}`);
+                        contentDiv.innerHTML = `<span>${newContent}</span>`;
+                        $(`#comment-buttons-${commentNo}`).show();
+                        //location.reload();
+                    } else {
+                        pf.seinfoAlert.success('댓글 수정에 실패했습니다.', () => {
+                        location.reload();
+                    });
+                    }
+                });
+            });
+             
+        }
+
+        // 수정 취소 버튼 클릭 시 원래 내용 복구
+        function cancelEditComment(commentNo, originalContent) {
+            const contentDiv = document.getElementById(`comment-content-${commentNo}`);
+            contentDiv.innerHTML = `<span>${originalContent}</span>`;
+
+            $(`#comment-buttons-${commentNo}`).show();
+        }
+
+
+        function farentEditComment(commentNo) {
+            const $contentDiv = $(`#child-comment-content-${commentNo}`);
+            const originalContent = $contentDiv.text().trim();
+
+            $(`#add-comment-edit-${commentNo}`).css('display', 'none').attr('disabled', true);
+            $(`#delete-comment-edit-${commentNo}`).css('display', 'none').attr('disabled', true);
+
+            if ($(`#edit-form-${commentNo}`).length) return;
+
+            const safeOriginalContent = originalContent.replace(/`/g, '\\`');
+
+            const editFormHtml = `
+                <div id="edit-form-${commentNo}">
+                    <textarea id="child-edit-textarea-${commentNo}" 
+                        style="width: 100%; height: 80px; padding: 10px; box-sizing: border-box; font-size: 1rem;">${originalContent}</textarea>
+                    <div style="font-size: 0.8rem; margin-top: 5px;">
+                        <button onclick="submitEditedFarentComment(${commentNo})">수정</button>
+                        <button onclick="cancelEditFarentComment(${commentNo}, \`${safeOriginalContent}\`)">취소</button>
+                    </div>
+                </div>
+            `;
+
+            $contentDiv.html(editFormHtml);
+        }
+
+
+        //댓글 수정하기 
+        function submitEditedFarentComment(commentNo) {
+            const newContent = document.getElementById(`child-edit-textarea-${commentNo}`).value.trim();
+
+            if (!newContent) {
+                alert("댓글 내용을 입력해주세요.");
+                return;
+            }
+
+            pf.seinfoAlert.confirm('댓글을 수정하시겠습니까?', () => {
+                pf.seinfo.ajax({
+                    url: '/board/freeBoardList/updateFarentComment',  // 서버 API 주소 확인 필요
+                    method: 'POST',
+                    data: {
+                        commentNo: commentNo,
+                        commentContent: newContent,
+                    }
+                }, function(response) {
+                    if (response.success) {
+                        $(`#child-comment-content-${commentNo}`).text(`${newContent}`);
+                        $(`#add-comment-edit-${commentNo}`).css('display', 'block').attr('disabled', false);
+                        $(`#delete-comment-edit-${commentNo}`).css('display', 'block').attr('disabled', false);
+                    } else {
+                        pf.seinfoAlert.success('댓글 수정에 실패했습니다.', () => {
+                            location.reload();
+                        });
+                    }
+                });
+            });
+        }
+
+        function cancelEditFarentComment(commentNo, originalContent) {
+            const contentDiv = document.getElementById(`child-comment-content-${commentNo}`);
+            contentDiv.innerHTML = `<span>${originalContent}</span>`;
+        }
+
+        //버튼클릭 : 수정하기
+        // 전역에서 접근 가능하도록 window에 붙이기
+        window.openModifyFreeBoard = function() {
+            // 팝업 열기
+            $('#modalFreeBoardReg').css('display', 'block');
+
+            // 제목 세팅
+            $('#modalFreeBoardTitle').val(freeBoardDetail.freeboardTitle);
+
+            // 내용 세팅 (에디터 초기화)
+            ckedit_init('popupFreeBoardReg', freeBoardDetail.freeboardContent, false);
+
+            // 글 번호를 data로 저장 (저장 시 참고)
+            $('#modalFreeBoardNo').val(freeBoardDetail.freeboardNo); 
+        };
+
 
 
         $(() => {
@@ -707,22 +973,22 @@ console.log("freeBoardDetail: ", freeBoardDetail);
             fnInputSetPlaceholder();
 
 
-            //버튼 클릭: 등록하기 (자유게시판 입력합업 호출 > 입력모드)
-            $('#regFreeBoardBtn').on('click', function (e) {
-                e.preventDefault();
-                if(!adminYn) {
-                    pf.seinfoAlert.warning('[(#{seinfo.main.msg.00150})]'); //권한이 불충분합니다.
-                    return;
-                }
+            // //버튼 클릭: 등록하기 (자유게시판 입력합업 호출 > 입력모드)
+            // $('#regFreeBoardBtn').on('click', function (e) {
+            //     e.preventDefault();
+            //     if(!adminYn) {
+            //         pf.seinfoAlert.warning('[(#{seinfo.main.msg.00150})]'); //권한이 불충분합니다.
+            //         return;
+            //     }
 
-                //첨부파일 초기화
-                fileUpDown.uploadInit();
-                fileUpDown.initWrite();
+            //     //첨부파일 초기화
+            //     fileUpDown.uploadInit();
+            //     fileUpDown.initWrite();
 
-                $("#modalFreeBoardTitle").val('');
-                ckedit_init('popupFreeBoardReg', '', false);
-                $('#modalFreeBoardReg').css('display', 'block');
-            });
+            //     $("#modalFreeBoardTitle").val('');
+            //     ckedit_init('popupFreeBoardReg', '', false);
+            //     $('#modalFreeBoardReg').css('display', 'block');
+            // });
 
             //클릭 이벤트 (페이지 이동)
             $(document).on("click", ".pagination button", function (e) {

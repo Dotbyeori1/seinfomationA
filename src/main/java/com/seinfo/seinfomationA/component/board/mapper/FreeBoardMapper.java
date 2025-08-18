@@ -2,6 +2,8 @@ package com.seinfo.seinfomationA.component.board.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 
+import com.seinfo.seinfomationA.component.board.Model.FreeBoardModel;
+
 import java.util.List;
 import java.util.Map;
 
@@ -32,9 +34,16 @@ public interface FreeBoardMapper {
 
     void deleteFreeBoardPost(Map<String, Object> param); //자유게시판 게시글 삭제
 
-    void updateFreeBoardDetailLike(Map<String, Object> param); // 좋아요 싫어요 업데이트
-    
-    int insertFreeBoardComment(Map<String, Object> param); // 댓글 등록
+    void updateFreeBoardDetailLike(Map<String, Object> param); // 자유게시판 좋아요 싫어요 업데이트
 
+    void increaseCommentLike(Map<String, Object> param); // 원댓글 좋아요 싫어요 업데이트
+
+    void increaseChildCommentLike(Map<String, Object> param); // 대댓글 좋아요 싫어요 업데이트
+    
+    int insertFreeBoardComment(Map<String, Object> param); // 원댓글 등록 
+
+    void updateComment(Map<String, Object> param); // 원댓글 수정  
+
+    void updateFarentComment(Map<String, Object> param); // 대댓글 수정
 
 }
