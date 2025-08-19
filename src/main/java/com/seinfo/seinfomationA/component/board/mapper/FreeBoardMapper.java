@@ -34,16 +34,24 @@ public interface FreeBoardMapper {
 
     void deleteFreeBoardPost(Map<String, Object> param); //자유게시판 게시글 삭제
 
-    void updateFreeBoardDetailLike(Map<String, Object> param); // 자유게시판 좋아요 싫어요 업데이트
+    void updateFreeBoardDetailLike(Map<String, Object> param); // 자유게시판 추천 비추천 
 
-    void increaseCommentLike(Map<String, Object> param); // 원댓글 좋아요 싫어요 업데이트
+    void increaseCommentLike(Map<String, Object> param); // 원댓글 추천 비추천
 
-    void increaseChildCommentLike(Map<String, Object> param); // 대댓글 좋아요 싫어요 업데이트
+    void increaseChildCommentLike(Map<String, Object> param); // 대댓글 추천 비추천 
     
     int insertFreeBoardComment(Map<String, Object> param); // 원댓글 등록 
 
     void updateComment(Map<String, Object> param); // 원댓글 수정  
 
     void updateFarentComment(Map<String, Object> param); // 대댓글 수정
+
+    Map<String, Object> selectFreeBoardLikeByUser(Map<String, Object> param); // 게시글 기존 유저 추천 여부
+
+    void insertFreeBoardLike(Map<String, Object> param); // 게시글 최초 추천/비추천
+
+    void updateFreeBoardLike(Map<String, Object> param); // 게시글 추천 상태 변경
+
+    void deleteFreeBoardLike(Map<String, Object> param); // 게시글 추천/비추천 취소
 
 }
