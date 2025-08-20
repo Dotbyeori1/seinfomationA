@@ -486,52 +486,44 @@
 
         // 게시글 추천 비추천 버튼 클릭시 
         $(document).ready(function () {
-            $('#like-button').on('click', function () {
-                const postId = $(this).data('post-id'); 
-                const text = $('#like-count').text();
-                const likeCount = parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
-
-            $.ajax({
-                    url: '/board/freeBoardList/likePost',
-                    type: "POST",
-                    data : JSON.stringify({freeboardNo : postId, likeSort : "Y"}),
-                    contentType: 'application/json',
-                    success: function (response) {
-                        if(response.process_code === '00') {        
-                            //성공 시 숫자 +1
-                            const newLikeCount = likeCount + 1;
-                            $('#like-count').text(`${newLikeCount}`);
-                        }
-                    },
-                    error: function () {
-                        alert('추천 실패');
-                    }
-                });
-            });
-
-            $('#hate-button').on('click', function () {
-                const postId = $(this).data('post-id');
-                const text = $('#hate-count').text();
-                const hateCount = parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
+            function handleLikeDislike(type) {
+                const isLike = type === 'like';
+                const $button = isLike ? $('#like-button') : $('#hate-button');
+                const $countSpan = isLike ? $('#like-count') : $('#hate-count');
+                const postId = $button.data('post-id');
+                const count = parseInt($countSpan.text(), 10) || 0;
 
                 $.ajax({
                     url: '/board/freeBoardList/likePost',
-                    type: "POST",
-                    data : JSON.stringify({freeboardNo : postId, likeSort : "N"}),
+                    type: 'POST',
                     contentType: 'application/json',
+                    data: JSON.stringify({
+                        freeboardNo: postId,
+                        likeSort: isLike ? 'Y' : 'N'
+                    }),
                     success: function (response) {
-                         if(response.process_code === '00') {   
-                            //성공 시 숫자 +1
-                            const newLikeCount = hateCount + 1;
-                            $('#hate-count').text(`${newLikeCount}`);
-                         }
+                        if (response.process_code === '00') {
+                            // 서버로부터 좋아요/싫어요 여부를 다시 받아서 상태 업데이트하는 게 더 안정적
+                            location.reload(); // 또는 새 카운트/상태만 부분 업데이트
+                        } else {
+                            alert('처리 실패: ' + response.process_msg);
+                        }
                     },
                     error: function () {
-                        alert('비추천 실패');
+                        alert('에러 발생');
                     }
                 });
+            }
+
+            $('#like-button').on('click', function () {
+                handleLikeDislike('like');
             });
-        }); 
+
+            $('#hate-button').on('click', function () {
+                handleLikeDislike('dislike');
+            });
+        });
+
 
 
         //목록 그리드 하단 페이지 처리

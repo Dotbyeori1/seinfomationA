@@ -138,19 +138,70 @@
 		 where freeboard_no = #{freeBoardNo}
 	</update>
 
-	<!--자유게시판 글 추천 비추천-->
-	<update id="updateFreeBoardDetailLike" parameterType="camelmap">
+	
+
+	<!-- 기존 추천 여부 조회 -->
+	<select id="selectFreeBoardLikeByUser" resultType="map">
+		SELECT like_sort
+		FROM seinfo_freeboard_likes
+		WHERE freeboard_no = #{freeboardNo} AND user_id = #{userId}
+	</select>
+
+	<!-- 추천 기록 삽입 -->
+	<insert id="insertFreeBoardLike" parameterType="map">
+		INSERT INTO seinfo_freeboard_likes (freeboard_no, user_id, like_sort)
+		VALUES (#{freeboardNo}, #{userId}, #{likeSort})
+	</insert>
+
+	<!-- 추천 상태 수정 (Y <-> N) -->
+	<update id="updateFreeBoardLike" parameterType="map">
+		UPDATE seinfo_freeboard_likes
+		SET like_sort = #{likeSort}, created_at = NOW()
+		WHERE freeboard_no = #{freeboardNo} AND user_id = #{userId}
+	</update>
+
+	<!-- 추천/비추천 취소 -->
+	<delete id="deleteFreeBoardLike" parameterType="map">
+		DELETE FROM seinfo_freeboard_likes
+		WHERE freeboard_no = #{freeboardNo} AND user_id = #{userId}
+	</delete>
+
+	<!-- 게시글 테이블 업데이트 -->
+	<update id="updateFreeBoardDetailLike" parameterType="map">
 		UPDATE seinfo_freeboard_posts
-		<trim prefix="SET" suffixOverrides=",">
+		<set>
 			<if test='likeSort == "Y"'>
-				like_count = like_count + 1,
+				<choose>
+					<when test="cancel == true">
+						like_count = like_count - 1,
+					</when>
+					<when test="change == true">
+						like_count = like_count + 1,
+						hate_count = hate_count - 1,
+					</when>
+					<otherwise>
+						like_count = like_count + 1,
+					</otherwise>
+				</choose>
 			</if>
 			<if test='likeSort == "N"'>
-				hate_count = hate_count + 1,
+				<choose>
+					<when test="cancel == true">
+						hate_count = hate_count - 1,
+					</when>
+					<when test="change == true">
+						hate_count = hate_count + 1,
+						like_count = like_count - 1,
+					</when>
+					<otherwise>
+						hate_count = hate_count + 1,
+					</otherwise>
+				</choose>
 			</if>
-		</trim>
+		</set>
 		WHERE freeboard_no = #{freeboardNo}
 	</update>
+
 
 	<!--자유게시판 댓글 추천 비추천-->
 	<update id="increaseCommentLike" parameterType="int">
@@ -165,6 +216,7 @@
 		</trim>
 		WHERE comment_no = #{commentNo}
 	</update>
+	
 	
 	<!--자유게시판 대댓글 추천 비추천-->
 	<update id="increaseChildCommentLike" parameterType="int">

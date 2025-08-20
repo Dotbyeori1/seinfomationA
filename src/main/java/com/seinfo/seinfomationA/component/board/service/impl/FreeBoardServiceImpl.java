@@ -145,37 +145,42 @@ public class FreeBoardServiceImpl implements FreeBoardService {
     @Override
     @Transactional
     public ResponseEntity<?> likePost(Map<String, Object> param) throws Exception {
-
-        HttpSession httpSession = request.getSession();
         String postNo = String.valueOf(param.get("freeboardNo"));
+        String likeSort = String.valueOf(param.get("likeSort")); // "Y" or "N"
         String userId = SecurityContextHolder.getContext().getAuthentication().getName();
 
-        // 세션에서 추천/비추천한 게시글 번호 목록을 가져옴
-        Set<String> likedPostNos = (Set<String>) httpSession.getAttribute("likedPostNos");
+        // 기존 기록 확인
+        Map<String, Object> checkParam = new HashMap<>();
+        checkParam.put("freeboardNo", postNo);
+        checkParam.put("userId", userId);
 
-        if (likedPostNos == null) {
-            likedPostNos = new HashSet<>();
-        }
+        Map<String, Object> existing = freeBoardMapper.selectFreeBoardLikeByUser(checkParam);
 
-        try {
-            // 게시글 번호가 목록에 없으면 처리 가능
-            if (!likedPostNos.contains(postNo)) {
-                // 추천 또는 비추천 처리
+        if (existing == null) {
+            // 최초 추천/비추천
+            param.put("userId", userId);
+            freeBoardMapper.insertFreeBoardLike(param);
+            freeBoardMapper.updateFreeBoardDetailLike(param);
+        } else {
+            String existingSort = String.valueOf(existing.get("like_sort"));
+
+            if (existingSort.equals(likeSort)) {
+                // 같은 버튼 두 번 누름 → 취소
+                freeBoardMapper.deleteFreeBoardLike(checkParam);
+                param.put("cancel", true);
                 freeBoardMapper.updateFreeBoardDetailLike(param);
-
-                // 세션에 추천한 게시글 번호 저장
-                likedPostNos.add(postNo);
-                httpSession.setAttribute("likedPostNos", likedPostNos);
             } else {
-                return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", "fail");
+                // 다른 버튼 누름 → 상태 변경
+                param.put("userId", userId);
+                freeBoardMapper.updateFreeBoardLike(param); // UPDATE like_sort
+                param.put("change", true);
+                freeBoardMapper.updateFreeBoardDetailLike(param);
             }
-        } catch (Exception e) {
-            log.error("likePost >>>>>>> {}", e.getMessage());
-            throw new RuntimeException("좋아요/싫어요 업데이트 중 오류 발생");
         }
 
         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "success");
     }
+
 
     /**
      * 자유게시판 원댓글 추천 비추천 
