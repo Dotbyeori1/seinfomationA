@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.seinfo.seinfomationA.component.admin.mapper.ManageTeamMapper">
+    <select id="selectTeamListForAdmin" resultType="camelmap">
+        SELECT /* com.seinfo.seinfomationA.component.admin.mapper.ManageTeamMapper.selectTeamListForAdmin */
+              user_email
+            , user_phone
+            , user_nm
+            , user_role
+            , user_uid
+         FROM seinfo_vendor_manager
+        WHERE user_role = 'EMPLOYEE'
+            <if test='userNm != null'>
+                AND user_nm LIKE CONCAT('%', #{userNm}, '%')
+            </if>
+            <if test='userPhone != null'>
+                AND user_phone LIKE CONCAT('%', #{userPhone}, '%')
+            </if>
+            <if test='userEmail != null'>
+                AND user_email LIKE CONCAT('%', #{userEmail}, '%')
+            </if>
+            <if test='userRole != null'>
+                AND user_role LIKE CONCAT('%', #{userRole}, '%')
+            </if>
+    </select>
+
+    <insert id="InsertSaveData" parameterType="list">
+        INSERT INTO /* com.seinfo.protoA.component.admin.mapper.ManageTeamMapper.InsertSaveData */
+            seinfo_vendor_manager
+           (
+                 user_uid
+               , user_nm
+               , user_phone
+               , user_email
+               , user_role
+               , reg_user_id
+               , reg_dt
+               , company_no
+           )
+            VALUES
+            <foreach collection="list" item="item" index="index" separator=",">
+           (
+                 #{item.userUid}
+               , #{item.userNm}
+               , #{item.userPhone}
+               , #{item.userEmail}
+               , #{item.userRole}
+               , 'test'
+               , now()
+               , '1234234234'
+            )
+            </foreach>
+            ON DUPLICATE KEY UPDATE
+            user_nm = VALUES(user_nm)
+           ,user_phone = VALUES(user_phone)
+           ,user_role = VALUES(user_role)
+           ,user_email = VALUES(user_email)
+           ,mod_dt = now()
+           ,mod_user_id = 'testest'
+    </insert>
+
+    <delete id="deleteData" parameterType="camelmap">
+        DELETE FROM seinfo_vendor_manager WHERE user_uid = #{userUid}
+    </delete>
+</mapper>

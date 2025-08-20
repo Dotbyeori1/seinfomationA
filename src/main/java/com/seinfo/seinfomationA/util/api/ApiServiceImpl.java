@@ -64,7 +64,7 @@ public class ApiServiceImpl implements ApiService {
             MimeMessage message = javaMailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
-            helper.addInline("logoImage", new ClassPathResource("static/seinfo/img/logo.svg"), "image/png");
+            helper.addInline("logoImage", new ClassPathResource("static/seinfo/img/logo.png"), "image/png");
             //helper.setTo("blbl9857@naver.com");
             helper.setTo(mailContent.get("userEmail").toString());
             helper.setSubject(mailContent.get("mailTitle").toString());

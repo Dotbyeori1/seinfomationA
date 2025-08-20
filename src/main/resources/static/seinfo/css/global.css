@@ -99,6 +99,13 @@ input, select {
   appearance: none;
 }
 
+/* Toast Grid 전용: 체크박스만 복구 */
+.tui-grid-container input[type="checkbox"] {
+    -webkit-appearance: checkbox;
+    -moz-appearance: checkbox;
+    appearance: checkbox;
+}
+
 input, select, button, textarea, optgroup {
   margin: 0;
   font-family: inherit;
