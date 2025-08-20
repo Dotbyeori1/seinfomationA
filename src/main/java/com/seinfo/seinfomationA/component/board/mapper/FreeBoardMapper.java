@@ -37,8 +37,6 @@ public interface FreeBoardMapper {
     void updateFreeBoardDetailLike(Map<String, Object> param); // 자유게시판 추천 비추천 
 
     void increaseCommentLike(Map<String, Object> param); // 원댓글 추천 비추천
-
-    void increaseChildCommentLike(Map<String, Object> param); // 대댓글 추천 비추천 
     
     int insertFreeBoardComment(Map<String, Object> param); // 원댓글 등록 
 

@@ -144,26 +144,64 @@
 	<select id="selectFreeBoardLikeByUser" resultType="map">
 		SELECT like_sort
 		FROM seinfo_freeboard_likes
-		WHERE freeboard_no = #{freeboardNo} AND user_id = #{userId}
+		WHERE user_id = #{userId}
+		<if test='freeboardNo != null'>
+			AND freeboard_no = #{freeboardNo} 
+		</if>
+		<if test='commentNo != null'>
+			AND comment_no = #{commentNo}
+		</if>
 	</select>
 
 	<!-- 추천 기록 삽입 -->
 	<insert id="insertFreeBoardLike" parameterType="map">
-		INSERT INTO seinfo_freeboard_likes (freeboard_no, user_id, like_sort)
-		VALUES (#{freeboardNo}, #{userId}, #{likeSort})
+		INSERT INTO seinfo_freeboard_likes 
+		(
+			<if test='freeboardNo != null'>
+			freeboard_no, 
+			</if>
+			<if test='commentNo != null'>
+			comment_no,
+			</if>
+			user_id, 
+			like_sort
+		)
+		VALUES (
+			<if test='freeboardNo != null'>
+			#{freeboardNo}, 
+			</if>
+			<if test='commentNo != null'>
+			#{commentNo}, 
+			</if>
+			#{userId}, 
+			#{likeSort}
+		)
 	</insert>
 
 	<!-- 추천 상태 수정 (Y <-> N) -->
 	<update id="updateFreeBoardLike" parameterType="map">
 		UPDATE seinfo_freeboard_likes
 		SET like_sort = #{likeSort}, created_at = NOW()
-		WHERE freeboard_no = #{freeboardNo} AND user_id = #{userId}
+		WHERE user_id = #{userId}
+		<if test='freeboardNo != null'>
+			AND freeboard_no = #{freeboardNo} 
+		</if>
+		<if test='commentNo != null'>
+			AND comment_no = #{commentNo}
+		</if>
 	</update>
+	
 
 	<!-- 추천/비추천 취소 -->
 	<delete id="deleteFreeBoardLike" parameterType="map">
 		DELETE FROM seinfo_freeboard_likes
-		WHERE freeboard_no = #{freeboardNo} AND user_id = #{userId}
+		WHERE user_id = #{userId}
+		<if test='freeboardNo != null'>
+			AND freeboard_no = #{freeboardNo} 
+		</if>
+		<if test='commentNo != null'>
+			AND comment_no = #{commentNo}
+		</if>
 	</delete>
 
 	<!-- 게시글 테이블 업데이트 -->
@@ -204,33 +242,39 @@
 
 
 	<!--자유게시판 댓글 추천 비추천-->
-	<update id="increaseCommentLike" parameterType="int">
+	<update id="increaseCommentLike" parameterType="map">
 		 UPDATE seinfo_freeboard_comments
-		<trim prefix="SET" suffixOverrides=",">
+		<set>
 			<if test='likeSort == "Y"'>
-				like_count = IFNULL(like_count, 0) + 1,
+				<choose>
+					<when test="cancel == true">
+						like_count = IFNULL(like_count, 1) - 1,
+					</when>
+					<when test="change == true">
+						like_count = IFNULL(like_count, 0) + 1,
+						hate_count = IFNULL(hate_count, 1) - 1,
+					</when>
+					<otherwise>
+						like_count = IFNULL(like_count, 0) + 1,
+					</otherwise>
+				</choose>
 			</if>
 			<if test='likeSort == "N"'>
-				hate_count = IFNULL(hate_count, 0) + 1,
+				<choose>
+					<when test="cancel == true">
+						hate_count = IFNULL(hate_count, 1) - 1,
+					</when>
+					<when test="change == true">
+						hate_count = IFNULL(hate_count, 0) + 1,
+						like_count = IFNULL(like_count, 1) - 1,
+					</when>
+					<otherwise>
+						hate_count = IFNULL(hate_count, 0) + 1,
+					</otherwise>
+				</choose>
 			</if>
-		</trim>
+		</set>
 		WHERE comment_no = #{commentNo}
-	</update>
-	
-	
-	<!--자유게시판 대댓글 추천 비추천-->
-	<update id="increaseChildCommentLike" parameterType="int">
-		  UPDATE seinfo_freeboard_comments
-		<trim prefix="SET" suffixOverrides=",">
-			<if test="likeSort == 'Y'">
-				like_count = IFNULL(like_count, 0) + 1,
-			</if>
-			<if test="likeSort == 'N'">
-				hate_count = IFNULL(hate_count, 0) + 1,
-			</if>
-		</trim>
-		WHERE comment_no = #{commentNo}
-		AND parent_no IS NOT NULL
 	</update>
 
 	<!--자유게시판 상세페이지 조회-->

@@ -183,39 +183,49 @@ public class FreeBoardServiceImpl implements FreeBoardService {
 
 
     /**
-     * 자유게시판 원댓글 추천 비추천 
+     * 자유게시판 원댓글 대댓글 추천 비추천 
      */
     @Override
     @Transactional
     public ResponseEntity<?> likeComment(Map<String, Object> param) throws Exception {
 
-        HttpSession httpSession = request.getSession();
         String commentNo = String.valueOf(param.get("commentNo"));
+        String likeSort = String.valueOf(param.get("likeSort"));
         String userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        String commentCase;
 
-        // 이전에 추천/비추천한 댓글 번호 목록 (Set)
-        Set<String> likedCommentNos = (Set<String>) httpSession.getAttribute("likedCommentNos");
+        // 기존 기록 확인
+        Map<String, Object> checkParam = new HashMap<>();
+        checkParam.put("commentNo", commentNo);
+        checkParam.put("userId", userId);
 
-    if (likedCommentNos == null) {
-        likedCommentNos = new HashSet<>();
-    }
-        try {
-            if (!likedCommentNos.contains(commentNo)) {
-                // 추천 처리
+         Map<String, Object> existing = freeBoardMapper.selectFreeBoardLikeByUser(checkParam);
+        if (existing == null) {
+            // 최초 추천/비추천
+            param.put("userId", userId);
+            freeBoardMapper.insertFreeBoardLike(param);
+            freeBoardMapper.increaseCommentLike(param);
+            commentCase = "A";
+        } else {
+            String existingSort = String.valueOf(existing.get("like_sort"));
+
+            if (existingSort.equals(likeSort)) {
+                // 같은 버튼 두 번 누름 → 취소
+                freeBoardMapper.deleteFreeBoardLike(checkParam);
+                param.put("cancel", true);
                 freeBoardMapper.increaseCommentLike(param);
-
-                // 세션에 추천한 댓글 번호 저장
-                likedCommentNos.add(commentNo);
-                httpSession.setAttribute("likedCommentNos", likedCommentNos);
+                commentCase = "B";
             } else {
-                return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", "fail");
+                // 다른 버튼 누름 → 상태 변경
+                param.put("userId", userId);
+                freeBoardMapper.updateFreeBoardLike(param); // UPDATE like_sort
+                param.put("change", true);
+                freeBoardMapper.increaseCommentLike(param);
+                commentCase = "C";
             }
-        }catch(Exception e){
-            log.error("likeComment >>>>>>> {}", e.getMessage());
-            throw new RuntimeException("좋아요/싫어요 업데이트 중 오류 발생");
         }
         
-        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "success");
+        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", commentCase);
     }
 
     /**

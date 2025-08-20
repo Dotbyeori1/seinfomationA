@@ -618,7 +618,7 @@
                 targetTr.dataset.loaded = 'false';
                 toggleBtn.textContent = '댓글 보기';
                 return;
-            }
+            } 
 
             pf.seinfo.ajax({
                 url: '/board/freeBoardList/addCommentList',
@@ -682,16 +682,24 @@
              const text = $(`#childCommetLikeCount-${commentNo}`).text();
              const likeCount = parseInt(text.replace(/[^0-9]/g, ''), 10) || 0;
 
-            
             pf.seinfo.ajax({
                 url: '/board/freeBoardList/likeComment',
                 method: 'POST',
                 data: { commentNo: commentId, likeSort: "Y" }
             }, (response) => {
-                console.log("test");
-                if(response.process_code === '00') {
-                    
+                if(response.data === 'A') {
                     //성공 시 숫자 +1
+                    const newLikeCount = likeCount + 1;
+                    $(`#childCommetLikeCount-${commentNo}`).text(`👍 ${newLikeCount}`);
+                }else if(response.data === 'B') {
+                    const newLikeCount = likeCount - 1;
+                    $(`#childCommetLikeCount-${commentNo}`).text(`👍 ${newLikeCount}`);
+                }else if(response.data === 'C') {
+                    console.log("test");
+                    const tmp = $(`#childCommethateCount-${commentNo}`).text();
+                    const hate = parseInt(tmp.replace(/[^0-9]/g, ''), 10) || 0;
+                    const newHateCount = hate === 0? 0 : hate - 1;
+                    $(`#childCommethateCount-${commentNo}`).text(`👎 ${newHateCount}`);
                     const newLikeCount = likeCount + 1;
                     $(`#childCommetLikeCount-${commentNo}`).text(`👍 ${newLikeCount}`);
                 }
@@ -709,13 +717,22 @@
             pf.seinfo.ajax({
                 url: '/board/freeBoardList/likeComment',
                 method: 'POST',
-                data: { commentNo: commentId, likeSort: "Y" }
+                data: { commentNo: commentId, likeSort: "N" }
             }, (response) => {
-                console.log("test");
-                if(response.process_code === '00') {
+                if(response.data === 'A') {
                     // 성공 시 숫자 +1
                     const newHateCount = hateCount + 1;
-                    $(`#childCommethateCount-${commentNo}`).text(`👍 ${newHateCount}`);
+                    $(`#childCommethateCount-${commentNo}`).text(`👎 ${newHateCount}`);
+                }else if(response.data === 'B') {
+                    const newHateCount = hateCount - 1;
+                    $(`#childCommethateCount-${commentNo}`).text(`👎 ${newHateCount}`);
+                }else if(response.data === 'C') {
+                    const tmp = $(`#childCommetLikeCount-${commentNo}`).text();
+                    const like = parseInt(tmp.replace(/[^0-9]/g, ''), 10) || 0;
+                    const newLikeCount = like === 0 ? 0 : like - 1;
+                    $(`#childCommetLikeCount-${commentNo}`).text(`👍 ${newLikeCount}`);
+                    const newHateCount = hateCount + 1;
+                    $(`#childCommethateCount-${commentNo}`).text(`👎 ${newHateCount}`);
                 }
             });
         }
