@@ -161,7 +161,7 @@ public class AdminServiceImpl implements AdminService {
         String requestState = Objects.toString(param.get("requestState"), "");
         if(requestState.equals("10")){
             param.replace("requestState", "20");
-            apiService.TemplateMailSend(mailMap,"seinfo/mail/mailTemplate01");
+            apiService.sendMail(mailMap,"seinfo/mail/mailTemplate01");
         }else if(requestState.equals("20")){
             param.replace("requestState", "99");
         }
@@ -211,7 +211,7 @@ public class AdminServiceImpl implements AdminService {
             mailMap.put("mailTitle", "관리자가 질문 또는 요청에대한 답변을 등록하였습니다.");
             mailMap.put("mailContent", "관리자가 질문 또는 요청에대한 답변을 등록하였습니다.");
         }
-        apiService.TemplateMailSend(mailMap,"seinfo/mail/mailTemplate02");
+        apiService.sendMail(mailMap,"seinfo/mail/mailTemplate02");
 
         try {
             adminMapper.insertRequestCont(param);

@@ -239,7 +239,7 @@ public class MemberServiceImpl implements MemberService {
             param.put("mailTitle", "[SE정보기술] 사용자 인증번호 안내");
             param.put("mailCotnent", authNumber);
 
-            apiService.TemplateMailSend(param, "seinfo/mail/mailTemplate04");
+            apiService.sendMail(param, "seinfo/mail/mailTemplate04");
         } catch (Exception e) {
             log.error("emailCheckProcess >>> fnSendMail : {}", e.getMessage());
             errorResult.put("message", "[사용자 인증 안내 : RTPE108] <br> 이메일 전송 중 오류가 발생하였습니다.");

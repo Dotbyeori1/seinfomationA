@@ -151,7 +151,16 @@
         function addRow() {
             const newRowData = { id: teamList.length + 1, userNm: '', userPhone: '', userEmail: '', userRole: 'EMPLOYEE' };
             saveData.push(newRowData);
-            grid.appendRow(newRowData, { focus: true });
+
+            const prevCount = grid.getRowCount();
+            grid.appendRow(newRowData, { focus: false });
+
+            const added = grid.getRowAt(prevCount);
+            if (added) {
+                grid.focus(added.rowKey, 'userNm');
+                grid.startEditing(added.rowKey, 'userNm');
+            }
+
             teamList = [...teamList, newRowData];
         }
 

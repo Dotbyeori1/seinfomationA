@@ -339,7 +339,7 @@ public class RequestServiceImpl implements RequestService {
             for (Map<String, Object> map : mailList) {
                 map.put("mailContent", mailMap.get("mailContent"));
                 map.put("mailTitle", mailMap.get("mailTitle"));
-                apiService.TemplateMailSend(map, "seinfo/mail/mailTemplate02");
+                apiService.sendMail(map, "seinfo/mail/mailTemplate02");
             }
         }
 

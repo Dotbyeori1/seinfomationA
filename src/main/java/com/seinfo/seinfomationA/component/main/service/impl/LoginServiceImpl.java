@@ -302,9 +302,8 @@ public class LoginServiceImpl implements LoginService {
         }
 
         String tempPassword = fnSetTempPassword();
-        String crytPwd = BCrypt.hashpw("12345678", BCrypt.gensalt());
+        String crytPwd = BCrypt.hashpw(tempPassword, BCrypt.gensalt());
         param.put("userEmail", resultMap.get("userEmail").toString());
-        //param.put("userEmail", resultMap.get("userUid").toString()); //?? usrId =>userUid 변경하라는 것?
         param.put("userUid", resultMap.get("userUid").toString());
         param.put("crytPwd", crytPwd);
         param.put("password", tempPassword);
@@ -452,10 +451,10 @@ public class LoginServiceImpl implements LoginService {
     void fnSendMail(Map<String, Object> param) throws Exception {
         try {
             Map<String, Object> mailMap = new HashMap<>();
-            mailMap.put("userEmail", param.get("userEmail").toString()+";");
+            mailMap.put("userEmail", param.get("userEmail").toString());
             mailMap.put("mailTitle", "[SE정보기술] 임시비밀번호 안내");
             mailMap.put("mailContent", param.get("password").toString());
-            apiService.TemplateMailSend(mailMap, "seinfo/mail/mailTemplate03");
+            apiService.sendMail(mailMap, "seinfo/mail/mailTemplate03");
         }catch(Exception e) {
             log.error("fnSendMail : {}", e.getMessage());
             throw e;

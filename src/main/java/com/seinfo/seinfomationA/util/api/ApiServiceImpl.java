@@ -9,6 +9,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
@@ -45,14 +46,23 @@ public class ApiServiceImpl implements ApiService {
         return ResponseEntity.ok(Map.of("encData", encryptParam));
     }
 
+    @Async("mailExecutor")
+    public void sendMail(Map<String, Object> mailContent, String setViewName) {
+        try {
+            templateMailSend(mailContent, setViewName); // 기존 동기 메서드 재사용
+        } catch (Exception e) {
+            // 후처리 안 할 거면 로그만 남기고 끝
+            log.error("Async mail send failed: {}", e.getMessage(), e);
+        }
+    }
+
     /**
-     *
      * @param mailContent
      * @param setViewName(템블릿위치)
      * @throws Exception
      */
     @Override
-    public void TemplateMailSend(Map<String, Object> mailContent, String setViewName) throws Exception {
+    public void templateMailSend(Map<String, Object> mailContent, String setViewName) throws Exception {
         try {
             mailContent.put("mailUrl", domain);
 
