@@ -35,8 +35,8 @@ public class LoginController {
 	 * 페이지호출 : 로그인
 	 */
 	@GetMapping(value="/login")
-	public ModelAndView loginPage(@RequestParam(required = false) String prevPage) {
-		ModelAndView mv = new ModelAndView();
+	public ModelAndView loginPage(@RequestParam(required = false) String prevPage) { //RequestParam은 사용자가 URL에 넣은 정보를 받음
+		ModelAndView mv = new ModelAndView(); // ModelAndView 객체에 데이터를 담는 메서드
 		mv.addObject("prevPage", prevPage);
 		mv.setViewName("seinfo/main/login");  
 		return mv;

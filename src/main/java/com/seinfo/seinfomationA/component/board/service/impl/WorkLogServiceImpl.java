@@ -1,12 +1,15 @@
 package com.seinfo.seinfomationA.component.board.service.impl;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.seinfo.seinfomationA.component.board.Model.WorkLogGroupModel;
 import com.seinfo.seinfomationA.component.board.Model.WorkLogModel;
 import com.seinfo.seinfomationA.component.board.mapper.WorkLogMapper;
 import com.seinfo.seinfomationA.component.board.service.WorkLogService;
@@ -42,64 +45,56 @@ public class WorkLogServiceImpl  implements WorkLogService{
     }
 
     // 📝 일지 저장
-   @Override
+@Override
 public int insertWorkLog(WorkLogModel workLog) {
+    System.out.println("📥 DB 저장 시도: " + workLog);
 
-    int result = workLogMapper.insertWorkLog(workLog);
-    return result;
+    try {
+        int result = workLogMapper.insertWorkLog(workLog);
+        System.out.println("✅ DB 저장 결과: " + result);
+
+        if (result == 0) {
+            System.out.println("⚠️ DB에 반영된 행이 없습니다. 조건을 다시 확인하세요.");
+        }
+
+        return result;
+    } catch (Exception e) {
+        System.out.println("❌ DB 저장 중 예외 발생: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+        e.printStackTrace(); // 콘솔에 전체 스택 출력
+        return 0;
     }
+}
 
     //권한에따른 조회
-@Override
-public List<Map<String,Object>> getAllWorkLogs(boolean isAdmin, String currentUserEmail) {
-    return workLogMapper.selectAllWorkLogs(isAdmin, currentUserEmail); // 권한은 SQL에서 처리
-}
-
-    /*자바에서 권한 체크 
-     @Override
-public List<Map<String,Object>> getAllWorkLogs(boolean isAdmin, String currentUserEmail) {
-    List<Map<String,Object>> allLogs = workLogMapper.selectAllWorkLogs();
-
-    return allLogs.stream()
-        .filter(log -> {
-            String isPrivate = (String) log.get("isPrivate");
-            String authorEmail = (String) log.get("userEmail");
-
-            // 비공개 글은 관리자 또는 작성자 본인만 볼 수 있음
-            if ("Y".equals(isPrivate)) {
-                return isAdmin || currentUserEmail.equals(authorEmail);
-            }
-            return true; // 공개 글은 모두 볼 수 있음
-        })
-        .toList();
-}
-*/
-// 범위날짜 로직 2025 08 06 추가
     @Override
-public int insertWorkLogRange(WorkLogModel workLog) {
-    if (workLog.getStartDate() == null || workLog.getEndDate() == null) {
-        return 0; // 날짜 범위가 없으면 아무 것도 저장하지 않음
+    public List<Map<String,Object>> getAllWorkLogs(boolean isAdmin, String currentUserEmail) {
+        return workLogMapper.selectAllWorkLogs(isAdmin, currentUserEmail); // 권한은 SQL에서 처리
     }
 
+@Override
+public int saveOrUpdateWorkLogs(List<WorkLogModel> workLogs) {
     int count = 0;
-    LocalDate currentDate = workLog.getStartDate();
-
-    while (!currentDate.isAfter(workLog.getEndDate())) { //날짜 범위만큼 반복하면서 WorkLogModel을 새로 만들어 저장
-        WorkLogModel dailyLog = new WorkLogModel();
-        dailyLog.setUserEmail(workLog.getUserEmail());
-        dailyLog.setTitle(workLog.getTitle());
-        dailyLog.setContent(workLog.getContent());
-        dailyLog.setWorkDate(currentDate); // 단일 날짜 저장
-        dailyLog.setHours(workLog.getHours());
-        dailyLog.setCategory(workLog.getCategory());
-        dailyLog.setIsPrivate(workLog.getIsPrivate());
-        dailyLog.setFileGrpId(workLog.getFileGrpId());
-
-        count += workLogMapper.insertWorkLog(dailyLog);
-        currentDate = currentDate.plusDays(1);
+    for (WorkLogModel log : workLogs) {
+        if (log.getId() != null) {
+            // 기존 데이터 수정
+            count += updateWorkLog(log);
+        } else {
+            // 새 데이터 등록
+            count += insertWorkLog(log);
+        }
     }
-
     return count;
+}
+
+    //2025 08 18 추가
+    @Override
+    public List<WorkLogModel> getWorkLogsByFileGrpId(String fileGrpId) {
+    return workLogMapper.selectWorkLogsByFileGrpId(fileGrpId);
+}
+
+@Override
+public void deleteWorkLogsByIds(List<Long> ids) {
+    workLogMapper.deleteByIds(ids);
 }
 
 

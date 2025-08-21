@@ -15,6 +15,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.seinfo.seinfomationA.component.board.Model.WorkLogGroupModel;
 import com.seinfo.seinfomationA.component.board.Model.WorkLogModel;
 import com.seinfo.seinfomationA.component.board.service.WorkLogService;
 
@@ -37,12 +38,12 @@ public class WorkLogController {
     }
 
     // 👤 사용자 이메일로 목록 조회
-    @GetMapping("/user")
-    @ResponseBody
-    public ResponseEntity<?> getWorkLogsByEmail(@RequestParam String userEmail) {
-        List<Map<String,Object>> logs = workLogService.getWorkLogsByUserEmail(userEmail);
-        return ResponseEntity.ok(logs);
-    }
+    // @GetMapping("/user")
+    // @ResponseBody
+    // public ResponseEntity<?> getWorkLogsByEmail(@RequestParam String userEmail) {
+    //     List<Map<String,Object>> logs = workLogService.getWorkLogsByUserEmail(userEmail);
+    //     return ResponseEntity.ok(logs);
+    // }
 
 // ✍️ 수정
     @PutMapping("/update")
@@ -82,17 +83,10 @@ public ResponseEntity<?> insertWorkLog(@RequestBody WorkLogModel workLogModel) {
 @PostMapping(value = "/save", produces = MediaType.APPLICATION_JSON_VALUE)
 @ResponseBody
 public ResponseEntity<?> insertWorkLog(@RequestBody WorkLogModel workLogModel) {
-    // 날짜 범위가 들어왔는지 확인
-    if (workLogModel.getStartDate() != null && workLogModel.getEndDate() != null) {
-        int result = workLogService.insertWorkLogRange(workLogModel); // 범위 등록
-        return ResponseEntity.ok(result);
-    } else {
+    
         int result = workLogService.insertWorkLog(workLogModel); // 단일 등록
         return ResponseEntity.ok(result);
-    }
 }
-
-
 
 
 //전체 업무일지 목록 조회 (권한 기반)
@@ -113,6 +107,78 @@ public ResponseEntity<?> getAllWorkLogs() {
     // 즉 Authentication auth = SecurityContextHolder.getContext().getAuthentication(); 이 한 줄로 로그인한 사용자의 이메일, 권한, 인증 상태 등을 가져올 수 있다.
 
     }
+/* 2025 08 19 주석 
+@PostMapping("/api/worklog/batch")
+@ResponseBody
+public ResponseEntity<?> saveOrUpdateWorkLogs(@RequestBody List<WorkLogModel> workLogs) {
+     // 🔍 디버깅 로그 추가
+    System.out.println("📥 받은 업무일지 개수: " + workLogs.size());
+    for (WorkLogModel log : workLogs) {
+        System.out.println("📄 업무일지: " + log);
+    }
+    int result = workLogService.saveOrUpdateWorkLogs(workLogs); // ✅ 서비스 호출
+    return ResponseEntity.ok(result);
+}
+*/
+
+/* 2025 08 19 주석
+@PostMapping("/api/worklog/batch")
+@ResponseBody
+public ResponseEntity<?> saveOrDeleteWorkLogs(@RequestBody Map<String, List<WorkLogModel>> payload) {
+    List<WorkLogModel> saveList = payload.get("saveList");
+    List<WorkLogModel> deleteListRaw = payload.get("deleteList");
+
+    List<Long> deleteList = deleteListRaw != null
+        ? deleteListRaw.stream().map(WorkLogModel::getId).toList()
+        : List.of();
+
+    if (saveList != null && !saveList.isEmpty()) {
+        workLogService.saveOrUpdateWorkLogs(saveList);
+    }
+
+    if (!deleteList.isEmpty()) {
+        workLogService.deleteWorkLogsByIds(deleteList);
+    }
+
+    return ResponseEntity.ok().build();
+}
+*/
+
+@PostMapping("/api/worklog/batch")
+@ResponseBody
+public ResponseEntity<?> saveOrDeleteWorkLogs(@RequestBody Map<String, List<WorkLogModel>> payload) {
+    List<WorkLogModel> saveList = payload.get("saveList");
+    List<WorkLogModel> deleteListRaw = payload.get("deleteList");
+
+    // ✅ 수정된 부분: null 방지 + 유효한 ID만 필터링
+    List<Long> deleteList = (deleteListRaw != null)
+        ? deleteListRaw.stream()
+            .map(WorkLogModel::getId)
+            .filter(id -> id != null && id > 0) // null 또는 0 이하 ID 제거
+            .toList()
+        : List.of();
+
+    if (saveList != null && !saveList.isEmpty()) {
+        workLogService.saveOrUpdateWorkLogs(saveList);
+    }
+
+    if (!deleteList.isEmpty()) {
+        workLogService.deleteWorkLogsByIds(deleteList);
+    }
+
+    return ResponseEntity.ok().build();
+}
+
+
+
+//2025 08 18 추가
+@GetMapping("/api/worklog/group")
+@ResponseBody
+public ResponseEntity<List<WorkLogModel>> getWorkLogsByFileGrpId(@RequestParam String fileGrpId) {
+    List<WorkLogModel> logs = workLogService.getWorkLogsByFileGrpId(fileGrpId);
+    
+    return ResponseEntity.ok(logs);
+}
 
 }
  

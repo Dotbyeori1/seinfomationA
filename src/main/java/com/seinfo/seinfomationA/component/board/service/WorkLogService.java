@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import com.seinfo.seinfomationA.component.board.Model.WorkLogGroupModel;
 import com.seinfo.seinfomationA.component.board.Model.WorkLogModel;
 
 public interface WorkLogService {
@@ -25,7 +26,15 @@ public interface WorkLogService {
 
     // 단일 일정 저장
     int insertWorkLog(WorkLogModel workLog);
-    
-    // 범위 일정 저장 2025 08 06 추가
-    int insertWorkLogRange(WorkLogModel workLog);   
+
+  
+    int saveOrUpdateWorkLogs(List<WorkLogModel> workLogs);
+
+  // ✅ fileGrpId 기준 업무 항목 조회용 2025 08 18 추가
+  List<WorkLogModel> getWorkLogsByFileGrpId(String fileGrpId);
+
+  // 🔥 다건 삭제 기능 추가
+  void deleteWorkLogsByIds(List<Long> ids);
+
+   
 }

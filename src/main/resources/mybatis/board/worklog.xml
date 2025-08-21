@@ -4,12 +4,13 @@
 <mapper namespace="com.seinfo.seinfomationA.component.board.mapper.WorkLogMapper">
       <!-- 저장 -->
     <insert id="insertWorkLog" parameterType="com.seinfo.seinfomationA.component.board.Model.WorkLogModel" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO seinfo_work (
-            user_email, title, content, work_date, is_private, created_at, mfile_group_id, hours, category
-        )
-        VALUES (
-            #{userEmail}, #{title}, #{content}, #{workDate}, #{isPrivate}, NOW(), #{fileGrpId}, #{hours}, #{category}
-        )
+     INSERT INTO seinfo_work (
+  user_email, title, content, work_date, created_at, mfile_group_id, hours, category, deleted
+)
+VALUES (
+  #{userEmail}, #{title}, #{content}, #{workDate}, NOW(), #{fileGrpId}, #{hours}, #{category}, #{deleted}
+)
+
     </insert>
 
     <!-- 단일 조회 -->
@@ -17,14 +18,19 @@
         SELECT *
         FROM seinfo_work
         WHERE id = #{id}
+        AND deleted = false
     </select>
 
     <!-- 사용자 이메일 기반 목록 조회 -->
-    <select id="selectWorkLogsByUserEmail" parameterType="string" resultType="camelmap">
-        SELECT *
-        FROM seinfo_work
-        WHERE user_email = #{userEmail}
-        ORDER BY work_date DESC
+    <select id="selectWorkLogsByUserEmail" parameterType="String" resultType="camelmap">
+        SELECT w.id, w.user_email, w.title, w.content, w.work_date, w.created_at, w.updated_at,
+       w.mfile_group_id, w.hours, w.category,
+       v.user_nm AS userNm
+        FROM seinfo_work w
+        LEFT JOIN
+            seinfo_vendor_manage v ON w.user_email = v.user_email
+        WHERE w.user_email = #{userEmail}
+        ORDER BY w.work_date DESC
     </select>
 
     <!-- 수정 -->
@@ -33,30 +39,36 @@
         SET title = #{title},
             content = #{content},
             work_date = #{workDate},
-            is_private = #{isPrivate},
             mfile_group_id = #{fileGrpId},
             hours = #{hours},
             category = #{category},
+            deleted = #{deleted},
             updated_at = NOW()
+            
         WHERE id = #{id}
     </update>
 
-    <!-- 삭제 -->
-    <delete id="deleteWorkLog" parameterType="long">
-        DELETE FROM seinfo_work
-        WHERE id = #{id}
-    </delete>
+<update id="deleteWorkLog" parameterType="long">
+  UPDATE seinfo_work
+  SET deleted = 1, updated_at = NOW()
+  WHERE id = #{id}
+</update>
 
     <!-- 전체 일정 목록 조회 sql에서 권한체크 -->
 <select id="selectAllWorkLogs" resultType="camelmap">
-    SELECT *
-    FROM seinfo_work
-    WHERE is_private = 'N'
-       OR (is_private = 'Y' AND (
-            #{isAdmin} = true
-            OR user_email = #{currentUserEmail} <!-- (B OR C) 이부분이 A AND B 조건중에서 B, B 안에는 or 조건으로 관리자 or 작성자-->
-       ))
-    ORDER BY work_date DESC
+SELECT *
+FROM seinfo_work
+WHERE deleted = false
+<choose>
+  <when test="isAdmin">
+    <!-- 관리자면 조건 없이 전체 조회 -->
+  </when>
+  <otherwise>
+    AND user_email = #{currentUserEmail}
+  </otherwise>
+</choose>
+ORDER BY work_date DESC
+
 </select>
 
 <!-- 자바에서 권한 체크 
@@ -66,4 +78,39 @@
     ORDER BY work_date DESC
 </select>
 -->
+
+<insert id="insertWorkLogs" parameterType="list">
+INSERT INTO seinfo_work (
+  user_email, title, content, work_date, created_at, mfile_group_id, hours, category, deleted
+)
+VALUES
+<foreach collection="list" item="log" separator=",">
+  (
+    #{log.userEmail}, #{log.title}, #{log.content}, #{log.workDate},
+    NOW(), #{log.fileGrpId}, #{log.hours}, #{log.category}, 0
+  )
+</foreach>
+
+</insert>
+
+
+<!-- ✅ fileGrpId 기준 업무 항목 조회 -->
+<select id="selectWorkLogsByFileGrpId" parameterType="string" resultType="com.seinfo.seinfomationA.component.board.Model.WorkLogModel">
+  SELECT *
+  FROM seinfo_work
+  WHERE mfile_group_id = #{fileGrpId}
+   AND deleted = false
+  ORDER BY work_date DESC
+</select>
+<update id="deleteByIds" parameterType="list">
+  <if test="ids != null and ids.size() > 0">
+    UPDATE seinfo_work
+    SET deleted = 1, updated_at = NOW()
+    WHERE id IN
+    <foreach collection="ids" item="id" open="(" separator="," close=")">
+      #{id}
+    </foreach>
+  </if>
+</update>
+
 </mapper>
