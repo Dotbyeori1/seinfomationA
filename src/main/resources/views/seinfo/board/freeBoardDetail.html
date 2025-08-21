@@ -206,9 +206,10 @@
 
                 <!-- 댓글 등록 버튼 -->
                 <form>
-                    <div class="input-area">
-                        <textarea id="FreeBoardcommentContent" name="commentContent" rows="3" style="width: 100%; height: 80px;"></textarea>
-
+                    <div>
+                        <div class="textarea-area">
+                            <textarea id="FreeBoardcommentContent" name="commentContent"></textarea>
+                        </div>
                         <button type="button"
                                 id="searchBtn"
                                 onclick="FreeBoardComment(this.form)"
@@ -271,9 +272,9 @@
                                 <form th:action="@{/comments/reply}" method="post">
                                     <input type="hidden" name="parentNo" th:value="${list.commentNo}" />
                                     <input type="hidden" name="freeboardNo" th:value="${list.freeboardNo}" />
-                                    
-                                    <textarea name="commentContent" rows="2" style="width: 100%; padding-left: 7px;" placeholder="답글을 입력하세요"></textarea>
-                                    
+                                    <div class="textarea-area">
+                                        <textarea name="commentContent" style="width: 100%; padding-left: 7px;" placeholder="답글을 입력하세요"></textarea>
+                                    </div>
                                     <!-- 등록 / 취소 버튼 왼쪽 정렬 -->
                                     <div style="text-align: left; margin-top: 5px;">
                                          <button type="button" onclick="FreeBoardComment(this.form)">등록</button>
@@ -751,7 +752,7 @@
                     data: JSON.stringify({ commentNo: commentId, likeSort: "Y" }),
                     contentType: 'application/json',
                     success: function (response) {
-                         if(response.process_code == '00') reloadFreeBoardList(); 
+                         if(response.process_code === '00') reloadFreeBoardList();
                     },
                     error: function () {
                         alert('추천 실패');
@@ -770,7 +771,7 @@
                     data: JSON.stringify({ commentNo: commentId, likeSort: "N" }),
                     contentType: 'application/json',
                     success: function (response) {
-                        if(response.process_code == '00') reloadFreeBoardList();
+                        if(response.process_code === '00') reloadFreeBoardList();
                     },
                     error: function () {
                         alert('비추천 실패');
@@ -837,8 +838,10 @@
 
             const editFormHtml = `
                 <div id="edit-form-${commentNo}">
+                 <div class="textarea-area">
                  <textarea id="edit-textarea-${commentNo}" 
                   style="width: 100%; height: 80px; padding: 10px; box-sizing: border-box; font-size: 1rem;">${originalContent}</textarea>
+                 </div>
                     <div style="font-size: 0.9rem;">
                         <button onclick="submitEditedComment(${commentNo})">수정</button>
                         <button onclick="cancelEditComment(${commentNo}, \`${safeOriginalContent}\`)">취소</button>
@@ -913,9 +916,10 @@
 
             const editFormHtml = `
                 <div id="edit-form-${commentNo}">
-                    <textarea id="child-edit-textarea-${commentNo}" 
-                        style="width: 100%; height: 80px; padding: 10px; box-sizing: border-box; font-size: 1rem;">${originalContent}</textarea>
-                    <div style="font-size: 0.8rem; margin-top: 5px;">
+                    <div class="textarea-area">
+                        <textarea id="child-edit-textarea-${commentNo}">${originalContent}</textarea>
+                    </div>
+                    <div style="font-size: 0.8rem;">
                         <button onclick="submitEditedFarentComment(${commentNo})">수정</button>
                         <button onclick="cancelEditFarentComment(${commentNo}, \`${safeOriginalContent}\`)">취소</button>
                     </div>
@@ -1024,7 +1028,7 @@
             });
 
             $("#keyword").on("keyup", function (key) {
-                if(key.keyCode==13) {
+                if(key.keyCode === 13) {
                     reloadFreeBoardList();
                 }
             });
@@ -1032,7 +1036,7 @@
         });
     </script>
 
-    <script  type="text/javascript" th:src="@{/static/seinfo/js/lib/uploadAdapter.js}"></script>
+    <script  type="text/javascript" th:src="@{/static/js/lib/uploadAdapter.js}"></script>
 </th:block>
 
 

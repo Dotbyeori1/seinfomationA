@@ -96,14 +96,14 @@
                         editor: 'text',
                     },
                     {
-                        header: '핸드폰번호',
-                        name: 'userPhone',
-                        editor: 'text'
-                    },
-                    {
                         header: '이메일',
                         name: 'userEmail',
                         editor: 'text',
+                    },
+                    {
+                        header: '전화번호',
+                        name: 'userPhone',
+                        editor: 'text'
                     },
                     {
                         header: '직위',
@@ -127,9 +127,6 @@
                     }
                 ]
             });
-
-            // 줄무늬 테마
-            Grid.applyTheme('striped');
 
             grid.on('afterChange', ({ changes /*, origin*/ }) => {
                 // 한 번에 여러 셀 변경(붙여넣기 등) 대비 → rowKey 중복 제거
@@ -226,7 +223,6 @@
                }, (rData)=> {
                    if(rData.process_code === '00') {
                        pf.seinfoAlert.success(rData.data);
-                       saveData = [];
                        reloadGrid();
                    }else {
                        pf.seinfoAlert.warning(rData.data.message);
@@ -258,6 +254,12 @@
 
         $(() => {
             loadGrid();
+
+            $("#userNm, #userPhone, #userEmail").on("keyup", function (key) {
+                if(key.keyCode === 13) {
+                    reloadGrid();
+                }
+            });
         });
 
     </script>
