@@ -10,6 +10,7 @@
 		, a.freeboard_title
 		, a.freeboard_content
 		, a.user_id
+		, (SELECT c.user_nm FROM seinfo_vendor_manager c WHERE a.user_id = c.user_email) AS user_nm
 		, DATE_FORMAT(a.reg_dt, '%Y.%m.%d') AS reg_dt
 		, DATE_FORMAT(a.mod_dt, '%Y.%m.%d') AS mod_dt
 		, a.inquire_cnt
@@ -284,6 +285,7 @@
 		, freeboard_title
 		, freeboard_content
 		, user_id
+		, (SELECT c.user_nm FROM seinfo_vendor_manager c WHERE user_id = c.user_email) AS user_nm
 		, DATE_FORMAT(reg_dt, '%Y.%m.%d') AS reg_dt
 		, DATE_FORMAT(mod_dt, '%Y.%m.%d') AS mod_dt
 		, inquire_cnt
@@ -303,6 +305,7 @@
 				DATE_FORMAT(reg_dt, '%Y.%m.%d %H:%i') AS reg_dt,
 				DATE_FORMAT(mod_dt, '%Y.%m.%d %H:%i') AS mod_dt,
 				user_id,
+                (SELECT c.user_nm FROM seinfo_vendor_manager c WHERE user_id = c.user_email) AS user_nm,
 				IFNULL(like_count, 0) AS like_count,
 				IFNULL(hate_count, 0) AS hate_count,
 				CASE 
@@ -349,6 +352,7 @@
 				DATE_FORMAT(reg_dt, '%Y.%m.%d %H:%i') AS reg_dt,
 				DATE_FORMAT(mod_dt, '%Y.%m.%d %H:%i') AS mod_dt,
 				user_id,
+                (SELECT c.user_nm FROM seinfo_vendor_manager c WHERE user_id = c.user_email) AS user_nm,
 				IFNULL(like_count, 0) AS like_count,
 				IFNULL(hate_count, 0) AS hate_count
 		 FROM seinfo_freeboard_comments 

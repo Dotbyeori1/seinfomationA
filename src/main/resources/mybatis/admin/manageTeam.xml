@@ -10,7 +10,7 @@
             , user_role
             , user_uid
          FROM seinfo_vendor_manager
-        WHERE user_role = 'EMPLOYEE'
+        WHERE company_no = 'b53a6eb768bd9a16131748ac8e9ca20b'
             <if test='userNm != null'>
                 AND user_nm LIKE CONCAT('%', #{userNm}, '%')
             </if>
