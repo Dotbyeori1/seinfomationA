@@ -323,7 +323,7 @@ public class FreeBoardServiceImpl implements FreeBoardService {
             int inquireCnt = Integer.parseInt(freeBoardDetail.get("inquireCnt").toString()) + 1;
             param.put("inquireCnt", inquireCnt);
             freeBoardDetail.replace("inquireCnt", inquireCnt);
-            freeBoardMapper.updateInquireCnt(param);
+            //freeBoardMapper.updateInquireCnt(param);
         }
 
         Map<String, Object> resultMap = new HashMap<>();
@@ -347,8 +347,7 @@ public class FreeBoardServiceImpl implements FreeBoardService {
             // 성공 응답
             return ResponseEntity.ok(Map.of("message", "댓글이 등록되었습니다."));
         } catch (Exception e) {
-            // 에러 로그 및 예외 던지기
-            e.printStackTrace();
+            log.error("registFreeBoardComment : {}", e.getMessage());
             throw new RuntimeException("댓글 등록 중 오류가 발생했습니다.");
         }
     }
@@ -374,38 +373,51 @@ public class FreeBoardServiceImpl implements FreeBoardService {
      * 자유게시판 상세페이지 댓글 삭제 (대댓글 포함)
      */
     @Override
-    public void deleteComment(Map<String, Object> param) {
+    @Transactional
+    public ResponseEntity<?>  deleteComment(Map<String, Object> param) throws Exception {
         freeBoardMapper.deleteFreeBoardCommentWithChild(param);
+        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "success");
     }
     
      /**
      * 자유게시판 상세페이지 대댓글 삭제
      */
     @Override
-    public void deleteParentComment(Map<String, Object> param) {
+    @Transactional
+    public ResponseEntity<?> deleteParentComment(Map<String, Object> param) throws Exception {
         freeBoardMapper.deleteChildComment(param);
+        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "success");
     }
     
      /**
      * 자유게시판 게시글 삭제 (댓글도 함께 삭제)
      */
-    public void deletePostWithComments(Map<String, Object> param) {
-        freeBoardMapper.deleteFreeBoardCommentWithChild(param);
-        freeBoardMapper.deleteFreeBoardPost(param);
-    }
+     @Override
+     @Transactional
+     public ResponseEntity<?> deletePostWithComments(Map<String, Object> param) throws Exception {
+         freeBoardMapper.deleteFreeBoardCommentWithChild(param);
+         freeBoardMapper.deleteFreeBoardPost(param);
+         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "success");
+     }
 
      /**
      * 자유게시판 댓글 수정 
      */
-    public void updateComment(Map<String, Object> param) {
-    freeBoardMapper.updateComment(param);
-    }
+     @Override
+     @Transactional
+     public ResponseEntity<?> updateComment(Map<String, Object> param) throws Exception {
+         freeBoardMapper.updateComment(param);
+         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "success");
+     }
 
      /**
      * 자유게시판 대댓글 수정 
      */
-    public void updateFarentComment(Map<String, Object> param) {
-    freeBoardMapper.updateFarentComment(param);
-    }
+     @Override
+     @Transactional
+     public ResponseEntity<?>  updateFarentComment(Map<String, Object> param) throws Exception {
+         freeBoardMapper.updateFarentComment(param);
+         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "success");
+     }
 
 }

@@ -1,12 +1,10 @@
 package com.seinfo.seinfomationA.component.board.controller;
 
-import com.seinfo.seinfomationA.component.file.service.TusService;
 import com.seinfo.seinfomationA.util.EncriptUtil;
 import com.seinfo.seinfomationA.util.response.CodeCoreResultList;
 import com.seinfo.seinfomationA.util.response.ResponseEntityUtil;
 import com.seinfo.seinfomationA.component.board.Model.FreeBoardModel;
 import com.seinfo.seinfomationA.component.board.service.FreeBoardService;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,7 +20,6 @@ import org.springframework.web.servlet.ModelAndView;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -84,8 +81,13 @@ public class FreeBoardController {
      */
     @PostMapping("/deleteComment")
     public ResponseEntity<?> deleteComment(@RequestBody Map<String, Object> param) {
-        freeBoardService.deleteComment(param);
-        return ResponseEntity.ok().build();
+        try {
+            return freeBoardService.deleteComment(param);
+        }catch(Exception e){
+            Map<String, Object> errorResult = new HashMap<>();
+            errorResult.put("error", e.getMessage());
+            return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", errorResult);
+        }
     }
 
     /**
@@ -93,8 +95,13 @@ public class FreeBoardController {
      */
     @PostMapping("/deleteParentComment")
     public ResponseEntity<?> deleteParentComment(@RequestBody Map<String, Object> param) {
-        freeBoardService.deleteParentComment(param);
-        return ResponseEntity.ok().build();
+        try {
+            return freeBoardService.deleteParentComment(param);
+        }catch(Exception e){
+            Map<String, Object> errorResult = new HashMap<>();
+            errorResult.put("error", e.getMessage());
+            return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", errorResult);
+        }
     }
 
     /**
@@ -102,8 +109,13 @@ public class FreeBoardController {
      */
     @PostMapping("/deletePost")
     public ResponseEntity<?> deleteFreeboardPost(@RequestBody Map<String, Object> param) throws Exception {
-        freeBoardService.deletePostWithComments(param);
-        return ResponseEntity.ok().build();
+        try {
+            return freeBoardService.deletePostWithComments(param);
+        }catch(Exception e){
+            Map<String, Object> errorResult = new HashMap<>();
+            errorResult.put("error", e.getMessage());
+            return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "E001", errorResult);
+        }
     }
 
 
@@ -125,8 +137,8 @@ public class FreeBoardController {
     /**
      * 자유게시판 대댓글 수정
      */
-    @PostMapping("/updateFarentComment")
-    public ResponseEntity<?> updateFarentComment(@RequestBody Map<String, Object> param) {
+    @PostMapping("/updateParentComment")
+    public ResponseEntity<?> updateParentComment(@RequestBody Map<String, Object> param) {
         try {
             freeBoardService.updateFarentComment(param); // void 메서드 호출
             return ResponseEntity.ok(Collections.singletonMap("success", true));
@@ -163,7 +175,6 @@ public class FreeBoardController {
      */
     @PostMapping(value = "/registFreeBoardComment", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> registFreeBoardComment(@RequestBody Map<String, Object> param) throws Exception {
-        System.out.println("registFreeBoardComment param: " + param);
         return freeBoardService.registFreeBoardComment(param);
     }
 

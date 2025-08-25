@@ -107,7 +107,8 @@
 </th:block>
 
 <th:block layout:fragment="html_body">
-    <!-- <div th:replace="~{seinfo/layout/include/frame/navCategory :: menuMid420}"></div> -->
+    <div th:replace="~{seinfo/layout/include/frame/navCategory :: menuMid530}"></div>
+
     <main>
         <div class="subpage-content">
             <h2>자유게시판</h2> <!-- 자유게시판 -->
@@ -375,7 +376,7 @@
         const tmpToken = pf.token();
 
         //자유게시판 상세페이지 다시 불러오기
-        function reloadFreeBoardList() {
+        function reloadFreeBoardList(flag) {
 
             $.ajax({
                 type: "POST",
@@ -389,8 +390,10 @@
                         $(`#comment-like-count-${item.commentNo}`).text(`${item.likeCount}`);
                         $(`#comment-hate-count-${item.commentNo}`).text(`${item.hateCount}`);
                     });
-                    $('#like-count').text(freeBoardDetail.likeCount);
-                    $('#hate-count').text(freeBoardDetail.hateCount);
+                    if(flag) {
+                        $('#like-count').text(freeBoardDetail.likeCount);
+                        $('#hate-count').text(freeBoardDetail.hateCount);
+                    }
                 },
                 error: function (jqXHR) {
                     let response = JSON.parse(jqXHR.responseText).message;
@@ -439,19 +442,17 @@
                 return;
             }
 
-            const freeBoardModfiy = {
+            const freeBoardModify = {
                 modifyYn: 'N',
                 commentNO: null
             };
 
-            const freeboardNo = $("#freeboardNo").val();
-
             const formData = {
                 freeboardNo : freeBoardDetail.freeboardNo,
                 parentNo : parentNo === '' ? null : parentNo,
-                commentNO : freeBoardModfiy.modifyYn == 'Y' ? freeBoardModfiy.commentNO : null,
+                commentNO : freeBoardModify.modifyYn === 'Y' ? freeBoardModify.commentNO : null,
                 commentContent: commentContent,
-                modifyYn: freeBoardModfiy.modifyYn,
+                modifyYn: freeBoardModify.modifyYn,
                 likeCount: freeBoardComment.likeCount,
                 hateCount: freeBoardComment.hateCount,
                 modDt: freeBoardComment.modDt,
@@ -505,7 +506,7 @@
                     success: function (response) {
                         if (response.process_code === '00') {
                             // 서버로부터 좋아요/싫어요 여부를 다시 받아서 상태 업데이트하는 게 더 안정적
-                            location.reload(); // 또는 새 카운트/상태만 부분 업데이트
+                            reloadFreeBoardList(true);
                         } else {
                             alert('처리 실패: ' + response.process_msg);
                         }
@@ -630,6 +631,15 @@
                 let html = `<td colspan="2">`;
 
                 addCommentList.forEach(item => {
+
+                    let editDeleteButton = '';
+                    if(item.userId === tmpToken.USER_ID) {
+                        editDeleteButton = `
+                                    <button id="add-comment-edit-${item.commentNo}" onclick="farentEditComment(${item.commentNo})">수정</button>
+                                    <button id="delete-comment-edit-${item.commentNo}" onclick="deleteParentComment(${item.commentNo})">삭제</button>
+                        `;
+                    }
+
                     html += `
                         <div style="padding-left: 25px; margin-bottom: 10px;">
                             <div style="display: flex; align-items: center; margin-bottom: 4px;">
@@ -646,8 +656,7 @@
                             <div style="margin-left: 20px; margin-top: 5px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center;">
                                 
                                 <div style="display: flex; gap: 8px;">
-                                    <button id="add-comment-edit-${item.commentNo}" onclick="farentEditComment(${item.commentNo})">수정</button>
-                                    <button id="delete-comment-edit-${item.commentNo}" onclick="deleteParentComment(${item.commentNo})">삭제</button>
+                                    ${editDeleteButton}
                                 </div>
 
                                 <div style="display: flex; gap: 10px; font-size: initial;">
@@ -696,7 +705,6 @@
                     const newLikeCount = likeCount - 1;
                     $(`#childCommetLikeCount-${commentNo}`).text(`👍 ${newLikeCount}`);
                 }else if(response.data === 'C') {
-                    console.log("test");
                     const tmp = $(`#childCommethateCount-${commentNo}`).text();
                     const hate = parseInt(tmp.replace(/[^0-9]/g, ''), 10) || 0;
                     const newHateCount = hate === 0? 0 : hate - 1;
@@ -744,7 +752,6 @@
             // 추천
             $(document).on('click', '.like-button-comment', function () {
                 const commentId = $(this).data('comment-id');
-                console.log('추천 commentId:', commentId);
 
                 $.ajax({
                     url: '/board/freeBoardList/likeComment',
@@ -876,7 +883,7 @@
                     method: 'POST',
                     data: {
                         commentNo: commentNo,
-                        commentContent: newContent,
+                        commentContent: newContent
                     }
                 }, function(response) {
                     if (response.success) {
@@ -941,7 +948,7 @@
 
             pf.seinfoAlert.confirm('댓글을 수정하시겠습니까?', () => {
                 pf.seinfo.ajax({
-                    url: '/board/freeBoardList/updateFarentComment',  // 서버 API 주소 확인 필요
+                    url: '/board/freeBoardList/updateParentComment',  // 서버 API 주소 확인 필요
                     method: 'POST',
                     data: {
                         commentNo: commentNo,

@@ -28,18 +28,18 @@ public interface FreeBoardService {
 
     ResponseEntity<?> getFreeBoardFarentComment(Map<String, Object> param); // 상세페이지 대댓글 데이터 
 
-    void deleteComment(Map<String, Object> param); // 상세페이지 댓글 삭제 (대댓글 포함)
+    ResponseEntity<?>  deleteComment(Map<String, Object> param) throws Exception; // 상세페이지 댓글 삭제 (대댓글 포함)
 
-    void deleteParentComment(Map<String, Object> param); // 상세페이지 대댓글 삭제
+    ResponseEntity<?>  deleteParentComment(Map<String, Object> param) throws Exception; // 상세페이지 대댓글 삭제
 
     ResponseEntity<?> reloadFreeBoardDetail(Map<String, Object> param);
 
-    void deletePostWithComments(Map<String, Object> param) throws Exception; // 상세페이지 글 삭제 
+    ResponseEntity<?>  deletePostWithComments(Map<String, Object> param) throws Exception; // 상세페이지 글 삭제
 
     ResponseEntity<?> updateFreeBoard(FreeBoardModel freeBoardModel); // 상세페이지 글 수정
 
-    void updateComment(Map<String, Object> param); // 상세페이지 댓글 수정
-    
-    void updateFarentComment(Map<String, Object> param); // 상세페이지 대댓글 수정
+    ResponseEntity<?> updateComment(Map<String, Object> param) throws Exception; // 상세페이지 댓글 수정
+
+    ResponseEntity<?> updateFarentComment(Map<String, Object> param) throws Exception; // 상세페이지 대댓글 수정
 
 }
