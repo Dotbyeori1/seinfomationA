@@ -26,11 +26,14 @@
 
 <!-- BODY -->
 <th:block layout:fragment="html_body">
+    <div th:replace="~{seinfo/layout/include/frame/navCategory :: menuMid630}"></div>
+
     <main>
         <div class="subpage-content">
-            <h2>[(#{seinfo.board.label.00110})]</h2>
-            <div id="calendar"></div>
-            <div class="pagination"></div>
+            <h2>[(#{seinfo.menu.mid.00630})]</h2>
+            <div class="pps-history-area" style="margin-top: 50px;">
+                <div id="calendar"></div>
+            </div>
         </div>
     </main>
 
