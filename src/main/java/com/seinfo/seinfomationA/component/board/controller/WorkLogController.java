@@ -15,7 +15,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.seinfo.seinfomationA.component.board.Model.WorkLogGroupModel;
 import com.seinfo.seinfomationA.component.board.Model.WorkLogModel;
 import com.seinfo.seinfomationA.component.board.service.WorkLogService;
 

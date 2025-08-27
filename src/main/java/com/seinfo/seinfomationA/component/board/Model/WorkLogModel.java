@@ -15,8 +15,8 @@ public class WorkLogModel {
     private String userEmail;           // 작성자 이메일
     private String title;              // 제목
     private String content;            // 상세 내용
-      @JsonFormat(pattern = "yyyy-MM-dd")
-    private LocalDate workDate;        // 단일 날짜 저장용 업무 수행일
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime  workDate;        // 단일 날짜 저장용 업무 수행일
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime createdAt;   // 작성 시간
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")

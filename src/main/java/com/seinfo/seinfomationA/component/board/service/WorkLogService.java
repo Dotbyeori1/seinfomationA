@@ -5,7 +5,7 @@ import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import com.seinfo.seinfomationA.component.board.Model.WorkLogGroupModel;
+
 import com.seinfo.seinfomationA.component.board.Model.WorkLogModel;
 
 public interface WorkLogService {

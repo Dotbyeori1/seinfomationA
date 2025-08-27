@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.seinfo.seinfomationA.component.board.Model.WorkLogGroupModel;
+
 import com.seinfo.seinfomationA.component.board.Model.WorkLogModel;
 import com.seinfo.seinfomationA.component.board.mapper.WorkLogMapper;
 import com.seinfo.seinfomationA.component.board.service.WorkLogService;

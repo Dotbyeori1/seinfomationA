@@ -86,10 +86,16 @@
 <!-- 모달 관련 JS -->
 <th:block th:fragment="popup01Js">
   <script th:replace="~{seinfo/file/divFileTus :: fileTusJs}"></script> <!--파일업로드 공통세팅JS 하는부분가져옴 -->
-
+  
   <script type="text/javascript" th:inline="javascript">
     let deletedIds = []; // 전역선언
     
+    function getLocalDateTimeString(date) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+
     // <!--2.파일첨부 공통KEY 세팅 하는부분가져옴 -->*/
     const userType = pf.token()?.USER_TYPE || 'GUEST';
     let uploadKey = {
@@ -109,7 +115,16 @@
       modal.style.display = 'block';
       window.selectedWorkDate = dateStr;
 
-      document.getElementById('selectedDate').textContent = dateStr;
+      //document.getElementById('selectedDate').textContent = dateStr;
+      const formattedDate = new Date(dateStr).toLocaleString('ko-KR', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit'
+});
+document.getElementById('selectedDate').textContent = formattedDate;
+
       const userName = pf.token()?.USER_NM || 'Unknown';
       document.getElementById('loggedInUserName').textContent = userName;
 
@@ -152,63 +167,79 @@ function saveWorkLog() {
   gridInstance.finishEditing();
   const gridData = gridInstance.getData();
 
-  const workDate = window.selectedWorkDate;
+  const selectedDate = window.selectedWorkDate;
   const userEmail = pf.token()?.USER_ID || '';
   const userNm = pf.token()?.USER_NM || 'Unknown';
   const fileGrpId = uploadSetting.fileGrpId || '';
 
-     ///저장순서 : 첨부파일 저장 > 업무저장
-        fileUpDownSave((resultVal) => {
-            if(!resultVal) {
-                fileUpDownErr();
-                return;
-            }
-
-  // ✅ 먼저 workLogList 선언
-  const workLogList = gridData.map(row => ({
-    id: row.id || null,
-    userEmail: userEmail,
-    title: `${userNm} (${row.time || '0'}시간)`,
-    content: row.content?.trim() || '',
-    workDate: workDate?.split('T')[0] || '',
-    fileGrpId: fileGrpId,
-    category: row.category || '기타',
-    hours: row.time ? parseFloat(row.time) : 1
-  }));
-
-  // ✅ 그 다음 payload 정의
-  const payload = {
-    saveList: Array.isArray(workLogList) && workLogList.length ? workLogList : [],
-    deleteList: Array.isArray(deletedIds) && deletedIds.length
-      ? deletedIds.map(id => ({ id }))
-      : []
-  };
-
-  // ✅ 이후에 payload 검증
-  if (payload.saveList.length === 0 && payload.deleteList.length === 0) {
-    alert("저장할 데이터가 없습니다.");
-    return;
+  // ✅ 로컬 시간 기준으로 ISO 포맷 생성 함수
+  function getLocalDateTimeString(date) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
 
-  $.ajax({
-    url: '/member/api/worklog/batch',
-    type: 'POST',
-    contentType: 'application/json',
-    data: JSON.stringify(payload),
-    success: function (res) {
-      alert("업무일지가 저장되었습니다.");
-      closeWorkLogModal();
-      if (calendar) calendar.refetchEvents();
-    },
-    error: function (err) {
-      console.error("❌ 서버 오류:", err);
-      alert("저장 중 오류가 발생했습니다.");
+  // ✅ 저장 순서: 첨부파일 저장 > 업무 저장
+  fileUpDownSave((resultVal) => {
+    if (!resultVal) {
+      fileUpDownErr();
+      return;
     }
-  });
-});
 
-  //console.log("📤 저장할 데이터:", JSON.stringify(workLogList, null, 2));
-  console.log("📤 저장할 데이터2:", JSON.stringify(payload, null, 2));
+    let fullDateTime;
+    if (selectedDate) {
+      const parsedDate = new Date(selectedDate);
+      if (!isNaN(parsedDate.getTime())) {
+        fullDateTime = getLocalDateTimeString(parsedDate); // ✅ 로컬 기준 포맷 적용
+      } else {
+        fullDateTime = getLocalDateTimeString(new Date()); // ✅ fallback
+      }
+    } else {
+      fullDateTime = getLocalDateTimeString(new Date()); // ✅ fallback
+    }
+
+    // ✅ 업무일지 리스트 생성
+    const workLogList = gridData.map(row => ({
+      id: row.id || null,
+      userEmail: userEmail,
+      title: `${userNm} (${row.time || '0'}시간)`,
+      content: row.content?.trim() || '',
+      workDate: fullDateTime, // ✅ 수정된 포맷 적용
+      fileGrpId: fileGrpId,
+      category: row.category || '기타',
+      hours: row.time ? parseFloat(row.time) : 1
+    }));
+
+    // ✅ payload 정의
+    const payload = {
+      saveList: Array.isArray(workLogList) && workLogList.length ? workLogList : [],
+      deleteList: Array.isArray(deletedIds) && deletedIds.length
+        ? deletedIds.map(id => ({ id }))
+        : []
+    };
+
+    // ✅ 저장할 데이터가 없을 경우 처리
+    if (payload.saveList.length === 0 && payload.deleteList.length === 0) {
+      alert("저장할 데이터가 없습니다.");
+      return;
+    }
+
+    // ✅ 서버로 저장 요청
+    $.ajax({
+      url: '/member/api/worklog/batch',
+      type: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify(payload),
+      success: function (res) {
+        alert("업무일지가 저장되었습니다.");
+        closeWorkLogModal();
+        if (calendar) calendar.refetchEvents();
+      },
+      error: function (err) {
+        console.error("❌ 서버 오류:", err);
+        alert("저장 중 오류가 발생했습니다.");
+      }
+    });
+  });
 }
 
 
@@ -308,7 +339,6 @@ function saveWorkLog() {
         if (gridInstance) {
           gridInstance.appendRow({
              id: null, // ✅ 이 부분을 꼭 null로 설정!
-            //id: Date.now(),
             content: '',
             category: '분석',
             time: '1' // ✅ 변경됨: 문자열로 명시 → select 옵션과 매칭
