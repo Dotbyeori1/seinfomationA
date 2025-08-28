@@ -12,7 +12,7 @@
         <script th:src="@{/static/seinfo/js/external/fullcalendar.global.min.js}"></script>
         <script th:src="@{/static/seinfo/js/external/toastgrid/tui-date-picker.js}"></script>
         <script th:src="@{/static/seinfo/js/external/toastgrid/tui-grid.js}"></script>
-        <script th:src="@{/static/seinfo/js/external/toastgrid/tui-pagination.js}"></script>
+        <script th:src="@{/static/seinfo/js/external/toastgrid/tui-pagination.js}"></script> 
 
         <!-- Toast Grid CSS -->
         <link rel="stylesheet" type="text/css" th:href="@{/static/seinfo/css/tui-date-picker.css}">
@@ -119,20 +119,38 @@ const events = Object.entries(groupedByDateAndUser).map(([key, items]) => {
 },
 
 
-            dateClick: function(info) {
-                // ✅ 날짜 바인딩 후 그리드 렌더링 순서 변경
-                document.getElementById('selectedDate').textContent = info.dateStr;
-                const userName = pf.token()?.USER_NM || 'Unknown';
-                document.getElementById('loggedInUserName').textContent = userName;
+     dateClick: function(info) {
+    const clicked = new Date(info.dateStr); // 클릭한 날짜 (00:00)
+    const now = new Date(); // 현재 시각
 
-                renderGrid(); // 그리드 렌더링
-                openWorkLogModal(info.dateStr, userName); // 날짜,성명 전달
+    // 📌 클릭한 날짜 + 현재 시각으로 조합
+    clicked.setHours(now.getHours(), now.getMinutes(), now.getSeconds());
 
-                $('#uploadMode').show();
-                $('#downloadMode').hide();
-                fileUpDown.uploadInit();
-                fileUpDown.initWrite();
-            },
+    // 화면에 표시
+    const formattedDate = clicked.toLocaleString('ko-KR', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    document.getElementById('selectedDate').textContent = formattedDate;
+
+    // 사용자 이름 표시
+    const userName = pf.token()?.USER_NM || 'Unknown';
+    document.getElementById('loggedInUserName').textContent = userName;
+
+    // 그리드 + 모달 열기
+    renderGrid();
+    openWorkLogModal(clicked, userName);
+
+    // 파일 업로드 모드 초기화
+    $('#uploadMode').show();
+    $('#downloadMode').hide();
+    fileUpDown.uploadInit();
+    fileUpDown.initWrite();
+}
+,
 
  eventClick: function(info) {
     const event = info.event;
