@@ -33,7 +33,7 @@ public class WebConfig implements WebMvcConfigurer {
 				.addResourceLocations("classpath:/ignore/");;
 
 		registry.addResourceHandler("/.well-known/**")
-				.addResourceLocations("classpath:/ignore");
+				.addResourceLocations("classpath:/ignore/");
 	}
 	
 	@Bean

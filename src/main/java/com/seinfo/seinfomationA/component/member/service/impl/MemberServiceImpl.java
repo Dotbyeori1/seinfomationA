@@ -49,10 +49,6 @@ public class MemberServiceImpl implements MemberService {
     private final TusServiceImpl tusService;
     private final ApiService apiService;
 
-    @Value("${tus.server.data.directory:/tmp}")
-    private String savePath;
-    @Value("${seinfo.sendMail.token:null}")
-    private String token;
     @Value("${seinfo.openApi.company.url}")
     private String openApiUrl;
     @Value("${seinfo.openApi.company.serviceKey}")
@@ -237,7 +233,7 @@ public class MemberServiceImpl implements MemberService {
         try {
             param.put("userEmail", userEmail+";");
             param.put("mailTitle", "[SE정보기술] 사용자 인증번호 안내");
-            param.put("mailCotnent", authNumber);
+            param.put("mailContent", authNumber);
 
             apiService.sendMail(param, "seinfo/mail/mailTemplate04");
         } catch (Exception e) {
