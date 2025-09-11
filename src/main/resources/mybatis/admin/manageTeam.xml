@@ -15,16 +15,16 @@
            ON a.team_no = b.team_no
         WHERE a.company_no = 'b53a6eb768bd9a16131748ac8e9ca20b'
             <if test='userNm != null'>
-                AND b.user_nm LIKE CONCAT('%', #{userNm}, '%')
+                AND a.user_nm LIKE CONCAT('%', #{userNm}, '%')
             </if>
             <if test='userPhone != null'>
-                AND b.user_phone LIKE CONCAT('%', #{userPhone}, '%')
+                AND a.user_phone LIKE CONCAT('%', #{userPhone}, '%')
             </if>
             <if test='userEmail != null'>
-                AND b.user_email LIKE CONCAT('%', #{userEmail}, '%')
+                AND a.user_email LIKE CONCAT('%', #{userEmail}, '%')
             </if>
-            <if test='userRole != null'>
-                AND b.user_role LIKE CONCAT('%', #{userRole}, '%')
+            <if test='teamNm != null'>
+                AND b.team_nm LIKE CONCAT('%', #{teamNm}, '%')
             </if>
     </select>
 
@@ -73,12 +73,32 @@
 
     <select id="selectTeamList" resultType="camelmap">
         SELECT
-               team_no
-             , team_nm
-             , team_start_dt
-             , team_end_dt
-             , use_yn
-          FROM seinfo_team
+        team_no
+        , team_nm
+        , team_start_dt
+        , team_end_dt
+        , use_yn
+        FROM seinfo_team a
+        <where>
+            <if test="teamNm != null and teamNm != ''">
+                team_nm LIKE CONCAT('%', #{teamNm}, '%')
+            </if>
+
+            <if test="teamStartDt != null and teamStartDt != ''
+              and teamEndDt != null and teamEndDt != ''">
+                AND a.team_start_dt BETWEEN #{teamStartDt} AND #{teamEndDt}
+            </if>
+
+            <if test="teamStartDt != null and teamStartDt != ''
+              and (teamEndDt == null or teamEndDt == '')">
+                AND a.team_start_dt &gt;= #{teamStartDt}
+            </if>
+
+            <if test="teamEndDt != null and teamEndDt != ''
+              and (teamStartDt == null or teamStartDt == '')">
+                AND a.team_start_dt &lt;= #{teamEndDt}
+            </if>
+        </where>
     </select>
     
     <insert id="upsertTeam" parameterType="camelmap">

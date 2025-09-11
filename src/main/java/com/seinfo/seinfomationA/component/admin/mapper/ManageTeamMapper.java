@@ -14,7 +14,7 @@ public interface ManageTeamMapper {
     List<Map<String, Object>> selectTeamMemberList(Map<String, Object> param);
     void upsertTeamManger(List<TeamMangerModel> list) throws Exception;
     void deleteTeamManger(@Param("userUid") int userUid) throws Exception;
-    List<Map<String, Object>> selectTeamList();
+    List<Map<String, Object>> selectTeamList(Map<String, Object> param);
     void upsertTeam(List<TeamModel> list) throws Exception;
     void deleteTeam(@Param("teamNo") int teamNo) throws Exception;
 }

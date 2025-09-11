@@ -42,14 +42,14 @@
             <h2>[(#{seinfo.admin.label.00320})]</h2> <!--팀관리-->
             <div class="pps-history-area">
                 <div class="inline-bar">
-                    <label for="userNm"></label>
-                    <input type="text" id="userNm" placeholder="이름" />
+                    <label for="teamNm"></label>
+                    <input type="text" id="teamNm" placeholder="팀명" />
 
-                    <label for="userEmail"></label>
-                    <input type="text" id="userEmail" placeholder="이메일" />
+                    <label for="teamStartDt"></label>
+                    <input type="text" id="teamStartDt" placeholder="시작일" />
 
-                    <label for="userPhone"></label>
-                    <input type="text" id="userPhone" placeholder="전화번호" />
+                    <label for="temeEndDt"></label>
+                    <input type="text" id="temeEndDt" placeholder="종료일" />
 
                     <button type="button" class="primary-sm-btn" onclick="reloadGrid()">검색</button>
                     <button type="button" class="primary-outline-sm-btn" onclick="addRow()">추가</button>
@@ -269,10 +269,9 @@
             saveData = [];
 
             const paramData = {
-                userNm: $('#userNm').val() || null,
-                userPhone: $('#userPhone').val() || null,
-                userEmail: $('#userEmail').val() || null,
-                userRole: $('#userRole').val() || null
+                teamNm: $('#teamNm').val() || null,
+                teamStartDt: $('#teamStartDt').val() || null,
+                temeEndDt: $('#temeEndDt').val() || null,
             }
 
             pf.seinfo.ajax({
@@ -288,6 +287,13 @@
 
         $(() => {
             loadGrid();
+
+            pf.seinfoComUtil.datePicker($('#teamStartDt'));
+            pf.seinfoComUtil.datePicker($('#temeEndDt'));
+
+            $('#teamStartDt #temeEndDt').on('input change', function () {
+                fnCompanyCheckInit();
+            });
 
             $("#userNm, #userPhone, #userEmail").on("keyup", function (key) {
                 if(key.keyCode === 13) {
