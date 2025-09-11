@@ -1,6 +1,7 @@
 package com.seinfo.seinfomationA.component.admin.controller;
 
-import com.seinfo.seinfomationA.component.admin.model.ManageTeamModel;
+import com.seinfo.seinfomationA.component.admin.model.TeamMangerModel;
+import com.seinfo.seinfomationA.component.admin.model.TeamModel;
 import com.seinfo.seinfomationA.component.admin.service.ManageTeamService;
 import com.seinfo.seinfomationA.util.response.CodeCoreResultList;
 import com.seinfo.seinfomationA.util.response.ResponseEntityUtil;
@@ -21,7 +22,7 @@ import java.util.Map;
 @Slf4j
 public class ManageTeamController {
 
-    private final ManageTeamService manageTeamService;
+    private final ManageTeamService  manageTeamService;
     private final ResponseEntityUtil responseEntityUtil;
 
     @GetMapping("/teamManage")
@@ -31,31 +32,61 @@ public class ManageTeamController {
 
     @PostMapping("/reloadTeamManage")
     public ResponseEntity<?> reloadTeamManage(@RequestBody Map<String, Object> param) {
-        return manageTeamService.reloadTeamList(param);
+        return manageTeamService.reloadTeamManagerList(param);
     }
 
-    @PostMapping("/saveData")
-    public ResponseEntity<?> saveData(@RequestBody List<ManageTeamModel> list) throws Exception {
+    @PostMapping("/saveTeamMangerData")
+    public ResponseEntity<?> saveTeamMangerData(@RequestBody List<TeamMangerModel> list) throws Exception {
         try {
-            list.forEach(m ->
-                    log.info("row uid={}, name={}, email={}, role={}",
-                            m.getUserUid(), m.getUserNm(), m.getUserEmail(), m.getUserRole())
-            );
-            return manageTeamService.insertSaveData(list);
+            return manageTeamService.upsertTeamManager(list);
         }catch (Exception e) {
-            log.error("saveData >>> Exception >>> {}", e.getMessage());
+            log.error("saveTeamMangerData >>> Exception >>> {}", e.getMessage());
             Map<String, Object> rtnMap = new HashMap<>();
             rtnMap.put("message", e.getMessage());
             return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "S001", rtnMap);
         }
     }
 
-    @PostMapping("/deleteData")
-    public ResponseEntity<?> deleteData(@RequestBody List<ManageTeamModel> list) throws Exception {
+    @PostMapping("/deleteTeamManagerData")
+    public ResponseEntity<?> deleteTeamManagerData(@RequestBody List<TeamMangerModel> list) throws Exception {
         try {
-            return manageTeamService.deleteData(list);
+            return manageTeamService.deleteTeamManger(list);
         }catch (Exception e) {
-            log.error("deleteData >>> Exception >>> {}", e.getMessage());
+            log.error("deleteTeamManagerData >>> Exception >>> {}", e.getMessage());
+            Map<String, Object> rtnMap = new HashMap<String, Object>();
+            rtnMap.put("message", e.getMessage());
+            return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "S001", rtnMap);
+        }
+    }
+
+    @GetMapping("/teamList")
+    public ModelAndView teamListPage() {
+        return manageTeamService.loadTeamListPage();
+    }
+
+    @PostMapping("/reloadTeamList")
+    public ResponseEntity<?> reloadTeamList(@RequestBody Map<String, Object> param) {
+        return manageTeamService.reloadTeamList(param);
+    }
+
+    @PostMapping("/saveTeamData")
+    public ResponseEntity<?> saveTeamData(@RequestBody List<TeamModel> list) throws Exception {
+        try {
+            return manageTeamService.upsertTeam(list);
+        }catch (Exception e) {
+            log.error("saveTeamData >>> Exception >>> {}", e.getMessage());
+            Map<String, Object> rtnMap = new HashMap<>();
+            rtnMap.put("message", e.getMessage());
+            return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "S001", rtnMap);
+        }
+    }
+
+    @PostMapping("/deleteTeamData")
+    public ResponseEntity<?> deleteTeamData(@RequestBody List<TeamModel> list) throws Exception {
+        try {
+            return manageTeamService.deleteTeam(list);
+        }catch (Exception e) {
+            log.error("deleteTeamData >>> Exception >>> {}", e.getMessage());
             Map<String, Object> rtnMap = new HashMap<String, Object>();
             rtnMap.put("message", e.getMessage());
             return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_FAILED, "S001", rtnMap);

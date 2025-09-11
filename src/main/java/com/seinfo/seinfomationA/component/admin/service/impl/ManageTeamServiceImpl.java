@@ -1,7 +1,8 @@
 package com.seinfo.seinfomationA.component.admin.service.impl;
 
 import com.seinfo.seinfomationA.component.admin.mapper.ManageTeamMapper;
-import com.seinfo.seinfomationA.component.admin.model.ManageTeamModel;
+import com.seinfo.seinfomationA.component.admin.model.TeamMangerModel;
+import com.seinfo.seinfomationA.component.admin.model.TeamModel;
 import com.seinfo.seinfomationA.component.admin.service.ManageTeamService;
 import com.seinfo.seinfomationA.util.response.CodeCoreResultList;
 import com.seinfo.seinfomationA.util.response.ResponseEntityUtil;
@@ -27,34 +28,66 @@ public class ManageTeamServiceImpl implements ManageTeamService {
     @Override
     public ModelAndView loadTeamManagePage() {
         ModelAndView mv = new ModelAndView();
-        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamListForAdmin(null);
+        List<Map<String, Object>> teamMemberList = manageTeamMapper.selectTeamMemberList(null);
+        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamList();
         mv.setViewName("seinfo/admin/teamManage");
         mv.addObject("teamList", teamList);
+        mv.addObject("teamMemberList", teamMemberList);
         return mv;
     }
 
 
     @Override
-    public ResponseEntity<?> reloadTeamList(Map<String, Object> param) {
+    public ResponseEntity<?> reloadTeamManagerList(Map<String, Object> param) {
 
-        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamListForAdmin(param);
+        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamMemberList(param);
 
         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", teamList);
     }
 
     @Override
     @Transactional
-    public ResponseEntity<?> deleteData(List<ManageTeamModel> list) throws Exception {
-        for(ManageTeamModel data : list){
-            manageTeamMapper.deleteData(data.getUserUid());
+    public ResponseEntity<?> deleteTeamManger(List<TeamMangerModel> list) throws Exception {
+        for(TeamMangerModel data : list){
+            manageTeamMapper.deleteTeamManger(data.getUserUid());
         }
         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "삭제되었습니다.");
     }
 
     @Override
     @Transactional
-    public ResponseEntity<?> insertSaveData(List<ManageTeamModel> list) throws Exception {
-        manageTeamMapper.InsertSaveData(list);
+    public ResponseEntity<?> upsertTeamManager(List<TeamMangerModel> list) throws Exception {
+        manageTeamMapper.upsertTeamManger(list);
         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "저장되었습니다.");
+    }
+
+    @Override
+    public ModelAndView loadTeamListPage() {
+        ModelAndView mv = new ModelAndView();
+        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamList();
+        mv.setViewName("seinfo/admin/teamlist");
+        mv.addObject("teamList", teamList);
+        return mv;
+    }
+
+    @Override
+    public ResponseEntity<?> reloadTeamList(Map<String, Object> param) {
+        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamList();
+        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", teamList);
+    }
+
+
+    @Override
+    public ResponseEntity<?> upsertTeam(List<TeamModel> list) throws Exception {
+        manageTeamMapper.upsertTeam(list);
+        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "저장되었습니다.");
+    }
+
+    @Override
+    public ResponseEntity<?> deleteTeam(List<TeamModel> list) throws Exception {
+        for(TeamModel data : list){
+            manageTeamMapper.deleteTeam(data.getTeamNo());
+        }
+        return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "삭제되었습니다.");
     }
 }

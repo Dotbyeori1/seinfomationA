@@ -2,30 +2,33 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.seinfo.seinfomationA.component.admin.mapper.ManageTeamMapper">
-    <select id="selectTeamListForAdmin" resultType="camelmap">
+    <select id="selectTeamMemberList" resultType="camelmap">
         SELECT /* com.seinfo.seinfomationA.component.admin.mapper.ManageTeamMapper.selectTeamListForAdmin */
-              user_email
-            , user_phone
-            , user_nm
-            , user_role
-            , user_uid
-         FROM seinfo_vendor_manager
-        WHERE company_no = 'b53a6eb768bd9a16131748ac8e9ca20b'
+              a.user_email
+            , a.user_phone
+            , a.user_nm
+            , b.team_no
+            , a.team_grade
+            , a.user_uid
+         FROM seinfo_vendor_manager a
+    LEFT JOIN seinfo_team b
+           ON a.team_no = b.team_no
+        WHERE a.company_no = 'b53a6eb768bd9a16131748ac8e9ca20b'
             <if test='userNm != null'>
-                AND user_nm LIKE CONCAT('%', #{userNm}, '%')
+                AND b.user_nm LIKE CONCAT('%', #{userNm}, '%')
             </if>
             <if test='userPhone != null'>
-                AND user_phone LIKE CONCAT('%', #{userPhone}, '%')
+                AND b.user_phone LIKE CONCAT('%', #{userPhone}, '%')
             </if>
             <if test='userEmail != null'>
-                AND user_email LIKE CONCAT('%', #{userEmail}, '%')
+                AND b.user_email LIKE CONCAT('%', #{userEmail}, '%')
             </if>
             <if test='userRole != null'>
-                AND user_role LIKE CONCAT('%', #{userRole}, '%')
+                AND b.user_role LIKE CONCAT('%', #{userRole}, '%')
             </if>
     </select>
 
-    <insert id="InsertSaveData" parameterType="list">
+    <insert id="upsertTeamManger" parameterType="list">
         INSERT INTO /* com.seinfo.protoA.component.admin.mapper.ManageTeamMapper.InsertSaveData */
             seinfo_vendor_manager
            (
@@ -33,10 +36,11 @@
                , user_nm
                , user_phone
                , user_email
-               , user_role
                , reg_user_id
                , reg_dt
                , company_no
+               , team_grade
+               , team_no
            )
             VALUES
             <foreach collection="list" item="item" index="index" separator=",">
@@ -45,10 +49,11 @@
                , #{item.userNm}
                , #{item.userPhone}
                , #{item.userEmail}
-               , #{item.userRole}
                , 'test'
                , now()
                , '1234234234'
+               , #{item.teamGrade}
+               , #{item.teamNo}
             )
             </foreach>
             ON DUPLICATE KEY UPDATE
@@ -56,11 +61,53 @@
            ,user_phone = VALUES(user_phone)
            ,user_role = VALUES(user_role)
            ,user_email = VALUES(user_email)
+           ,team_grade = VALUES(team_grade)
+           ,team_no = VALUES(team_no)
            ,mod_dt = now()
            ,mod_user_id = 'testest'
     </insert>
 
-    <delete id="deleteData" parameterType="camelmap">
+    <delete id="deleteTeamManger">
         DELETE FROM seinfo_vendor_manager WHERE user_uid = #{userUid}
+    </delete>
+
+    <select id="selectTeamList" resultType="camelmap">
+        SELECT
+               team_no
+             , team_nm
+             , team_start_dt
+             , team_end_dt
+             , use_yn
+          FROM seinfo_team
+    </select>
+    
+    <insert id="upsertTeam" parameterType="camelmap">
+        INSERT INTO seinfo_team
+            (
+                  team_no
+                , team_nm
+                , team_start_dt
+                , team_end_dt
+                , use_yn
+             )
+            VALUES
+            <foreach collection="list" item="item" index="index" separator=",">
+            (
+                  #{item.teamNo}
+                , #{item.teamNm}
+                , #{item.teamStartDt}
+                , #{item.teamEndDt}
+                , #{item.useYn}
+            )
+            </foreach>
+            ON DUPLICATE KEY UPDATE
+            team_nm = VALUES(team_nm)
+           ,team_start_dt = VALUES(team_start_dt)
+           ,team_end_dt = VALUES(team_end_dt)
+           ,use_yn = VALUES(use_yn)
+    </insert>
+
+    <delete id="deleteTeam">
+        DELETE FROM seinfo_team WHERE team_no = #{teamNo}
     </delete>
 </mapper>

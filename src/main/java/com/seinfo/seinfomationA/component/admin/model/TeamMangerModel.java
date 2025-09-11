@@ -9,8 +9,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @Generated
-@ApiModel(value = "WebApi manageTeam DTO", description = "팀관리 DTO 객체")
-public class ManageTeamModel {
+@ApiModel(value = "WebApi Team DTO", description = "팀원관리 DTO 객체")
+public class TeamMangerModel {
 
     @ApiModelProperty(name = "userUid", value = "userUid")
     private int userUid;
@@ -24,6 +24,9 @@ public class ManageTeamModel {
     @ApiModelProperty(name = "userNm", value = "이름")
     private String userNm;
 
-    @ApiModelProperty(name = "userRole", value = "권한")
-    private String userRole;
+    @ApiModelProperty(name = "teamNo", value = "팀번호 -> 팀명")
+    private String teamNo;
+
+    @ApiModelProperty(name = "teamGrade", value = "직위")
+    private String teamGrade;
 }

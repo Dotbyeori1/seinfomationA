@@ -69,17 +69,31 @@
         let grid;
         // 서버에서 내려줄 원본 데이터(수정 전 기준)
         let teamList = /*[[${teamList != null ? teamList : '[]'}]]*/ [];
+        let teamMemberList = /*[[${teamMemberList != null ? teamMemberList : '[]'}]]*/ [];
         let saveData = [];
         let checkedData = [];
+        const RANK_MAP = [
+            { text: '대표', value: '대표' },
+            { text: '차장', value: '차장' },
+            { text: '사원', value: '사원' }
+        ];
 
         function loadGrid() {
-            teamList.forEach((row, index) => row.id = index + 1);
+            const TEAM_ITEMS = teamList.map(tmp => ({
+                text: tmp.teamNm,
+                value: String(tmp.teamNo)
+            }));
+
+            teamMemberList.forEach((row, index) => {
+                row.id = index + 1
+                row.teamNo = row.teamNo != null ? String(row.teamNo) : '';
+            });
 
             grid = new Grid({
                 el: document.getElementById('grid'),
                 rowKey: 'userUid',
                 bodyHeight: 420,
-                data: teamList,
+                data: teamMemberList,
                 scrollX: false,
                 scrollY: true,
                 rowHeaders: ['checkbox'],
@@ -106,16 +120,22 @@
                         editor: 'text'
                     },
                     {
+                        header: '소속(팀)',
+                        name: 'teamNo',
+                        editor: {
+                            type: 'select',
+                            options: { listItems: TEAM_ITEMS }
+                        },
+                        formatter: 'listItemText',
+                        formatterOptions: { listItems: TEAM_ITEMS }
+                    },
+                    {
                         header: '직위',
-                        name: 'userRole',
+                        name: 'teamGrade',
                         editor: {
                             type: 'select',
                             options: {
-                                listItems: [
-                                    { text: 'ADMIN', value: 'ADMIN' },
-                                    { text: 'USER', value: 'USER' },
-                                    { text: 'EMPLOYEE', value: 'EMPLOYEE' }
-                                ]
+                                listItems: RANK_MAP
                             }
                         }
                     },
@@ -149,7 +169,7 @@
          * 행 추가: 비워진 신규 행 추가 후 첫 컬럼 포커스
          */
         function addRow() {
-            const newRowData = { id: teamList.length + 1, userNm: '', userPhone: '', userEmail: '', userRole: 'EMPLOYEE' };
+            const newRowData = { id: teamList.length + 1, userNm: '', userPhone: '', userEmail: '', teamGrade: '사원' };
             saveData.push(newRowData);
 
             const prevCount = grid.getRowCount();
@@ -179,7 +199,7 @@
 
             pf.seinfoAlert.confirm('체크된 데이터를 삭제 하시겠습니까?', () => {
                 pf.seinfo.ajax({
-                        url: '/admin/deleteData',
+                        url: '/admin/deleteTeamManagerData',
                         method: 'POST',
                         data : checkedData
                 }, (rData)=> {
@@ -219,14 +239,14 @@
 
            pf.seinfoAlert.confirm('수정된 내역을 저장 하시겠습니까?', () => {
                for(var i=0; i < saveData.length; i++){
-                   if( !saveData[i].userNm || !saveData[i].userPhone || !saveData[i].userEmail || !saveData[i].userRole ){
+                   if( !saveData[i].userNm || !saveData[i].userPhone || !saveData[i].userEmail ){
                        pf.seinfoAlert.warning(saveData[i].id + '행의 필수 내용이 비어있습니다.');
                        return null;
                    }
                }
 
                pf.seinfo.ajax({
-                   url: '/admin/saveData',
+                   url: '/admin/saveTeamMangerData',
                    method: 'POST',
                    data : saveData
                }, (rData)=> {
@@ -255,9 +275,12 @@
                 method: 'POST',
                 data : paramData,
             }, (rData)=> {
-                teamList = rData.data;
-                teamList.forEach((row, index) => row.id = index + 1);
-                grid.resetData(teamList);
+                teamMemberList = rData.data;
+                teamMemberList.forEach((row, index) => {
+                    row.id = index + 1
+                    row.teamNo = row.teamNo != null ? String(row.teamNo) : '';
+                });
+                grid.resetData(teamMemberList);
             });
         }
 
