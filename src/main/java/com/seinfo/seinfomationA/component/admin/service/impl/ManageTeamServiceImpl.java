@@ -29,7 +29,7 @@ public class ManageTeamServiceImpl implements ManageTeamService {
     public ModelAndView loadTeamManagePage() {
         ModelAndView mv = new ModelAndView();
         List<Map<String, Object>> teamMemberList = manageTeamMapper.selectTeamMemberList(null);
-        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamList();
+        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamList(null);
         mv.setViewName("seinfo/admin/teamManage");
         mv.addObject("teamList", teamList);
         mv.addObject("teamMemberList", teamMemberList);
@@ -64,7 +64,7 @@ public class ManageTeamServiceImpl implements ManageTeamService {
     @Override
     public ModelAndView loadTeamListPage() {
         ModelAndView mv = new ModelAndView();
-        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamList();
+        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamList(null);
         mv.setViewName("seinfo/admin/teamlist");
         mv.addObject("teamList", teamList);
         return mv;
@@ -72,7 +72,7 @@ public class ManageTeamServiceImpl implements ManageTeamService {
 
     @Override
     public ResponseEntity<?> reloadTeamList(Map<String, Object> param) {
-        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamList();
+        List<Map<String, Object>> teamList = manageTeamMapper.selectTeamList(param);
         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", teamList);
     }
 
