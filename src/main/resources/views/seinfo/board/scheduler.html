@@ -62,6 +62,7 @@
 
             dayMaxEventRows: 3,
             moreLinkText: '더보기',
+            displayEventTime: false, //  시간 표시 제거
 
             views: {
                 dayGridMonth: { dayMaxEventRows: 3 }
@@ -90,7 +91,28 @@ const events = Object.entries(groupedByDateAndUser).map(([key, items]) => {
   const firstItem = items[0];
   const date = firstItem.workDate.split('T')[0];
   const userName = firstItem.userNm || '작성자';
+  
+  // ✅ 총 시간 계산
+  const totalHours = items.reduce((sum, item) => {
+    return sum + (parseFloat(item.hours) || 0);
+  }, 0);
 
+  return {
+    title: `${totalHours}시간 ${userName} ${items.length}건`,
+    start: new Date(firstItem.workDate),
+    end: new Date(firstItem.workDate),
+    backgroundColor: '#ff9800',
+    extendedProps: {
+      fileGrpId: firstItem.mfileGroupId,
+      userEmail: firstItem.userEmail,
+      userNm: userName,
+      count: items.length,
+      totalHours: totalHours,
+      allItems: items
+    }
+  };
+});
+  /*
   return {
     title: `${userName} ${items.length}건`,
     // start: new Date(date),
@@ -107,7 +129,7 @@ const events = Object.entries(groupedByDateAndUser).map(([key, items]) => {
     }
   };
 });
-
+*/
 
       console.log("📅 대표 이벤트 목록:", events);
       successCallback(events);
