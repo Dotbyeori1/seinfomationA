@@ -18,6 +18,9 @@ public class TeamModel {
     @ApiModelProperty(name = "teamNm", value = "팀명")
     private String teamNm;
 
+    @ApiModelProperty(name = "teamManager", value = "팀장")
+    private String teamManager;
+
     @ApiModelProperty(name = "teamStartDt", value = "시작일")
     private String teamStartDt;
 

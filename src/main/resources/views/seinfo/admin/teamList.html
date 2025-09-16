@@ -6,6 +6,8 @@
     <title></title>
     <th:block layout:fragment="html_css">
         <style>
+            .ui-datepicker{z-index: 99 !important}
+
             .inline-bar{
                 display:flex;
                 align-items:center;
@@ -45,12 +47,6 @@
                     <label for="teamNm"></label>
                     <input type="text" id="teamNm" placeholder="팀명" />
 
-                    <label for="teamStartDt"></label>
-                    <input type="text" id="teamStartDt" placeholder="시작일" />
-
-                    <label for="temeEndDt"></label>
-                    <input type="text" id="temeEndDt" placeholder="종료일" />
-
                     <button type="button" class="primary-sm-btn" onclick="reloadGrid()">검색</button>
                     <button type="button" class="primary-outline-sm-btn" onclick="addRow()">추가</button>
                     <button type="button" class="secondary-sm-btn" onclick="deleteSelectedRows()">삭제</button>
@@ -69,6 +65,7 @@
         let grid;
         // 서버에서 내려줄 원본 데이터(수정 전 기준)
         let teamList = /*[[${teamList != null ? teamList : '[]'}]]*/ [];
+        let teamMemberList = /*[[${teamMemberList != null ? teamMemberList : '[]'}]]*/ [];
         let saveData = [];
         let checkedData = [];
         const USE_ITEMS = [
@@ -78,7 +75,16 @@
         USE_MAP = Object.fromEntries(USE_ITEMS.map(i => [i.value, i.text]));
 
         function loadGrid() {
-            teamList.forEach((row, index) => row.id = index + 1);
+            console.log(teamMemberList);
+            const TEAM_MANAGER_ITEMS = teamMemberList.map(tmp => ({
+                text: tmp.userNm,
+                value: String(tmp.userUid)
+            }));
+            console.log(TEAM_MANAGER_ITEMS);
+            teamList.forEach((row, index) => {
+                row.id = index + 1
+                row.teamManager = row.teamManager != null ? String(row.teamManager) : '';
+            });
 
             grid = new Grid({
                 el: document.getElementById('grid'),
@@ -102,36 +108,14 @@
 
                     },
                     {
-                        header: '시작일',
-                        name: 'teamStartDt',
+                        header: '팀장',
+                        name: 'teamManager',
                         editor: {
-                            type: 'datePicker',
-                            options: {
-                                format: 'yyyy-MM-dd', // datepicker 입력창 포맷
-                                timepicker: false,
-                            }
+                            type: 'select',
+                            options: { listItems: TEAM_MANAGER_ITEMS }
                         },
-                        formatter : ({value}) => {
-                            if(!value) return '';
-                            const m = (value instanceof Date) ? moment(value) : moment(String(value));
-                            return m.isValid() ? m.format('YYYY-MM-DD') : '';
-                        }
-                    },
-                    {
-                        header: '종료일',
-                        name: 'teamEndDt',
-                        editor: {
-                            type: 'datePicker',
-                            options: {
-                                format: 'yyyy-MM-dd', // datepicker 입력창 포맷
-                                timepicker: false,
-                            }
-                        },
-                        formatter : ({value}) => {
-                            if(!value) return '';
-                            const m = (value instanceof Date) ? moment(value) : moment(String(value));
-                            return m.isValid() ? m.format('YYYY-MM-DD') : '';
-                        }
+                        formatter: 'listItemText',
+                        formatterOptions: { listItems: TEAM_MANAGER_ITEMS }
                     },
                     {
                         header: '사용여부',
@@ -174,7 +158,7 @@
          * 행 추가: 비워진 신규 행 추가 후 첫 컬럼 포커스
          */
         function addRow() {
-            const newRowData = { id: teamList.length + 1, teamNm: '', teamStartDt: '', teamEndDt: '', useYn: 'Y' };
+            const newRowData = { id: teamList.length + 1, teamNm: '', useYn: 'Y' };
             saveData.push(newRowData);
 
             const prevCount = grid.getRowCount();
@@ -244,7 +228,7 @@
 
            pf.seinfoAlert.confirm('수정된 내역을 저장 하시겠습니까?', () => {
                for(var i=0; i < saveData.length; i++){
-                   if( !saveData[i].teamNm || !saveData[i].teamStartDt || !saveData[i].teamEndDt || !saveData[i].useYn ){
+                   if( !saveData[i].teamNm || !saveData[i].useYn ){
                        pf.seinfoAlert.warning(saveData[i].id + '행의 필수 내용이 비어있습니다.');
                        return null;
                    }
@@ -269,9 +253,7 @@
             saveData = [];
 
             const paramData = {
-                teamNm: $('#teamNm').val() || null,
-                teamStartDt: $('#teamStartDt').val() || null,
-                temeEndDt: $('#temeEndDt').val() || null,
+                teamNm: $('#teamNm').val() || null
             }
 
             pf.seinfo.ajax({
@@ -280,7 +262,10 @@
                 data : paramData,
             }, (rData)=> {
                 teamList = rData.data;
-                teamList.forEach((row, index) => row.id = index + 1);
+                teamList.forEach((row, index) => {
+                    row.id = index + 1;
+                    row.teamManager = row.teamManager != null ? String(row.teamManager) : '';
+                });
                 grid.resetData(teamList);
             });
         }

@@ -64,8 +64,10 @@ public class ManageTeamServiceImpl implements ManageTeamService {
     @Override
     public ModelAndView loadTeamListPage() {
         ModelAndView mv = new ModelAndView();
+        List<Map<String, Object>> teamMemberList = manageTeamMapper.selectMemberList();
         List<Map<String, Object>> teamList = manageTeamMapper.selectTeamList(null);
         mv.setViewName("seinfo/admin/teamlist");
+        mv.addObject("teamMemberList", teamMemberList);
         mv.addObject("teamList", teamList);
         return mv;
     }

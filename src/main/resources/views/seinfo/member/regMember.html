@@ -271,7 +271,6 @@
                 return false;
             }
 
-
             const formData = {
                 companyNo: $('#companyNo').val().replace(/[^0-9]/g, ""),
                 ceoNm: $('#ceoNm').val(),
@@ -287,8 +286,7 @@
                 success:function(rData) {
                     if(rData.process_code === "00") { //rData 데이터 여기부분 어떻게 확인
                         const response = rData.data;
-                        $("#result").text('[(#{seinfo.member.msg.00050})]'); // 인증완료
-                        $("#result").attr("class", "text-info"); //skyblue
+                        $("#result").text('[(#{seinfo.member.msg.00050})]').attr("class", "text-info"); // 인증완료
                         bizNumberStatus = true;
                         confirmedCompanyNo = response.companyNo;
                         confirmedCompanyD = response.companyD;

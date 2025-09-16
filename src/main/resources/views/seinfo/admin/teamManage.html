@@ -277,7 +277,7 @@
             }, (rData)=> {
                 teamMemberList = rData.data;
                 teamMemberList.forEach((row, index) => {
-                    row.id = index + 1
+                    row.id = index + 1;
                     row.teamNo = row.teamNo != null ? String(row.teamNo) : '';
                 });
                 grid.resetData(teamMemberList);

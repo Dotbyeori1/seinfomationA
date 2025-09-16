@@ -12,6 +12,7 @@ import java.util.Map;
 public interface ManageTeamMapper {
 
     List<Map<String, Object>> selectTeamMemberList(Map<String, Object> param);
+    List<Map<String, Object>> selectMemberList();
     void upsertTeamManger(List<TeamMangerModel> list) throws Exception;
     void deleteTeamManger(@Param("userUid") int userUid) throws Exception;
     List<Map<String, Object>> selectTeamList(Map<String, Object> param);

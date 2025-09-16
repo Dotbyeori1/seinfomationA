@@ -8,6 +8,7 @@
             , a.user_phone
             , a.user_nm
             , b.team_no
+            , b.team_manager
             , a.team_grade
             , a.user_uid
          FROM seinfo_vendor_manager a
@@ -26,6 +27,12 @@
             <if test='teamNm != null'>
                 AND b.team_nm LIKE CONCAT('%', #{teamNm}, '%')
             </if>
+    </select>
+
+    <select id="selectMemberList" resultType="camelmap">
+        SELECT user_uid, user_nm
+          FROM seinfo_vendor_manager
+         WHERE company_no = 'b53a6eb768bd9a16131748ac8e9ca20b'
     </select>
 
     <insert id="upsertTeamManger" parameterType="list">
@@ -73,30 +80,14 @@
 
     <select id="selectTeamList" resultType="camelmap">
         SELECT
-        team_no
+          team_no
         , team_nm
-        , team_start_dt
-        , team_end_dt
+        , team_manager
         , use_yn
-        FROM seinfo_team a
+        FROM seinfo_team
         <where>
             <if test="teamNm != null and teamNm != ''">
                 team_nm LIKE CONCAT('%', #{teamNm}, '%')
-            </if>
-
-            <if test="teamStartDt != null and teamStartDt != ''
-              and teamEndDt != null and teamEndDt != ''">
-                AND a.team_start_dt BETWEEN #{teamStartDt} AND #{teamEndDt}
-            </if>
-
-            <if test="teamStartDt != null and teamStartDt != ''
-              and (teamEndDt == null or teamEndDt == '')">
-                AND a.team_start_dt &gt;= #{teamStartDt}
-            </if>
-
-            <if test="teamEndDt != null and teamEndDt != ''
-              and (teamStartDt == null or teamStartDt == '')">
-                AND a.team_start_dt &lt;= #{teamEndDt}
             </if>
         </where>
     </select>
@@ -106,8 +97,7 @@
             (
                   team_no
                 , team_nm
-                , team_start_dt
-                , team_end_dt
+                , team_manager
                 , use_yn
              )
             VALUES
@@ -115,15 +105,13 @@
             (
                   #{item.teamNo}
                 , #{item.teamNm}
-                , #{item.teamStartDt}
-                , #{item.teamEndDt}
+                , #{item.teamManager}
                 , #{item.useYn}
             )
             </foreach>
             ON DUPLICATE KEY UPDATE
             team_nm = VALUES(team_nm)
-           ,team_start_dt = VALUES(team_start_dt)
-           ,team_end_dt = VALUES(team_end_dt)
+           ,team_manager = VALUES(team_manager)
            ,use_yn = VALUES(use_yn)
     </insert>
 
