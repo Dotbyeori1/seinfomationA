@@ -21,6 +21,39 @@
             .inline-bar button:first-of-type{  /* 첫 버튼(검색)을 오른쪽으로 밀기용 스페이서로 */
                 margin-left:auto;
             }
+
+            /* 셀 전체를 플렉스로: 텍스트 왼쪽, 버튼 오른쪽 */
+            .tui-grid-cell.qoo-rightbtn .qoo-cellwrap {
+                display: flex;
+                align-items: center;
+                gap: 6px;                /* 텍스트-버튼 간격 */
+                width: 100%;
+            }
+
+            /* 텍스트 영역이 남는 공간을 차지하면서 줄임표 처리 */
+            .tui-grid-cell.qoo-rightbtn .manager-name {
+                flex: 1 1 auto;          /* 남는 공간을 먹음 */
+                min-width: 0;            /* 줄임표 동작 위해 필요 */
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            /* 버튼을 오른쪽 끝으로 밀어붙이기 */
+            .tui-grid-cell.qoo-rightbtn .btn-team-manager {
+                margin-left: auto;       /* 핵심: 오른쪽 끝 고정 */
+                background: none;
+                border: none;
+                padding: 0 4px;
+                cursor: pointer;
+            }
+            .tui-grid-cell.qoo-rightbtn .btn-team-manager img {
+                vertical-align: middle;
+            }
+            .tui-grid-cell.qoo-rightbtn .btn-team-manager:hover img {
+                opacity: 0.75;
+            }
+
         </style>
     </th:block>
     <!-- Toast Editor JS -->
@@ -52,17 +85,21 @@
                     <button type="button" class="secondary-sm-btn" onclick="deleteSelectedRows()">삭제</button>
                     <button type="button" class="primary-sm-btn" onclick="saveChanges()">저장</button>
                 </div>
-                <div id="grid"></div>
+                <div id="parentGrid"></div>
             </div>
         </div>
     </main>
 
+    <div th:replace="~{seinfo/admin/popupSearchTeamManager :: popup01View}"></div>
+
 </th:block>
 
 <th:block layout:fragment="html_js">
+    <script th:replace="~{seinfo/admin/popupSearchTeamManager :: popup01Js}"></script>
     <script type="text/javascript" th:inline="javascript">
         const Grid = tui.Grid;
-        let grid;
+        let _targetRowKey;
+        let parentGrid;
         // 서버에서 내려줄 원본 데이터(수정 전 기준)
         let teamList = /*[[${teamList != null ? teamList : '[]'}]]*/ [];
         let teamMemberList = /*[[${teamMemberList != null ? teamMemberList : '[]'}]]*/ [];
@@ -75,19 +112,22 @@
         USE_MAP = Object.fromEntries(USE_ITEMS.map(i => [i.value, i.text]));
 
         function loadGrid() {
-            console.log(teamMemberList);
             const TEAM_MANAGER_ITEMS = teamMemberList.map(tmp => ({
                 text: tmp.userNm,
                 value: String(tmp.userUid)
             }));
-            console.log(TEAM_MANAGER_ITEMS);
+            const TEAM_MANAGER_MAP = Object.fromEntries(
+                TEAM_MANAGER_ITEMS.map(it => [it.value, it.text])
+            );
+
             teamList.forEach((row, index) => {
                 row.id = index + 1
                 row.teamManager = row.teamManager != null ? String(row.teamManager) : '';
             });
+            console.log(TEAM_MANAGER_ITEMS);
 
-            grid = new Grid({
-                el: document.getElementById('grid'),
+            parentGrid = new Grid({
+                el: document.getElementById('parentGrid'),
                 rowKey: 'userUid',
                 bodyHeight: 420,
                 data: teamList,
@@ -110,12 +150,18 @@
                     {
                         header: '팀장',
                         name: 'teamManager',
-                        editor: {
-                            type: 'select',
-                            options: { listItems: TEAM_MANAGER_ITEMS }
-                        },
-                        formatter: 'listItemText',
-                        formatterOptions: { listItems: TEAM_MANAGER_ITEMS }
+                        className: 'qoo-rightbtn',           // ← 이 컬럼 셀에 클래스 부여
+                        formatter: ({ value, row }) => {
+                            const managerName = TEAM_MANAGER_MAP[String(value)] ?? '';
+                            return `
+                              <div class="qoo-cellwrap">
+                                <span class="manager-name" title="${managerName}">${managerName}</span>
+                                <button class="btn-team-manager" type="button" data-row-key="${row.rowKey}">
+                                  <img src="/static/seinfo/img/icon-search.svg" alt="검색" style="width:16px;height:16px;" />
+                                </button>
+                              </div>
+                            `;
+                        }
                     },
                     {
                         header: '사용여부',
@@ -137,12 +183,12 @@
                 ]
             });
 
-            grid.on('afterChange', ({ changes /*, origin*/ }) => {
+            parentGrid.on('afterChange', ({ changes /*, origin*/ }) => {
                 // 한 번에 여러 셀 변경(붙여넣기 등) 대비 → rowKey 중복 제거
                 const touched = new Set(changes.map(c => c.rowKey));
 
                 touched.forEach((rowKey) => {
-                    const editedRow = grid.getRow(rowKey);
+                    const editedRow = parentGrid.getRow(rowKey);
                     if (!editedRow) return;
 
                     const key = editedRow.id;
@@ -151,6 +197,14 @@
                     if (idx === -1) saveData.push(editedRow);
                     else saveData[idx] = editedRow;
                 });
+            });
+
+            parentGrid.on('click', function(ev) {
+                if (ev.columnName === 'teamManager') {
+                    _targetRowKey = ev.rowKey;   // 어떤 행을 바꿀지 저장
+                    $("#modalSearchTeamManager").css("display", "block");
+                    loadModalGrid();
+                }
             });
         }
 
@@ -161,13 +215,13 @@
             const newRowData = { id: teamList.length + 1, teamNm: '', useYn: 'Y' };
             saveData.push(newRowData);
 
-            const prevCount = grid.getRowCount();
-            grid.appendRow(newRowData, { focus: false });
+            const prevCount = parentGrid.getRowCount();
+            parentGrid.appendRow(newRowData, { focus: false });
 
-            const added = grid.getRowAt(prevCount);
+            const added = parentGrid.getRowAt(prevCount);
             if (added) {
-                grid.focus(added.rowKey, 'teamNm');
-                grid.startEditing(added.rowKey, 'teamNm');
+                parentGrid.focus(added.rowKey, 'teamNm');
+                parentGrid.startEditing(added.rowKey, 'teamNm');
             }
 
             teamList = [...teamList, newRowData];
@@ -178,9 +232,9 @@
          * - 실제 서버 반영은 저장 버튼에서 일괄 처리
          */
         function deleteSelectedRows() {
-            grid.finishEditing();
+            parentGrid.finishEditing();
 
-            checkedData = grid.getCheckedRows();
+            checkedData = parentGrid.getCheckedRows();
             if(!checkedData || checkedData.length === 0){
                 pf.seinfoAlert.warning('체크된 행이 없습니다.');
                 return null;
@@ -215,14 +269,14 @@
             teamList.forEach((row, i) => row.id = i + 1);
 
             // 4) 그리드 갱신
-            grid.resetData(teamList);
+            parentGrid.resetData(teamList);
 
             // 5) 정리
             checkedData = [];
         }
 
         function saveChanges() {
-            grid.finishEditing();
+            parentGrid.finishEditing();
 
            if(!saveData || saveData.length === 0) return null;
 
@@ -266,21 +320,14 @@
                     row.id = index + 1;
                     row.teamManager = row.teamManager != null ? String(row.teamManager) : '';
                 });
-                grid.resetData(teamList);
+                parentGrid.resetData(teamList);
             });
         }
 
         $(() => {
             loadGrid();
 
-            pf.seinfoComUtil.datePicker($('#teamStartDt'));
-            pf.seinfoComUtil.datePicker($('#temeEndDt'));
-
-            $('#teamStartDt #temeEndDt').on('input change', function () {
-                fnCompanyCheckInit();
-            });
-
-            $("#userNm, #userPhone, #userEmail").on("keyup", function (key) {
+            $("#teamNm").on("keyup", function (key) {
                 if(key.keyCode === 13) {
                     reloadGrid();
                 }

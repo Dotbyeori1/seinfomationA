@@ -236,3 +236,52 @@ pf.seinfoAlert.confirm = (confirmText, Dcallback, isText, Ccallback) => {
         $(".confirmBtn").focus();}, 500
     );
 };
+
+pf.seinfoAlert.message = (confirmText, Ccallback) => {
+    confirmText = (confirmText? confirmText : "메세지를 작성해주세요.");
+
+    top.bootbox.confirm({
+        title : '제출',
+        message:
+            `<div class="msg-wrap">
+                <div class="msg-area"></div>
+                <div class="input-area mt-1">     
+                    <input id="textMessage" type="text"/>   
+                </div>     
+             </div>`,
+        centerVertical: true,
+        buttons: {
+            cancel:
+                {
+                    className: 'outline-md-btn',
+                    label: '취소'
+                },
+            confirm:
+                {
+                    className: 'primary-md-btn',
+                    label : '확인',
+                    id: 'confirmBtn',
+                }
+        },
+        callback: function (data) {
+            if(data) {
+                return $("#textMessage").val();
+            }else {
+                if(Ccallback) Ccallback();
+            }
+        }
+    });
+
+    const replaceMsg = pf.seinfoComUtil.funcUnEscape(confirmText);
+    $(".msg-area").html(replaceMsg);
+    $("#textMessage").val("");
+    $(".modal-header .modal-title").addClass('title-confirm');
+    $(".modal-footer button").removeClass('btn');
+    $("button").removeClass('bootbox-cancel');
+    $("button").removeClass('bootbox-accept');
+
+    // 확인버튼에 focus 적용
+    setTimeout(() => {
+        $("#textMessage").focus();}, 500
+    );
+};

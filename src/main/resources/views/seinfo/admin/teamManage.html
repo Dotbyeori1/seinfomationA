@@ -252,7 +252,7 @@
                }, (rData)=> {
                    if(rData.process_code === '00') {
                        pf.seinfoAlert.success(rData.data);
-                       reloadGrid();
+                   reloadGrid();
                    }else {
                        pf.seinfoAlert.warning(rData.data.message);
                    }
