@@ -124,11 +124,10 @@
                 row.id = index + 1
                 row.teamManager = row.teamManager != null ? String(row.teamManager) : '';
             });
-            console.log(TEAM_MANAGER_ITEMS);
 
             parentGrid = new Grid({
                 el: document.getElementById('parentGrid'),
-                rowKey: 'userUid',
+                rowKey: 'teamNo',
                 bodyHeight: 420,
                 data: teamList,
                 scrollX: false,

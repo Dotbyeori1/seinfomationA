@@ -19,6 +19,13 @@
             .inline-bar button:first-of-type{  /* 첫 버튼(검색)을 오른쪽으로 밀기용 스페이서로 */
                 margin-left:auto;
             }
+
+            /* 특정 셀만 회색 음영 */
+            .cell-manager-disabled {
+                background-color: #f2f2f2;
+                color: #999;
+                pointer-events: none; /* 클릭 불가 */
+            }
         </style>
     </th:block>
     <!-- Toast Editor JS -->
@@ -83,6 +90,7 @@
                 text: tmp.teamNm,
                 value: String(tmp.teamNo)
             }));
+            TEAM_ITEMS.unshift({text : '선택', value: null});
 
             teamMemberList.forEach((row, index) => {
                 row.id = index + 1
@@ -126,8 +134,11 @@
                             type: 'select',
                             options: { listItems: TEAM_ITEMS }
                         },
-                        formatter: 'listItemText',
-                        formatterOptions: { listItems: TEAM_ITEMS }
+                        formatter: ({value, row}) => {
+                            const text = TEAM_ITEMS.find(t => t.value === String(value))?.text ?? '';
+                            const className = row.managerYn === 'Y' ? 'cell-manager-disabled' : '';
+                            return `<div class="${className}">${text}</div>`;
+                        }
                     },
                     {
                         header: '직위',
@@ -146,6 +157,15 @@
                         hidden: true
                     }
                 ]
+            });
+
+            grid.on('editingStart', (ev) => {
+                if (ev.columnName === 'teamNo') {
+                    const row = grid.getRow(ev.rowKey);
+                    if (row?.managerYn === 'Y') {
+                        ev.stop();
+                    }
+                }
             });
 
             grid.on('afterChange', ({ changes /*, origin*/ }) => {

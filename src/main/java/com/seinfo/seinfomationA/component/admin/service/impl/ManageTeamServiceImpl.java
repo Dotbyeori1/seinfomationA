@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -82,6 +83,14 @@ public class ManageTeamServiceImpl implements ManageTeamService {
     @Override
     public ResponseEntity<?> upsertTeam(List<TeamModel> list) throws Exception {
         manageTeamMapper.upsertTeam(list);
+        for(TeamModel data : list){
+            if(data.getTeamManager() != null) {
+                Map<String, Object> param = new HashMap<>();
+                param.put("teamNo", data.getTeamNo());
+                param.put("userUid", data.getTeamManager());
+                manageTeamMapper.updateTeamManger(param);
+            }
+        }
         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "저장되었습니다.");
     }
 

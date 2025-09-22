@@ -11,6 +11,10 @@
             , b.team_manager
             , a.team_grade
             , a.user_uid
+            , CASE
+                WHEN a.user_uid = b.team_manager AND b.team_manager IS NOT NULL AND TRIM(b.team_manager) != '' THEN 'Y'
+                ELSE 'N'
+              END AS manager_yn
          FROM seinfo_vendor_manager a
     LEFT JOIN seinfo_team b
            ON a.team_no = b.team_no
@@ -36,7 +40,7 @@
     </select>
 
     <insert id="upsertTeamManger" parameterType="list">
-        INSERT INTO /* com.seinfo.protoA.component.admin.mapper.ManageTeamMapper.InsertSaveData */
+        INSERT INTO /* com.seinfo.protoA.component.admin.mapper.ManageTeamMapper.upsertTeamManger */
             seinfo_vendor_manager
            (
                  user_uid
@@ -51,16 +55,16 @@
            )
             VALUES
             <foreach collection="list" item="item" index="index" separator=",">
-           (
-                 #{item.userUid}
-               , #{item.userNm}
-               , #{item.userPhone}
-               , #{item.userEmail}
-               , 'test'
-               , now()
-               , '1234234234'
-               , #{item.teamGrade}
-               , #{item.teamNo}
+            (
+                #{item.userUid}
+                , #{item.userNm}
+                , #{item.userPhone}
+                , #{item.userEmail}
+                , 'test'
+                , now()
+                , '1234234234'
+                , #{item.teamGrade}
+                , IF(#{item.teamNo} = 'null', null, #{item.teamNo})
             )
             </foreach>
             ON DUPLICATE KEY UPDATE
@@ -73,6 +77,12 @@
            ,mod_dt = now()
            ,mod_user_id = 'testest'
     </insert>
+
+    <update id="updateTeamManger" parameterType="camelmap">
+        UPDATE seinfo_vendor_manager
+           SET team_no = #{teamNo}
+         WHERE user_uid = #{userUid}
+    </update>
 
     <delete id="deleteTeamManger">
         DELETE FROM seinfo_vendor_manager WHERE user_uid = #{userUid}

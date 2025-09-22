@@ -89,7 +89,9 @@
                 data: modalTeamList,
                 scrollX: false,
                 scrollY: true,
-                rowHeaders : ['checkbox'],
+                rowHeaders: [
+                    { type: 'checkbox', header: ' ' }
+                ],
                 columns: [
                     {
                         header: 'No.',
@@ -145,7 +147,6 @@
             // 4) 확인 버튼: 선택된 한 개의 row 전달
             $('#userPickerConfirm').on('click', () => {
                 const rows = childGrid.getCheckedRows();
-                console.log(rows);
                 if (rows.length === 0) return;  // 방어
                 const row = rows[0];
 
@@ -161,9 +162,10 @@
 
             $('#userPickerConfirm').prop('disabled', true);
             $('#modalSearchTeamManager').css('display', 'none');
-
-            parentGrid.setValue(_targetRowKey, 'userUid', payload.userUid);
-            try { parentGrid.finishEditing(_targetRowKey, 'userUid'); } catch(e){}
+            if(payload) {
+                parentGrid.setValue(_targetRowKey, 'teamManager', payload.userUid);
+                try { parentGrid.finishEditing(_targetRowKey, 'teamManager'); } catch(e){}
+            }
         }
 
         $(() => {
