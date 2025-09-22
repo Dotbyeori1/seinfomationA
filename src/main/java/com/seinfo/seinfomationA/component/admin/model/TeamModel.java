@@ -29,4 +29,7 @@ public class TeamModel {
 
     @ApiModelProperty(name = "useYn", value = "사용여부")
     private String useYn;
+
+    @ApiModelProperty(name = "regUserId", value = "등록자")
+    private String regUserId;
 }

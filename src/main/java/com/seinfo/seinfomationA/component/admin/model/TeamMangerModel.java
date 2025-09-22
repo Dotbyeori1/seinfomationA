@@ -29,4 +29,7 @@ public class TeamMangerModel {
 
     @ApiModelProperty(name = "teamGrade", value = "직위")
     private String teamGrade;
+
+    @ApiModelProperty(name = "regUserId", value = "등록자")
+    private String regUserId;
 }

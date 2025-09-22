@@ -10,6 +10,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -58,6 +59,10 @@ public class ManageTeamServiceImpl implements ManageTeamService {
     @Override
     @Transactional
     public ResponseEntity<?> upsertTeamManager(List<TeamMangerModel> list) throws Exception {
+        String regUserId = SecurityContextHolder.getContext().getAuthentication().getName();
+        for(TeamMangerModel data : list){
+            data.setRegUserId(regUserId);
+        }
         manageTeamMapper.upsertTeamManger(list);
         return this.responseEntityUtil.getResponseEntity(CodeCoreResultList.RESULT_CODE_SUCCESS, "S001", "저장되었습니다.");
     }
