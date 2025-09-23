@@ -200,6 +200,8 @@ i, address {
   --black:#000;
   --primary:#002C5F;
   --secondary:#2DC0F0;
+  --warning:#FFBB00;
+  --danger:#CC3D3D;
   --tertiary:#111;
   --text-primary:#030712;
   --text-secondary:#4B5563;
@@ -314,143 +316,115 @@ i, address {
           align-items: center;
 }
 
-.secondary-md-btn, .primary-md-btn, .outline-md-btn, .primary-outline-md-btn {
-  height: 48px;
+/* =========================
+   Height by size (모든 계열 공통)
+   ========================= */
+.primary-md-btn, .secondary-md-btn, .warning-md-btn, .danger-md-btn,
+.outline-md-btn, .primary-outline-md-btn, .warning-outline-md-btn, .danger-outline-md-btn { height: 48px; }
+
+.primary-sm-btn, .secondary-sm-btn, .warning-sm-btn, .danger-sm-btn,
+.outline-sm-btn, .primary-outline-sm-btn, .warning-outline-sm-btn, .danger-outline-sm-btn { height: 40px; }
+
+.primary-xsm-btn, .secondary-xsm-btn, .warning-xsm-btn, .danger-xsm-btn,
+.outline-xsm-btn, .primary-outline-xsm-btn, .warning-outline-xsm-btn, .danger-outline-xsm-btn { height: 32px; }
+
+/* =========================
+   Font-size by size (기존 규칙 유지)
+   ========================= */
+.primary-outline-sm-btn,
+.outline-sm-btn,
+.warning-outline-sm-btn,
+.danger-outline-sm-btn { font-size: 15px; }
+
+.primary-outline-md-btn,
+.warning-outline-md-btn,
+.danger-outline-md-btn { font-size: 15px; font-weight: 700; }
+
+.primary-outline-xsm-btn,
+.outline-xsm-btn,
+.primary-xsm-btn, .secondary-xsm-btn, .warning-xsm-btn, .danger-xsm-btn,
+.warning-outline-xsm-btn, .danger-outline-xsm-btn { font-size: 13px; }
+
+/* =========================
+   Filled 계열 공통(배경색 있는 버튼)
+   ========================= */
+.primary-xsm-btn, .primary-sm-btn, .primary-md-btn,
+.secondary-xsm-btn, .secondary-sm-btn, .secondary-md-btn,
+.warning-xsm-btn, .warning-sm-btn, .warning-md-btn,
+.danger-xsm-btn, .danger-sm-btn, .danger-md-btn {
+    display: flex; justify-content: center; align-items: center;
+    gap: 4px; width: 100%;
+    padding: 14px 10px;
+    color: #FFF; line-height: 100%; letter-spacing: -0.4px;
+    font-weight: 700;               /* 기본 700 */
 }
 
-.secondary-sm-btn, .primary-sm-btn, .outline-sm-btn, .primary-outline-sm-btn {
-  height: 40px;
+/* Filled 계열 색상 */
+.primary-xsm-btn, .primary-sm-btn, .primary-md-btn { background: var(--secondary); }
+.secondary-xsm-btn, .secondary-sm-btn, .secondary-md-btn { background: var(--tertiary); }
+.warning-xsm-btn,  .warning-sm-btn,  .warning-md-btn  { background: var(--warning); }
+.danger-xsm-btn,   .danger-sm-btn,   .danger-md-btn   { background: var(--danger); }
+
+/* Secondary만 기존대로 600 */
+.secondary-xsm-btn, .secondary-sm-btn, .secondary-md-btn { font-weight: 600; }
+
+/* Filled 계열 active/disabled */
+.primary-md-btn:active, .primary-sm-btn:active, .primary-xsm-btn:active { background: #12afe2; }
+.secondary-md-btn:active, .secondary-sm-btn:active, .secondary-xsm-btn:active { background: var(--gray-80); }
+.warning-md-btn:active, .warning-sm-btn:active, .warning-xsm-btn:active { background: #d58d00; }
+.danger-md-btn:active,  .danger-sm-btn:active,  .danger-xsm-btn:active  { background: #c62828; }
+
+.primary-md-btn:disabled, .primary-sm-btn:disabled, .primary-xsm-btn:disabled,
+.secondary-md-btn:disabled, .secondary-sm-btn:disabled, .secondary-xsm-btn:disabled,
+.warning-md-btn:disabled, .warning-sm-btn:disabled, .warning-xsm-btn:disabled,
+.danger-md-btn:disabled, .danger-sm-btn:disabled, .danger-xsm-btn:disabled { background: var(--gray-40); }
+
+/* =========================
+   Outline 계열 공통(테두리형)
+   ========================= */
+.outline-xsm-btn, .outline-sm-btn, .outline-md-btn,
+.primary-outline-xsm-btn, .primary-outline-sm-btn, .primary-outline-md-btn,
+.warning-outline-xsm-btn, .warning-outline-sm-btn, .warning-outline-md-btn,
+.danger-outline-xsm-btn, .danger-outline-sm-btn, .danger-outline-md-btn {
+    display: flex; justify-content: center; align-items: center;
+    gap: 4px; width: 100%;
+    padding: 10px 16px;
+    background: #FFF; border-radius: 2px;
+    line-height: 100%; letter-spacing: -0.4px;
 }
 
-.secondary-xsm-btn, .primary-xsm-btn, .outline-xsm-btn, .primary-outline-xsm-btn {
-  height: 32px;
+/* Neutral outline (기존 outline) */
+.outline-sm-btn, .outline-md-btn, .outline-xsm-btn {
+    color: var(--gray-70); border: 1px solid #CCC;
 }
+.outline-sm-btn:active, .outline-md-btn:active { border: 1px solid var(--gray-40); }
 
+/* Primary outline (기존) */
 .primary-outline-sm-btn, .primary-outline-md-btn, .primary-outline-xsm-btn {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 10px 16px;
-  color: var(--secondary);
-  border-radius: 2px;
-  border: 1px solid var(--secondary);
-  background: #FFF;
-  line-height: 100%;
-  letter-spacing: -0.4px;
+    color: var(--secondary); border: 1px solid var(--secondary);
 }
+.primary-outline-sm-btn:active, .primary-outline-md-btn:active { border: 2px solid var(--secondary); }
 
-.primary-outline-sm-btn {
-  font-size: 15px;
-  font-weight: 500;
+/* Warning outline */
+.warning-outline-sm-btn, .warning-outline-md-btn, .warning-outline-xsm-btn {
+    color: var(--warning); border: 1px solid var(--warning);
 }
+.warning-outline-sm-btn:active, .warning-outline-md-btn:active { border: 2px solid var(--warning); }
 
-.primary-outline-md-btn {
-  font-size: 15px;
-  font-weight: 700;
+/* Danger outline */
+.danger-outline-sm-btn, .danger-outline-md-btn, .danger-outline-xsm-btn {
+    color: var(--danger); border: 1px solid var(--danger);
 }
+.danger-outline-sm-btn:active, .danger-outline-md-btn:active { border: 2px solid var(--danger); }
 
-.primary-outline-sm-btn:active, .primary-outline-md-btn:active {
-  border: 2px solid var(--secondary);
-}
+/* =========================
+   추가: font-weight (기존 정의 유지)
+   ========================= */
+.primary-outline-sm-btn { font-weight: 500; }
+.primary-outline-md-btn { font-weight: 700; }
 
-.outline-sm-btn, .outline-md-btn {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 10px 16px;
-  color: var(--gray-70);
-  border-radius: 2px;
-  border: 1px solid #CCC;
-  background: #FFF;
-  line-height: 100%;
-  letter-spacing: -0.4px;
-}
-
-.outline-sm-btn {
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.primary-outline-xsm-btn, .primary-xsm-btn, .secondary-xsm-btn, .outline-xsm-btn {
-  font-size: 13px;
-}
-
-.outline-sm-btn:active, .outline-md-btn:active {
-  border: 1px solid var(--gray-40);
-}
-
-.secondary-sm-btn, .secondary-md-btn, .secondary-xsm-btn {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 14px 10px;
-  background: var(--tertiary);
-  color: #FFF;
-  font-weight: 600;
-  line-height: 100%;
-  letter-spacing: -0.4px;
-}
-
-.secondary-sm-btn:active, .secondary-md-btn:active {
-  background: var(--gray-80);
-}
-
-.primary-xsm-btn, .primary-sm-btn, .primary-md-btn {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 14px 10px;
-  background: var(--secondary);
-  color: #FFF;
-  font-weight: 700;
-  line-height: 100%;
-  letter-spacing: -0.4px;
-}
-
-.primary-md-btn:active,
-.primary-xsm-btn:active,
-.primary-sm-btn:active {
-  background: #12afe2;
-}
-.primary-md-btn:disabled,
-.primary-xsm-btn:disabled,
-.primary-sm-btn:disabled {
-  background: var(--gray-40);
-}
-
-
+/* 기존 outline-sm-btn도 500 유지 */
+.outline-sm-btn { font-weight: 500; }
 
 .modal {
   position: fixed;
