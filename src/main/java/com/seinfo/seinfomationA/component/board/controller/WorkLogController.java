@@ -29,7 +29,7 @@ public class WorkLogController {
     private final WorkLogService workLogService;
 
     // 🔎 단일 조회 (by ID)
-    @GetMapping("/{id}")
+    @GetMapping("/api/worklog/{id}")
     @ResponseBody
     public ResponseEntity<WorkLogModel> getWorkLog(@PathVariable Long id) {
         WorkLogModel log = workLogService.getWorkLogById(id);
@@ -168,8 +168,6 @@ public ResponseEntity<?> saveOrDeleteWorkLogs(@RequestBody Map<String, List<Work
     return ResponseEntity.ok().build();
 }
 
-
-
 //2025 08 18 추가
 @GetMapping("/api/worklog/group")
 @ResponseBody
@@ -177,6 +175,45 @@ public ResponseEntity<List<WorkLogModel>> getWorkLogsByFileGrpId(@RequestParam S
     List<WorkLogModel> logs = workLogService.getWorkLogsByFileGrpId(fileGrpId);
     
     return ResponseEntity.ok(logs);
+}
+//승인
+@PostMapping("/api/worklog/{id}/approve")
+@ResponseBody
+public ResponseEntity<?> approveWorkLog(@PathVariable Long id) {  // ✅ PathVariable로 변경
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    boolean isAdmin = auth.getAuthorities().stream()
+        .map(GrantedAuthority::getAuthority)
+        .anyMatch(role -> role.equals("ROLE_ADMIN"));
+
+    if (!isAdmin) {
+        return ResponseEntity.status(403).body("권한이 없습니다.");
+    }
+
+    String approverEmail = auth.getName(); // 로그인한 관리자의 이메일
+    int result = workLogService.approveWorkLog(id, approverEmail);
+    return ResponseEntity.ok(result);
+}
+
+
+// 반려 엔드포인트
+@PostMapping("/api/worklog/{id}/reject")
+@ResponseBody
+public ResponseEntity<?> rejectWorkLog(
+        @PathVariable Long id,                    // ✅ PathVariable로 변경
+        @RequestParam String rejectionReason) {  // rejectionReason는 그대로 RequestParam 사용
+
+    Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+    boolean isAdmin = auth.getAuthorities().stream()
+        .map(GrantedAuthority::getAuthority)
+        .anyMatch(role -> role.equals("ROLE_ADMIN"));
+
+    if (!isAdmin) {
+        return ResponseEntity.status(403).body("권한이 없습니다.");
+    }
+
+    String approverEmail = auth.getName();
+    int result = workLogService.rejectWorkLog(id, approverEmail, rejectionReason);
+    return ResponseEntity.ok(result);
 }
 
 }

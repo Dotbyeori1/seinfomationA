@@ -27,4 +27,11 @@ public class WorkLogModel {
     private String category;     // 업무 분류
     private String fileGrpId;  // 2025 07 30 추가 첨부파일 그룹 ID (공통파일 연동용)
     private boolean deleted; // 삭제 대상 여부 2025 08 19 추가
+
+        // ✅ DB 매핑 추가
+    private String approvalStatus;   // PENDING, APPROVED, REJECTED
+    private String approvedBy;       // 결재자 이메일
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private LocalDateTime approvedAt; // 결재일자
+    private String rejectionReason;  // 반려 사유
 }

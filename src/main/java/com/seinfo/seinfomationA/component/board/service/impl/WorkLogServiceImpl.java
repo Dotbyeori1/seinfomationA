@@ -1,15 +1,14 @@
 package com.seinfo.seinfomationA.component.board.service.impl;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
-
 import com.seinfo.seinfomationA.component.board.Model.WorkLogModel;
 import com.seinfo.seinfomationA.component.board.mapper.WorkLogMapper;
 import com.seinfo.seinfomationA.component.board.service.WorkLogService;
@@ -61,7 +60,7 @@ public int insertWorkLog(WorkLogModel workLog) {
     } catch (Exception e) {
         System.out.println("❌ DB 저장 중 예외 발생: " + e.getClass().getSimpleName() + " - " + e.getMessage());
         e.printStackTrace(); // 콘솔에 전체 스택 출력
-        return 0;
+        return 0; // 여기 나중에 다시 잡기
     }
 }
 
@@ -97,5 +96,18 @@ public void deleteWorkLogsByIds(List<Long> ids) {
     workLogMapper.deleteByIds(ids);
 }
 
+   @Override
+    public int approveWorkLog(Long id, String approverEmail) {
+        // 수정됨: MySQL DATETIME 형식으로 변환
+        String approvedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")); // 수정됨
+        return workLogMapper.approveWorkLog(id, approverEmail, approvedAt);
+    }
+
+    @Override
+    public int rejectWorkLog(Long id, String approverEmail, String rejectionReason) {
+        // 수정됨: MySQL DATETIME 형식으로 변환
+        String approvedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")); // 수정됨
+        return workLogMapper.rejectWorkLog(id, approverEmail, approvedAt, rejectionReason);
+    }
 
 }

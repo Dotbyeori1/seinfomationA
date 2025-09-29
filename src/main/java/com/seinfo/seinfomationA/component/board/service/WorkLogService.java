@@ -36,5 +36,11 @@ public interface WorkLogService {
   // 🔥 다건 삭제 기능 추가
   void deleteWorkLogsByIds(List<Long> ids);
 
+  // 결재 승인
+int approveWorkLog(Long id, String approverEmail);
+
+// 결재 반려
+int rejectWorkLog(Long id, String approverEmail, String rejectionReason);
+
    
 }

@@ -42,4 +42,19 @@ List<WorkLogModel> selectWorkLogsByFileGrpId(@Param("fileGrpId") String fileGrpI
 //  ID 목록 기반 삭제 202 5 08 19 추가
 void deleteByIds(@Param("ids") List<Long> ids);
 
+// 결재 승인
+int approveWorkLog(
+    @Param("id") Long id,
+    @Param("approverEmail") String approverEmail,
+    @Param("approvedAt") String approvedAt
+);
+
+// 결재 반려
+int rejectWorkLog(
+    @Param("id") Long id,
+    @Param("approverEmail") String approverEmail,
+    @Param("approvedAt") String approvedAt,
+    @Param("rejectionReason") String rejectionReason
+);
+
 }

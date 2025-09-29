@@ -74,7 +74,9 @@
           </section>
           
           <div class="button-area">
-            <button class="primary-md-btn" id="saveBtn" onclick="saveWorkLog()">저장</button> 
+            <button class="primary-md-btn" id="saveBtn" onclick="saveWorkLog()">저장</button>
+            <button class="primary-md-btn" id="approveBtn" onclick="approveWorkLog()">승인</button>
+            <button class="primary-outline-md-btn" id="rejectBtn" onclick="rejectWorkLog()">반려</button>
             <button class="primary-outline-md-btn" onclick="closeWorkLogModal()">닫기</button>
           </div>
         </div>
@@ -88,289 +90,214 @@
   <script th:replace="~{seinfo/file/divFileTus :: fileTusJs}"></script> <!--파일업로드 공통세팅JS 하는부분가져옴 -->
   
   <script type="text/javascript" th:inline="javascript">
-    let deletedIds = []; // 전역선언
-    
-    function getLocalDateTimeString(date) {
-  const pad = n => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-}
+let deletedIds = []; // 전역선언
+let gridInstance = null;
 
+// 사용자 타입 가져오기
+const userType = pf.token()?.USER_TYPE || 'GUEST';
+const isAdmin = userType === 'ADMIN';
 
-    // <!--2.파일첨부 공통KEY 세팅 하는부분가져옴 -->*/
-    const userType = pf.token()?.USER_TYPE || 'GUEST';
-    let uploadKey = {
-      cdKey: 'SEINFO003',
-      grpKey: 'seinfo-grp-not',
-      idKey: 'seinfo-not',
-      workKey: 'not',
-      userType: userType
-    };
-
-    uploadKeySetting(uploadKey);
-
-    let gridInstance = null;
-
-    function openWorkLogModal(dateStr,existingData = null) {
-      const modal = document.getElementById('modalScheduler');
-      modal.style.display = 'block';
-      window.selectedWorkDate = dateStr;
-
-      //document.getElementById('selectedDate').textContent = dateStr;
-      const formattedDate = new Date(dateStr).toLocaleString('ko-KR', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit'
-});
-document.getElementById('selectedDate').textContent = formattedDate;
-
-      const userName = pf.token()?.USER_NM || 'Unknown';
-      document.getElementById('loggedInUserName').textContent = userName;
-
-      $('#saveBtn').show();
-      //$('#deleteBtn').hide();
-      window.selectedLogId = null;
-
-      setTimeout(() => {
-        renderGrid(existingData); // 새 일정일 경우 빈 그리드  
-      }, 0);
-    }
-    
-    // ✅ 모달 닫기
-    function closeWorkLogModal() {
-      document.getElementById('modalScheduler').style.display = 'none';
-      fnInit();
-
-      document.getElementById('summaryGrid').innerHTML = '';
-      if (gridInstance) {
-        gridInstance.destroy();
-        gridInstance = null;
-        deletedIds = []; //  혹시 모달을 닫을 때 deletedIds 초기화
-        
-      }
-    }
-
-    function fnInit() {
-      fileUpDown.downloadInit();
-      fileUpDown.uploadInit();
-      uploadSetting.fileGrpId = "";
-      $('body').css('overflow', '');
-    }
-
-function saveWorkLog() {
-  if (!gridInstance) {
-    alert("그리드가 초기화 되지 않았습니다.");
-    return;
-  }
-
-  gridInstance.finishEditing();
-  const gridData = gridInstance.getData();
-
-  const selectedDate = window.selectedWorkDate;
-  const userEmail = pf.token()?.USER_ID || '';
-  const userNm = pf.token()?.USER_NM || 'Unknown';
-  const fileGrpId = uploadSetting.fileGrpId || '';
-
-  // ✅ 로컬 시간 기준으로 ISO 포맷 생성 함수
-  function getLocalDateTimeString(date) {
+// 날짜 포맷 변환
+function getLocalDateTimeString(date) {
     const pad = n => String(n).padStart(2, '0');
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-  }
-
-  // ✅ 저장 순서: 첨부파일 저장 > 업무 저장
-  fileUpDownSave((resultVal) => {
-    if (!resultVal) {
-      fileUpDownErr();
-      return;
-    }
-
-    let fullDateTime;
-    if (selectedDate) {
-      const parsedDate = new Date(selectedDate);
-      if (!isNaN(parsedDate.getTime())) {
-        fullDateTime = getLocalDateTimeString(parsedDate); // ✅ 로컬 기준 포맷 적용
-      } else {
-        fullDateTime = getLocalDateTimeString(new Date()); // ✅ fallback
-      }
-    } else {
-      fullDateTime = getLocalDateTimeString(new Date()); // ✅ fallback
-    }
-
-    // ✅ 업무일지 리스트 생성
-    const workLogList = gridData.map(row => ({
-      id: row.id || null,
-      userEmail: userEmail,
-      title: `${userNm} (${row.time || '0'}시간)`,
-      content: row.content?.trim() || '',
-      workDate: fullDateTime, // ✅ 수정된 포맷 적용
-      fileGrpId: fileGrpId,
-      category: row.category || '기타',
-      hours: row.time ? parseFloat(row.time) : 1
-    }));
-
-    // ✅ payload 정의
-    const payload = {
-      saveList: Array.isArray(workLogList) && workLogList.length ? workLogList : [],
-      deleteList: Array.isArray(deletedIds) && deletedIds.length
-        ? deletedIds.map(id => ({ id }))
-        : []
-    };
-
-    // ✅ 저장할 데이터가 없을 경우 처리
-    if (payload.saveList.length === 0 && payload.deleteList.length === 0) {
-      alert("저장할 데이터가 없습니다.");
-      return;
-    }
-
-    // ✅ 서버로 저장 요청
-    $.ajax({
-      url: '/member/api/worklog/batch',
-      type: 'POST',
-      contentType: 'application/json',
-      data: JSON.stringify(payload),
-      success: function (res) {
-        alert("업무일지가 저장되었습니다.");
-        closeWorkLogModal();
-        if (calendar) calendar.refetchEvents();
-      },
-      error: function (err) {
-        console.error("❌ 서버 오류:", err);
-        alert("저장 중 오류가 발생했습니다.");
-      }
-    });
-  });
 }
 
+// 모달 열기
+function openWorkLogModal(dateStr, existingData = null) {
+    const modal = document.getElementById('modalScheduler');
+    modal.style.display = 'block';
+    window.selectedWorkDate = dateStr;
 
-    function renderGrid(data = []) {
-      console.log("📦 그리드에 전달된 데이터:", data);
+    const formattedDate = new Date(dateStr).toLocaleString('ko-KR', {
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit'
+    });
+    document.getElementById('selectedDate').textContent = formattedDate;
 
-      const summaryEl = document.getElementById('summaryGrid');
-      if (!summaryEl) {
-        console.warn('summaryGrid 엘리먼트를 찾을 수 없습니다.');
-        return;
-      }
+    const userName = pf.token()?.USER_NM || 'Unknown';
+    document.getElementById('loggedInUserName').textContent = userName;
 
-      if (gridInstance) {
+    if (existingData && existingData.id) {
+        window.selectedLogId = existingData.id;
+    } else {
+        window.selectedLogId = null;
+    }
+
+    // 버튼 표시 초기화
+    $('#saveBtn, #approveBtn, #rejectBtn').hide();
+
+    // 승인된 경우: 버튼 숨김 + 입력 비활성
+    let isReadOnly = false;
+    if (existingData && existingData.approvalStatus === 'APPROVED') {
+        isReadOnly = true;
+        $('#saveBtn, #approveBtn, #rejectBtn').hide();
+        $('#modalScheduler input, #modalScheduler textarea, #modalScheduler select').prop('disabled', true);
+    } else {
+        if (isAdmin) {
+            // 관리자: 승인/반려 버튼만
+            $('#approveBtn, #rejectBtn').show();
+            $('#saveBtn').hide();
+        } else {
+            // 일반 사용자: 저장만
+            $('#saveBtn').show();
+            $('#approveBtn, #rejectBtn').hide();
+        }
+        $('#modalScheduler input, #modalScheduler textarea, #modalScheduler select').prop('disabled', false);
+    }
+
+    setTimeout(() => {
+        renderGrid(existingData, isReadOnly);
+    }, 0);
+}
+
+// 모달 닫기
+function closeWorkLogModal() {
+    const modal = document.getElementById('modalScheduler');
+    modal.style.display = 'none';
+    fnInit();
+    document.getElementById('summaryGrid').innerHTML = '';
+    if (gridInstance) {
         gridInstance.destroy();
         gridInstance = null;
-      }
+        deletedIds = [];
+    }
+}
 
-      gridInstance = new tui.Grid({
+// 승인
+function approveWorkLog() {
+    $.ajax({
+        url: `/member/api/worklog/${window.selectedLogId}/approve`,
+        type: 'POST',
+        data: { approverEmail: pf.token()?.USER_ID },
+        success: function () {
+            alert("승인되었습니다.");
+            closeWorkLogModal();
+            if (calendar) calendar.refetchEvents();
+        },
+        error: function (err) {
+            console.error("승인 오류:", err);
+            alert("승인 중 오류가 발생했습니다.");
+        }
+    });
+}
+
+// 반려
+function rejectWorkLog() {
+    const reason = prompt("반려 사유를 입력해주세요:");
+    if (!reason) {
+        alert("반려 사유를 입력해야 합니다.");
+        return;
+    }
+    $.ajax({
+        url: `/member/api/worklog/${window.selectedLogId}/reject`,
+        type: 'POST',
+        data: { 
+            approverEmail: pf.token()?.USER_ID,
+            rejectionReason: reason
+        },
+        success: function () {
+            alert("반려 처리되었습니다.");
+            closeWorkLogModal();
+            if (calendar) calendar.refetchEvents();
+        },
+        error: function (err) {
+            console.error("반려 오류:", err);
+            alert("반려 중 오류가 발생했습니다.");
+        }
+    });
+}
+
+// 저장
+function saveWorkLog() {
+    if (!gridInstance) { alert("그리드가 초기화 되지 않았습니다."); return; }
+    gridInstance.finishEditing();
+    const gridData = gridInstance.getData();
+
+    const selectedDate = window.selectedWorkDate;
+    const userEmail = pf.token()?.USER_ID || '';
+    const userNm = pf.token()?.USER_NM || 'Unknown';
+    const fileGrpId = uploadSetting.fileGrpId || '';
+
+    fileUpDownSave((resultVal) => {
+        if (!resultVal) { fileUpDownErr(); return; }
+
+        const fullDateTime = selectedDate ? getLocalDateTimeString(new Date(selectedDate)) : getLocalDateTimeString(new Date());
+        const workLogList = gridData.map(row => ({
+            id: row.id || null,
+            userEmail: userEmail,
+            title: `${userNm} (${row.time || '0'}시간)`,
+            content: row.content?.trim() || '',
+            workDate: fullDateTime,
+            fileGrpId: fileGrpId,
+            category: row.category || '기타',
+            hours: row.time ? parseFloat(row.time) : 1
+        }));
+
+        const payload = { saveList: workLogList, deleteList: deletedIds.map(id => ({ id })) };
+        if (payload.saveList.length === 0 && payload.deleteList.length === 0) { alert("저장할 데이터가 없습니다."); return; }
+
+        $.ajax({
+            url: '/member/api/worklog/batch',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(payload),
+            success: function () {
+                alert("업무일지가 저장되었습니다.");
+                closeWorkLogModal();
+                if (calendar) calendar.refetchEvents();
+            },
+            error: function (err) {
+                console.error("❌ 서버 오류:", err);
+                alert("저장 중 오류가 발생했습니다.");
+            }
+        });
+    });
+}
+
+// 그리드 렌더링
+function renderGrid(data = [], isReadOnly = false) {
+    const summaryEl = document.getElementById('summaryGrid');
+    if (!summaryEl) return;
+    if (gridInstance) { gridInstance.destroy(); gridInstance = null; }
+
+    gridInstance = new tui.Grid({
         el: summaryEl,
         editingEvent: 'click',
         data: data,
-        rowHeaders: [
-          { type: 'checkbox', header: 'CHK', keyColumnName: 'id' },
-          { type: 'rowNum', header: 'NO' }
-        ],
+        rowHeaders: [{ type: 'checkbox', header: 'CHK', keyColumnName: 'id' }, { type: 'rowNum', header: 'NO' }],
         columns: [
-        {
-           name: 'id', hidden: true, 
-          },  
-        {
-            header: '내용',
-            name: 'content',
-            editor: 'text',
-            editable: true,
-          },
-          {
-            header: '구분',
-            name: 'category',
-            editor: {
-              type: 'select',
-              options: {
-                listItems: [
-                  { text: '분석', value: '분석' },
-                  { text: '설계', value: '설계' },
-                  { text: '개발', value: '개발' },
-                  { text: '테스트', value: '테스트' },
-                  { text: '사내행사', value: '사내행사' },
-                  { text: '기타', value: '기타' }
-                ]
-              }
-            },
-            editable: true,
-          },
-          {
-            header: '투입시간',
-            name: 'time',
-            editor: {
-              type: 'select',
-              options: {
-                listItems: [
-                  { text: '1시간', value: '1' },
-                  { text: '2시간', value: '2' },
-                  { text: '3시간', value: '3' },
-                  { text: '4시간', value: '4' },
-                  { text: '5시간', value: '5' },
-                  { text: '6시간', value: '6' },
-                  { text: '7시간', value: '7' },
-                  { text: '8시간', value: '8' },
-                ]
-              }
-            },
-            formatter: function (info) {
-              return `${info.value}시간`;
-            },
-            editable: true,
-          }
+            { name: 'id', hidden: true },
+            { header: '내용', name: 'content', editor: 'text', editable: !isReadOnly },
+            { header: '구분', name: 'category', editor: { type: 'select', options: { listItems: [ { text: '분석', value: '분석' }, { text: '설계', value: '설계' }, { text: '개발', value: '개발' }, { text: '테스트', value: '테스트' }, { text: '사내행사', value: '사내행사' }, { text: '기타', value: '기타' } ] } }, editable: !isReadOnly },
+            { header: '투입시간', name: 'time', editor: { type: 'select', options: { listItems: [ { text: '1시간', value: '1' }, { text: '2시간', value: '2' }, { text: '3시간', value: '3' }, { text: '4시간', value: '4' }, { text: '5시간', value: '5' }, { text: '6시간', value: '6' }, { text: '7시간', value: '7' }, { text: '8시간', value: '8' } ] } }, formatter: info => `${info.value}시간`, editable: !isReadOnly }
         ],
-        summary: {
-          height: 40,
-          position: 'bottom',
-          columnContent: {
-            time: {
-              template: function (valueMap) {
-                const total = valueMap.sum || 0;
-                return `총 시간: ${total}시간`;
-              }
-            }
-          }
-        },
+        summary: { height: 40, position: 'bottom', columnContent: { time: { template: valueMap => `총 시간: ${valueMap.sum || 0}시간` } } },
         scrollX: false,
         scrollY: false
-      });
-    }
-
-    $(() => {
-      $('#addRowBtn').on('click', function () {
-        if (gridInstance) {
-          gridInstance.appendRow({
-             id: null, // ✅ 이 부분을 꼭 null로 설정!
-            content: '',
-            category: '분석',
-            time: '1' // ✅ 변경됨: 문자열로 명시 → select 옵션과 매칭
-          });
-        }
-      });
-
-      $('#removeRowBtn').on('click', function () {
-  if (gridInstance) {
-    const checkedRows = gridInstance.getCheckedRowKeys();
-    if (checkedRows.length === 0) {
-      alert('삭제할 행을 선택해주세요.');
-      return;
-    }
-
-checkedRows.forEach(rowKey => {
-  const row = gridInstance.getRow(rowKey);
-
-  // ✅ 수정된 부분: id가 null 또는 undefined가 아닌 경우만 삭제 리스트에 추가
-  if (row.id !== null && row.id !== undefined && !isNaN(row.id)) {
-    deletedIds.push(Number(row.id)); // 숫자로 변환해서 저장
-  }
-});
-
-    gridInstance.removeRows(checkedRows); // 그리드에서 행 제거
-  }
-});
-
-      $(document).on('keydown', function (e) {
-        if (e.key === 'Escape') closeWorkLogModal();
-      });
     });
-  </script>
-</th:block>
-</html>
+}
+
+// 초기화
+function fnInit() {
+    fileUpDown.downloadInit();
+    fileUpDown.uploadInit();
+    uploadSetting.fileGrpId = "";
+    $('body').css('overflow', '');
+}
+
+// 추가/삭제 버튼
+$(() => {
+    $('#addRowBtn').on('click', function () {
+        if (gridInstance) gridInstance.appendRow({ id: null, content: '', category: '분석', time: '1' });
+    });
+    $('#removeRowBtn').on('click', function () {
+        if (!gridInstance) return;
+        const checkedRows = gridInstance.getCheckedRowKeys();
+        if (!checkedRows.length) { alert('삭제할 행을 선택해주세요.'); return; }
+        checkedRows.forEach(rowKey => { const row = gridInstance.getRow(rowKey); if (row.id != null && !isNaN(row.id)) deletedIds.push(Number(row.id)); });
+        gridInstance.removeRows(checkedRows);
+    });
+    $(document).on('keydown', e => { if (e.key === 'Escape') closeWorkLogModal(); });
+});
+</script>

@@ -103,6 +103,7 @@ const events = Object.entries(groupedByDateAndUser).map(([key, items]) => {
     end: new Date(firstItem.workDate),
     backgroundColor: '#ff9800',
     extendedProps: {
+      id: firstItem.id,  // 2025 09 19 추가
       fileGrpId: firstItem.mfileGroupId,
       userEmail: firstItem.userEmail,
       userNm: userName,
@@ -165,6 +166,7 @@ const events = Object.entries(groupedByDateAndUser).map(([key, items]) => {
     // 그리드 + 모달 열기
     renderGrid();
     openWorkLogModal(clicked, userName);
+    
 
     // 파일 업로드 모드 초기화
     $('#uploadMode').show();
@@ -174,10 +176,12 @@ const events = Object.entries(groupedByDateAndUser).map(([key, items]) => {
 }
 ,
 
- eventClick: function(info) {
+eventClick: function(info) {
     const event = info.event;
     const userEmail = pf.token()?.USER_ID;
+    const userType = pf.token()?.USER_TYPE || 'GUEST';
     const isAuthor = event.extendedProps.userEmail === userEmail;
+    const isAdmin = userType === 'ADMIN';
 
     const fileGrpId = event.extendedProps.fileGrpId;
     if (!fileGrpId) {
@@ -186,54 +190,68 @@ const events = Object.entries(groupedByDateAndUser).map(([key, items]) => {
     }
 
     window.selectedLogId = event.extendedProps.id;
-    uploadSetting.fileGrpId = event.extendedProps.fileGrpId || '';
+    uploadSetting.fileGrpId = fileGrpId || '';
+
     const parsedDate = new Date(event.startStr);
-//window.selectedWorkDate = parsedDate.toISOString().slice(0, 19); // ✅ 수정됨
-window.selectedWorkDate = getLocalDateTimeString(parsedDate); // ✅ 로컬 기준으로 날짜 보정 이거는 utc 말고 k 기준
+    window.selectedWorkDate = getLocalDateTimeString(parsedDate);
 
-
-    // ✅ 날짜 포맷 변경: ISO 문자열 → 한국식 날짜/시간
-    const formattedDate = new Date(event.startStr).toLocaleString('ko-KR', {
+    // 날짜/작성자 표시
+    const formattedDate = parsedDate.toLocaleString('ko-KR', {
         year: 'numeric',
         month: '2-digit',
         day: '2-digit',
         hour: '2-digit',
         minute: '2-digit'
     });
-    document.getElementById('selectedDate').textContent = formattedDate; // ✅ 변경됨
+    document.getElementById('selectedDate').textContent = formattedDate;
 
-    // ✅ 작성자 이름 바인딩
     const authorName = event.extendedProps.userNm || 'Unknown';
     document.getElementById('loggedInUserName').textContent = authorName;
 
-    // ✅ fileGrpId 기준으로 여러 업무 항목 조회
+    // 업무 항목 조회
     $.ajax({
-        url: `/member/api/worklog/group?fileGrpId=${event.extendedProps.fileGrpId}`,
+        url: `/member/api/worklog/group?fileGrpId=${fileGrpId}`,
         method: 'GET',
         success: function(data) {
             const gridData = data.map(row => ({
                 id: row.id,
                 content: row.content || '',
                 category: row.category || '분석',
-                time: row.hours != null ? String(row.hours) : '1' // ✅ 숫자 → 문자열 변환
+                time: row.hours != null ? String(row.hours) : '1',
+                approvalStatus: row.approvalStatus
             }));
 
-            console.log("📦 조회된 업무 항목:", gridData);
             renderGrid(gridData);
 
-            // 저장/삭제 버튼 표시 제어
-            if (isAuthor) {
-                $('#saveBtn').show();
-                $('#deleteBtn').show();
+            // 승인 여부
+            const approved = gridData.some(row => row.approvalStatus === "APPROVED");
+
+            if (approved) {
+                // 승인된 경우: 모든 버튼 숨김 + 입력 비활성화
+                $('#saveBtn, #deleteBtn, #approveBtn, #rejectBtn').hide();
+                $('#modalScheduler input, #modalScheduler textarea, #modalScheduler select').prop('disabled', true);
             } else {
-                $('#saveBtn').hide();
-                $('#deleteBtn').hide();
+                // 승인 전 버튼 표시
+                if (isAdmin) {
+                    // 관리자: 승인/반려만
+                    $('#approveBtn, #rejectBtn').show();
+                    $('#saveBtn, #deleteBtn').hide();
+                } else if (isAuthor) {
+                    // 작성자: 저장/삭제만
+                    $('#saveBtn, #deleteBtn').show();
+                    $('#approveBtn, #rejectBtn').hide();
+                } else {
+                    // 일반 사용자: 버튼 모두 숨김
+                    $('#saveBtn, #deleteBtn, #approveBtn, #rejectBtn').hide();
+                }
+
+                // 입력 활성화 여부
+                const editable = isAuthor && !approved;
+                $('#modalScheduler input, #modalScheduler textarea, #modalScheduler select').prop('disabled', !editable);
             }
 
-            uploadSetting.fileGrpId = fileGrpId;
-
-            if (isAuthor) {
-                console.log("🔍 downloadInit 호출 전, uploadSetting:", uploadSetting);
+            // 파일 업로드 모드
+            if (isAuthor && !approved) {
                 fileUpDown.initEdit();
                 $('#uploadMode').show();
                 $('#downloadMode').hide();
@@ -243,8 +261,7 @@ window.selectedWorkDate = getLocalDateTimeString(parsedDate); // ✅ 로컬 기�
                 $('#downloadMode').show();
             }
 
-            const modal = document.getElementById('modalScheduler');
-            modal.style.display = 'block';
+            $('#modalScheduler').show();
         },
         error: function(err) {
             console.error("업무 항목 조회 실패:", err);
